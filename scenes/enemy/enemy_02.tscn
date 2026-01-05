@@ -15,9 +15,8 @@ animations = [{
 }]
 
 [node name="Enemy_02" instance=ExtResource("1_psq2a")]
-speed = 200.0
-detectionRange = 200.0
-damage_amount = 1.0
+speed = 500.0
+detectionRange = 600.0
 
 [node name="AnimatedSprite2D" parent="." index="0"]
 rotation = 1.5707964

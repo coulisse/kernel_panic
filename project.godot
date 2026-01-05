@@ -26,6 +26,7 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/subwindows/embed_subwindows=false
 window/stretch/mode="canvas_items"
+window/stretch/aspect="ignore"
 window/per_pixel_transparency/allowed=true
 
 [editor]
@@ -36,7 +37,7 @@ version_control/autoload_on_startup=true
 
 map_size=3000.0
 map_levels=3
-initial_enemyes_number=100
+initial_enemyes_number=5
 
 [input]
 

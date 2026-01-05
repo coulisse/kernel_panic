@@ -52,6 +52,7 @@ texture = ExtResource("3_80jls")
 centered = false
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
+layer = 100
 
 [node name="PauseOverlay" type="ColorRect" parent="CanvasLayer"]
 visible = false
@@ -133,4 +134,5 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_5p25d")
 show_percentage = false
 
 [node name="DebugCanvas" type="Node2D" parent="."]
+visible = false
 script = ExtResource("7_5p25d")

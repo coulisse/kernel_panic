@@ -9,10 +9,10 @@ var map_size: float = 0.0
 
 # --- STATO GIOCO ---
 var isGameOver: bool = false
-var player_lives: int = 3 
+#var player_lives: int = 3 
 var p_node: CharacterBody2D 
 
-# --- RIFERIMENTI ---
+# --- RIFERIMENTI ---s
 #var enemy_slow_scene = preload("res://scenes/enemy/enemy_01.tscn")
 var player_scene = preload("res://scenes/player/player.tscn")
 var hud_scene = preload("res://scenes/ui/hud.tscn")
@@ -102,6 +102,8 @@ func load_level(index: int):
 	if hud_node:
 		var bar = hud_node.find_child("LoadingBar", true, false)
 		if bar: bar.visible = false
+		var enemies_number = get_tree().get_nodes_in_group("enemies").size()
+		hud_node.update_level_name(enemies_number)		
 		
 	await play_fade_in(trans_layer)
 
@@ -237,6 +239,7 @@ func spawn_game_elements():
 	
 	while spawned < active_level.enemy_count and attempts < active_level.enemy_count * 100:
 		attempts += 1
+		var max_enemy_index = clampi(current_level_index, 0, enemyes_scene.size() - 1)
 		var test_pos = Vector2(randf() * map_size, randf() * map_size)
 	
 		if get_noise_val(test_pos.x, test_pos.y) >= active_level.noise_threshold - 0.1:
@@ -253,7 +256,10 @@ func spawn_game_elements():
 					continue
 				
 				debug_paths.append(path)
-				var e = enemyes_scene[0].instantiate() # Usa la tua logica random
+				#var e = enemyes_scene[0].instantiate() # Usa la tua logica random
+				var random_index = int(pow(randf(), 0.5) * (max_enemy_index + 1))
+				random_index = clampi(random_index, 0, max_enemy_index)			
+				var e = enemyes_scene[random_index].instantiate()
 				e.position = test_pos
 				add_child(e)
 				spawned += 1
@@ -682,6 +688,7 @@ func enemy_died():
 	await get_tree().process_frame
 	var enemies_number = get_tree().get_nodes_in_group("enemies").size()
 	if hud_node:
+		print ("calling update_level_name")
 		hud_node.update_level_name(enemies_number)
 		
 	if enemies_number == 0:
@@ -691,26 +698,30 @@ func enemy_died():
 func create_ui():
 	hud_node = hud_scene.instantiate()
 	add_child(hud_node)
-	hud_node.update_lives(player_lives)
-	hud_node.update_health(100)
+	#hud_node.update_lives(player_lives)
+	hud_node.update_health(100) #TODO: serve?
+
 # 1. Collega il mondo per la minimappa 
 	var svp_minimap = hud_node.find_child("SVPMinimap", true, false)
 	if svp_minimap:
 		svp_minimap.world_2d = get_viewport().world_2d
 
-func update_ui(hp):
-	if hud_node: hud_node.update_health(hp)
-	if hp <= 0: handle_death()
+func update_ui(hp,shd):
+	if hud_node: 
+		hud_node.update_health(hp)
+		hud_node.update_shield(shd)
+	#if hp <= 0: handle_death()
 		
 func handle_death():
-	player_lives -= 1
-	if hud_node: hud_node.update_lives(player_lives)
-	if player_lives <= 0: game_over()
-	else:
-		#p_node.position = find_safe_spawn()
-		p_node.position = find_safe_spawn(true)
-		p_node.health = 100
-		update_ui(100)
+	#player_lives -= 1
+	#if hud_node: hud_node.update_lives(player_lives)
+	#if player_lives <= 0: game_over()
+	#else:
+	#	#p_node.position = find_safe_spawn()
+	#	p_node.position = find_safe_spawn(true)
+	#	p_node.health = 100
+	#	update_ui(100)
+	game_over()
 
 func game_over():
 	isGameOver = true
@@ -756,7 +767,7 @@ func load_enemies_dynamically():
 		for p in temp_list:
 			enemyes_scene.append(load(p))
 			
-		print("Nemici caricati dinamicamente: ", enemyes_scene.size())
+		print("Number of different enemy types: ", enemyes_scene.size())
 	else:
 		print("Errore: Impossibile accedere alla cartella dei nemici.")	
 

@@ -2,13 +2,17 @@ extends CanvasLayer
 
 # Riferimenti ai nodi della scena HUD
 # Assicurati che i nomi corrispondano a quelli nell'albero della scena!
-@onready var health_bar = $Control/HealthBar 
+@onready var health_bar = $Control/VBoxContainer/HealthBar
+@onready var shield_bar = $Control/VBoxContainer/ShieldBar
 @onready var lives_container = $Control/LivesContainer
-@onready var level_label = $Control/EnemyCountLabel
+#@onready var level_label = $EnemyCountLabel
+@onready var level_label = $EnemyCountLabel
+#@onready var level_label = $VBoxContainer/EnemyCountLabel
 
 func _ready():
 	# Inizializzazione opzionale
-	pass
+	shield_bar.modulate = Color.WHITE
+	health_bar.modulate = Color.CYAN
 
 # Funzione per aggiornare la barra della vita
 func update_health(hp_value: float):
@@ -21,24 +25,34 @@ func update_health(hp_value: float):
 		
 		# Cambia colore se la vita è bassa (opzionale)
 		if hp_value < 30:
-			health_bar.modulate = Color.MAGENTA
+			health_bar.modulate = Color.RED
 		else:
 			health_bar.modulate = Color.CYAN
 
 # Funzione per aggiornare i cuori delle vite
-func update_lives(count: int):
-	if not lives_container: return
-	
-	# Puliamo i vecchi cuori
-	for child in lives_container.get_children():
-		child.queue_free()
-	
-	# Aggiungiamo i nuovi cuori
-	for i in range(count):
-		var heart = ColorRect.new()
-		heart.custom_minimum_size = Vector2(15, 15)
-		heart.color = Color.MAGENTA
-		lives_container.add_child(heart)
+#func update_lives(count: int):
+#	if not lives_container: return
+#	
+#	# Puliamo i vecchi cuori
+#	for child in lives_container.get_children():
+#		child.queue_free()
+#	
+#	# Aggiungiamo i nuovi cuori
+#	for i in range(count):
+#		var heart = ColorRect.new()
+#		heart.custom_minimum_size = Vector2(15, 15)
+#		heart.color = Color.MAGENTA
+#		lives_container.add_child(heart)
+
+func update_shield(shd_value: float):
+	if shield_bar:
+		var tween = create_tween()
+		tween.tween_property(shield_bar, "value", shd_value, 0.1)
+		# Colore scudo: Magenta quando basso, Blu quando carico
+		if shd_value < 20:
+			shield_bar.modulate = Color.YELLOW
+		else:
+			shield_bar.modulate = Color.WHITE
 
 func update_level_name(number_of_enemies: int):
-	level_label.text = "Enemies:" + str(number_of_enemies)		
+	level_label.text = "Enemies: " + str(number_of_enemies)		

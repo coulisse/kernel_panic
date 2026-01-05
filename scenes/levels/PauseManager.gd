@@ -13,17 +13,25 @@ func _input(event):
 		toggle_pause()
 
 	# Tasto ESC: Apre/Chiude i Settings e mette in pausa
-	if event.is_action_pressed("ui_cancel"): # "ui_cancel" è mappato di default su ESC
+	if event.is_action_pressed("ui_settings"): # "ui_cancel" è mappato di default su ESC
+		print ("settings")
 		toggle_settings()
 
 func toggle_pause():
 	# Se i settings sono aperti, li chiudiamo prima di togliere la pausa
+	#if is_instance_valid(settings_instance):
+	#	settings_instance.queue_free()
+	#	settings_instance = null
+	
+	#get_tree().paused = !get_tree().paused
+	#pause_overlay.visible = get_tree().paused
 	if is_instance_valid(settings_instance):
 		settings_instance.queue_free()
 		settings_instance = null
 	
 	get_tree().paused = !get_tree().paused
 	pause_overlay.visible = get_tree().paused
+		
 
 func toggle_settings():
 	var tree = get_tree()
