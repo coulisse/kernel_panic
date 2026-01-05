@@ -1,0 +1,36 @@
+[gd_scene load_steps=6 format=3 uid="uid://ci6luxcxdqapl"]
+
+[ext_resource type="Script" uid="uid://ifvuy3jvg0f1" path="res://scenes/front_bullet/front_bullet.gd" id="1_5t5b1"]
+[ext_resource type="Texture2D" uid="uid://8pjh7tafltn3" path="res://assets/sprites/front_bullet_f01.png" id="1_oktyq"]
+[ext_resource type="Texture2D" uid="uid://07r34sktk0up" path="res://assets/sprites/front_bullet_f02.png" id="2_5t5b1"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_3w4ja"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_oktyq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_5t5b1")
+}],
+"loop": true,
+"name": &"default",
+"speed": 3.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nlbpo"]
+radius = 7.0
+height = 16.0
+
+[node name="front_bullet" type="Area2D"]
+script = ExtResource("1_5t5b1")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_3w4ja")
+frame_progress = 0.38757455
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(3, -1)
+shape = SubResource("CapsuleShape2D_nlbpo")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

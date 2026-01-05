@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3 uid="uid://daa885bb4fjic"]
+
+[ext_resource type="PackedScene" uid="uid://cb0eoe2pfwg84" path="res://scenes/enemy/enemy_base.tscn" id="1_psq2a"]
+[ext_resource type="Texture2D" uid="uid://b3bw2tldot3g5" path="res://assets/sprites/Alien_Air2.png" id="2_que1i"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_3a4wx"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_que1i")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Enemy_02" instance=ExtResource("1_psq2a")]
+speed = 200.0
+detectionRange = 200.0
+damage_amount = 1.0
+
+[node name="AnimatedSprite2D" parent="." index="0"]
+rotation = 1.5707964
+sprite_frames = SubResource("SpriteFrames_3a4wx")

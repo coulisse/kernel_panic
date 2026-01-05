@@ -1,0 +1,136 @@
+[gd_scene load_steps=12 format=3 uid="uid://c2lpvsbi0hyvp"]
+
+[ext_resource type="Shader" uid="uid://cydhdcwh114e6" path="res://shaders/elastic_world.gdshader" id="1_4vw1i"]
+[ext_resource type="Script" uid="uid://dwbvhtkg2d4um" path="res://scenes/levels/GameScene.gd" id="1_das2q"]
+[ext_resource type="Texture2D" uid="uid://dif8xw3mra312" path="res://assets/sprites/Green_Nebula_06-1024x1024.png" id="2_dk0nu"]
+[ext_resource type="Texture2D" uid="uid://chwq6e7nfjpm0" path="res://assets/sprites/Green_Nebula_07-1024x1024.png" id="3_80jls"]
+[ext_resource type="AudioStream" uid="uid://co045eixh5f87" path="res://assets/music/09-LANDR-09 - Action-Balanced-Medium.mp3" id="4_gssgs"]
+[ext_resource type="Script" uid="uid://bov758sma22fd" path="res://scenes/levels/PauseManager.gd" id="5_ad7hb"]
+[ext_resource type="Script" uid="uid://cd4ami466avom" path="res://scenes/levels/debug_canvas.gd" id="7_5p25d"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5p25d"]
+shader = ExtResource("1_4vw1i")
+shader_parameter/hit_pos = Vector2(0, 0)
+shader_parameter/force = 0.0
+shader_parameter/radius = 0.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_80jls"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4vw1i"]
+bg_color = Color(0.3665946, 0.36659464, 0.36659443, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5p25d"]
+bg_color = Color(1, 1, 1, 1)
+
+[node name="GameScene" type="Node2D"]
+material = SubResource("ShaderMaterial_5p25d")
+script = ExtResource("1_das2q")
+
+[node name="Parallax2D" type="Parallax2D" parent="."]
+visibility_layer = 2
+z_index = -100
+scroll_scale = Vector2(0.1, 0.1)
+repeat_size = Vector2(1024, 1024)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Parallax2D"]
+texture = ExtResource("2_dk0nu")
+centered = false
+
+[node name="Parallax2D2" type="Parallax2D" parent="."]
+modulate = Color(1, 1, 1, 0.5019608)
+self_modulate = Color(1, 1, 1, 0.3764706)
+visibility_layer = 2
+z_index = -99
+scroll_scale = Vector2(0.3, 0.3)
+scroll_offset = Vector2(-148, -246)
+repeat_size = Vector2(1024, 1024)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Parallax2D2"]
+texture = ExtResource("3_80jls")
+centered = false
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="PauseOverlay" type="ColorRect" parent="CanvasLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.39215687)
+
+[node name="Label" type="Label" parent="CanvasLayer/PauseOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -73.0
+offset_top = -11.5
+offset_right = 73.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "Pause - press a key"
+label_settings = SubResource("LabelSettings_80jls")
+
+[node name="Music" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_gssgs")
+volume_db = 13.492
+autoplay = true
+max_distance = 4096.0
+attenuation = 1e-05
+bus = &"Music"
+
+[node name="PauseManager" type="Node" parent="."]
+script = ExtResource("5_ad7hb")
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+
+[node name="StaticBody2D" type="StaticBody2D" parent="NavigationRegion2D"]
+
+[node name="LoadingLayer" type="CanvasLayer" parent="."]
+layer = 120
+
+[node name="ColorRect" type="ColorRect" parent="LoadingLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="LoadingLayer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -28.5
+offset_right = 150.0
+offset_bottom = 28.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LevelLabel" type="Label" parent="LoadingLayer/VBoxContainer"]
+layout_mode = 2
+text = "Level"
+horizontal_alignment = 1
+
+[node name="LoadingBar" type="ProgressBar" parent="LoadingLayer/VBoxContainer"]
+custom_minimum_size = Vector2(300, 2)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_4vw1i")
+theme_override_styles/fill = SubResource("StyleBoxFlat_5p25d")
+show_percentage = false
+
+[node name="DebugCanvas" type="Node2D" parent="."]
+script = ExtResource("7_5p25d")

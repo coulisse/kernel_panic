@@ -1,0 +1,101 @@
+[gd_scene load_steps=4 format=3 uid="uid://c6gpjs8ubqv7r"]
+
+[ext_resource type="Script" uid="uid://b6th7x6umecev" path="res://scenes/ui/SettingsMenu.gd" id="1_tvj3s"]
+
+[sub_resource type="InputEventAction" id="InputEventAction_gtm51"]
+action = &"ui_accept"
+
+[sub_resource type="Shortcut" id="Shortcut_pguvw"]
+events = [SubResource("InputEventAction_gtm51")]
+
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tvj3s")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5882353)
+
+[node name="CenterContainer" type="CenterContainer" parent="Background"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Background/CenterContainer"]
+layout_mode = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="Label3" type="Label" parent="Background/CenterContainer/VBoxContainer"]
+layout_mode = 2
+text = "SETTINGS"
+
+[node name="MarginContainer" type="MarginContainer" parent="Background/CenterContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="GridContainer" type="GridContainer" parent="Background/CenterContainer/VBoxContainer/MarginContainer"]
+layout_mode = 2
+columns = 2
+
+[node name="Label" type="Label" parent="Background/CenterContainer/VBoxContainer/MarginContainer/GridContainer"]
+layout_mode = 2
+text = "Music volume"
+
+[node name="Music" type="HSlider" parent="Background/CenterContainer/VBoxContainer/MarginContainer/GridContainer"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+value = 50.0
+
+[node name="Label2" type="Label" parent="Background/CenterContainer/VBoxContainer/MarginContainer/GridContainer"]
+layout_mode = 2
+text = "SFX Volume"
+
+[node name="SFX" type="HSlider" parent="Background/CenterContainer/VBoxContainer/MarginContainer/GridContainer"]
+layout_mode = 2
+value = 50.0
+
+[node name="Label3" type="Label" parent="Background/CenterContainer/VBoxContainer/MarginContainer/GridContainer"]
+layout_mode = 2
+text = "Full screen"
+
+[node name="FullScreen" type="CheckButton" parent="Background/CenterContainer/VBoxContainer/MarginContainer/GridContainer"]
+layout_mode = 2
+
+[node name="Label4" type="Label" parent="Background/CenterContainer/VBoxContainer/MarginContainer/GridContainer"]
+layout_mode = 2
+text = "Resolution"
+
+[node name="Resolution" type="OptionButton" parent="Background/CenterContainer/VBoxContainer/MarginContainer/GridContainer"]
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="Background/CenterContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="MarginContainer2" type="MarginContainer" parent="Background/CenterContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="return" type="Button" parent="Background/CenterContainer/VBoxContainer/MarginContainer2"]
+layout_mode = 2
+shortcut = SubResource("Shortcut_pguvw")
+text = "Return"
+
+[node name="MarginContainer3" type="MarginContainer" parent="Background/CenterContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="quit" type="Button" parent="Background/CenterContainer/VBoxContainer/MarginContainer3"]
+layout_mode = 2
+shortcut = SubResource("Shortcut_pguvw")
+text = "Return"

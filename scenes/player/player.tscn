@@ -1,0 +1,53 @@
+[gd_scene load_steps=7 format=3 uid="uid://fmubl8i62o0v"]
+
+[ext_resource type="Texture2D" uid="uid://dou7x60bjqymp" path="res://assets/sprites/player_01.png" id="1_8afob"]
+[ext_resource type="Script" uid="uid://b5qi82je0jrug" path="res://scenes/player/Player.gd" id="1_dovo2"]
+[ext_resource type="AudioStream" uid="uid://bdg5spcmv1tjw" path="res://assets/sound/HIT_METAL_WRENCH_HEAVIEST_02.wav" id="3_gmlin"]
+[ext_resource type="Shader" uid="uid://dunp81hu22pm5" path="res://scenes/player/PlayerOnMiniMap.gdshader" id="4_lvxji"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_b2c31"]
+radius = 16.155495
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_p47bc"]
+shader = ExtResource("4_lvxji")
+
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("1_dovo2")
+BRAKE_FORCE = 8.0
+
+[node name="Camera2D" type="Camera2D" parent="."]
+visibility_layer = 3
+position_smoothing_enabled = true
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+rotation = 1.5707964
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("1_8afob")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-1.0000001, 0)
+rotation = -6.28768
+shape = SubResource("CircleShape2D_b2c31")
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(18, 0)
+
+[node name="ShootSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_gmlin")
+max_polyphony = 3
+bus = &"SFX"
+
+[node name="PlayerOnMiniMap" type="ColorRect" parent="."]
+visibility_layer = 4
+material = SubResource("ShaderMaterial_p47bc")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -25.0
+offset_top = -25.0
+offset_right = 25.0
+offset_bottom = 25.0
+grow_horizontal = 2
+grow_vertical = 2

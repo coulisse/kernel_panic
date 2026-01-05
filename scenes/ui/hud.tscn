@@ -1,0 +1,61 @@
+[gd_scene load_steps=5 format=3 uid="uid://1kff5k07urbj"]
+
+[ext_resource type="Script" uid="uid://kkk8thvy8h0k" path="res://scenes/ui/hud.gd" id="1_0mwgc"]
+[ext_resource type="Shader" uid="uid://bybx75037uiql" path="res://scenes/ui/minimap.gdshader" id="2_hqnrr"]
+
+[sub_resource type="Theme" id="Theme_0mwgc"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bo48s"]
+shader = ExtResource("2_hqnrr")
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_0mwgc")
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 726.0
+offset_bottom = 172.0
+
+[node name="HealtBartext" type="TextureProgressBar" parent="Control"]
+visible = false
+layout_mode = 0
+offset_right = 276.0
+offset_bottom = 40.0
+value = 100.0
+
+[node name="LivesContainer" type="HBoxContainer" parent="Control"]
+layout_mode = 0
+offset_left = 303.0
+offset_top = 3.0
+offset_right = 448.0
+offset_bottom = 26.0
+theme = SubResource("Theme_0mwgc")
+
+[node name="EnemyCountLabel" type="Label" parent="Control"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 31.0
+offset_right = 453.0
+offset_bottom = 63.0
+
+[node name="HealthBar" type="ProgressBar" parent="Control"]
+layout_mode = 0
+offset_right = 279.0
+offset_bottom = 27.0
+value = 100.0
+
+[node name="SVPContainerMinimap" type="SubViewportContainer" parent="."]
+material = SubResource("ShaderMaterial_bo48s")
+use_parent_material = true
+offset_right = 512.0
+offset_bottom = 512.0
+
+[node name="SVPMinimap" type="SubViewport" parent="SVPContainerMinimap"]
+handle_input_locally = false
+canvas_cull_mask = 4294967293
+size = Vector2i(200, 200)
+render_target_update_mode = 4
+
+[node name="CameraMiniMap" type="Camera2D" parent="SVPContainerMinimap/SVPMinimap"]
+zoom = Vector2(0.06, 0.06)

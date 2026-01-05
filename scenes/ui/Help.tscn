@@ -1,0 +1,84 @@
+[gd_scene load_steps=5 format=3 uid="uid://dtc8t2lnt2l4w"]
+
+[ext_resource type="Script" uid="uid://c3mlc26hfgntg" path="res://scenes/ui/Help.gd" id="1_ith1e"]
+[ext_resource type="Script" uid="uid://c8ifjxe0psiij" path="res://scenes/ui/VersionLabel.gd" id="2_hsryq"]
+
+[sub_resource type="InputEventAction" id="InputEventAction_gtm51"]
+action = &"ui_accept"
+
+[sub_resource type="Shortcut" id="Shortcut_pguvw"]
+events = [SubResource("InputEventAction_gtm51")]
+
+[node name="Help" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ith1e")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5882353)
+
+[node name="CenterContainer" type="CenterContainer" parent="Background"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Background/CenterContainer"]
+layout_mode = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="Label3" type="Label" parent="Background/CenterContainer/VBoxContainer"]
+layout_mode = 2
+text = "HELP"
+
+[node name="MarginContainer" type="MarginContainer" parent="Background/CenterContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="Background/CenterContainer/VBoxContainer/MarginContainer"]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+bbcode_enabled = true
+text = "[center][font_size=12][b]HOW TO PLAY[/b][/font_size][/center]
+
+[font_size=10]
+[color=#66CCFF]MOVEMENT:[/color] Use the [b]ARROW KEYS[/b] ( [lb]▲[rb] [lb]▼[rb] [lb]◄[rb] [lb]►[rb] ) to steer your ship.
+
+[color=#FFCC00]COMBAT:[/color] Press [b]SPACEBAR[/b] ( [lb]   _   [rb] ) to fire your weapons.
+[/font_size]
+
+[center][font_size=16][i]Destroy all enemies to advance to the next level.[/i][/font_size][/center]"
+fit_content = true
+autowrap_mode = 0
+
+[node name="HSeparator" type="HSeparator" parent="Background/CenterContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="MarginContainer2" type="MarginContainer" parent="Background/CenterContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="return" type="Button" parent="Background/CenterContainer/VBoxContainer/MarginContainer2"]
+layout_mode = 2
+shortcut = SubResource("Shortcut_pguvw")
+text = "Return"
+
+[node name="lblVersion" type="Label" parent="Background/CenterContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_font_sizes/font_size = 12
+text = "Version:"
+script = ExtResource("2_hsryq")
