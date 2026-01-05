@@ -9,7 +9,7 @@
 	- complessità di livelli
 	- variazioni grafiche 
 	- complessita di nemici
-
+	
 ## 🟡 PRIORITÀ MEDIA (Feature)
 - [X] Aggiungere contatore nemici a schermo (UI)
 - [ ] Implementare un sistema di punteggio
