@@ -725,17 +725,45 @@ func handle_death():
 
 func game_over():
 	isGameOver = true
-	var cl = CanvasLayer.new(); add_child(cl)
-	var l = Label.new(); l.text = "SYSTEM_FAILURE"
-	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER); cl.add_child(l)
-	get_tree().paused = true
+	
+	# Recuperiamo l'overlay
+	var game_over_overlay = $CanvasLayer2/GameOverOverlay
+	
+	if game_over_overlay:
+		# IMPORTANTE: Questo permette all'overlay di funzionare durante la pausa
+		game_over_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+		game_over_overlay.visible = true	
+	
+	# Mettiamo in pausa il mondo di gioco
+	#get_tree().paused = true
+	
+	# Il secondo parametro 'false' dice al timer di ignorare la pausa del Tree
+	await get_tree().create_timer(3.0, false).timeout
+	
+	# Ripristiniamo lo stato e cambiamo scena
+	#get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/ui/MainMenu.tscn")
 
 func victory():
 	isGameOver = true
-	var cl = CanvasLayer.new(); add_child(cl)
-	var l = Label.new(); l.text = "MISSION_ACCOMPLISHED"
-	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER); cl.add_child(l)
+	#var cl = CanvasLayer.new(); add_child(cl)
+	#var l = Label.new(); l.text = "MISSION_ACCOMPLISHED"
+	#l.set_anchors_and_offsets_preset(Control.PRESET_CENTER); cl.add_child(l)
 	get_tree().paused = true
+	
+	var you_win_overlay = $CanvasLayer3/YouWinOverlay
+	
+	if you_win_overlay:
+		# IMPORTANTE: Questo permette all'overlay di funzionare durante la pausa
+		you_win_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+		you_win_overlay.visible = true	
+	
+	# Il secondo parametro 'false' dice al timer di ignorare la pausa del Tree
+	await get_tree().create_timer(3.0, false).timeout
+	
+	# Ripristiniamo lo stato e cambiamo scena
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/ui/MainMenu.tscn")	
 	
 func load_enemies_dynamically():
 	var path = "res://scenes/enemy/"

@@ -36,8 +36,8 @@ version_control/autoload_on_startup=true
 [global]
 
 map_size=3000.0
-map_levels=3
-initial_enemyes_number=5
+initial_enemyes_number=4
+max_levels=3
 
 [input]
 

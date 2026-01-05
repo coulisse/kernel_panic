@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://07r34sktk0up"
-path="res://.godot/imported/front_bullet_f02.png-299cdf70e7afec751218daf72e80b92d.ctex"
+uid="uid://b6hdrvhl3ah0b"
+path="res://.godot/imported/05.png-331b7fe39317c1c450e58e8f7e3b59c0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/front_bullet_f02.png"
-dest_files=["res://.godot/imported/front_bullet_f02.png-299cdf70e7afec751218daf72e80b92d.ctex"]
+source_file="res://assets/sprites/05.png"
+dest_files=["res://.godot/imported/05.png-331b7fe39317c1c450e58e8f7e3b59c0.ctex"]
 
 [params]
 

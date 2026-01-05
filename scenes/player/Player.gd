@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 # Carichiamo la scena del proiettile 
 var front_bullet_scene = preload("res://scenes/front_bullet/front_bullet.tscn")
+
 @onready var muzzle = $Muzzle 
 @onready var shoot_sound = $ShootSound
 
@@ -17,17 +18,18 @@ var trail_particles: CPUParticles2D
 @export var BOUNCE_FORCE = 70
 
 # --- STATO GIOCATORE (MODIFICATO) ---
-var health = 100.0
-var max_health = 100.0
-var shield = 100.0
-var max_shield = 100.0
+@export var MAX_SHIELD = 100.0
+@export var MAX_HEALT = 100.0
+@export var SHIELD_REGEN_RATE = 12.0 # Punti scudo al secondo
+@export var SHIELD_REGEN_DELAY = 3.0        # Secondi di attesa dopo un colpo
 
-var shield_regen_rate = 12.0 # Punti scudo al secondo
-var regen_delay = 3.0        # Secondi di attesa dopo un colpo
+var shield = MAX_SHIELD
+var health = MAX_HEALT
+
 var time_since_last_hit = 0.0
 
-var currentSpeed = 0.0
-var isDashing = false
+#var currentSpeed = 0.0
+#var isDashing = false
 var can_be_hit = true
 var fire_rate = 0.05
 var time_since_last_shot = 0.0
@@ -46,8 +48,8 @@ func _physics_process(delta):
 	time_since_last_hit += delta
 
 	# --- LOGICA RIGENERAZIONE SCUDO ---
-	if time_since_last_hit >= regen_delay and shield < max_shield:
-		shield = move_toward(shield, max_shield, shield_regen_rate * delta)
+	if time_since_last_hit >= SHIELD_REGEN_DELAY and shield < MAX_SHIELD:
+		shield = move_toward(shield, MAX_SHIELD, SHIELD_REGEN_RATE * delta)
 		_sync_ui()
 
 	# 1. ROTAZIONE
@@ -57,21 +59,21 @@ func _physics_process(delta):
 	rotation += rot_dir * TURN_SPEED
 
 	# 2. ACCELERAZIONE E GESTIONE SCIA
-	if not isDashing:
-		if Input.is_action_pressed("ui_up"):
-			velocity += Vector2.from_angle(rotation) * ACCELERATION
-			velocity = velocity.limit_length(MAX_SPEED)
-			trail_particles.emitting = true 
-			trail_particles.tangential_accel_min = -abs(rot_dir * 150)
-			trail_particles.tangential_accel_max = abs(rot_dir * 150)
-		elif Input.is_action_pressed("ui_down"):
-			velocity = velocity.move_toward(Vector2.ZERO, BRAKE_FORCE)
-			trail_particles.emitting = false            
-		else:
-			velocity = velocity.move_toward(Vector2.ZERO, FRICTION)
-			trail_particles.emitting = false 
+	#if not isDashing:
+	if Input.is_action_pressed("ui_up"):
+		velocity += Vector2.from_angle(rotation) * ACCELERATION
+		velocity = velocity.limit_length(MAX_SPEED)
+		trail_particles.emitting = true 
+		trail_particles.tangential_accel_min = -abs(rot_dir * 150)
+		trail_particles.tangential_accel_max = abs(rot_dir * 150)
+	elif Input.is_action_pressed("ui_down"):
+		velocity = velocity.move_toward(Vector2.ZERO, BRAKE_FORCE)
+		trail_particles.emitting = false            
+	else:
+		velocity = velocity.move_toward(Vector2.ZERO, FRICTION)
+		trail_particles.emitting = false 
 		
-		currentSpeed = velocity.length()
+		#currentSpeed = velocity.length()
 
 	# 3. SPARO
 	if Input.is_action_pressed("ui_space"):
@@ -96,31 +98,66 @@ func _sync_ui():
 		# Passiamo SEMPRE due argomenti: salute e scudo
 		get_parent().update_ui(health, shield)
 
+#func take_damage(amount):
+#	if not can_be_hit: return
+#	time_since_last_hit = 0.0
+#	can_be_hit = false
+#	
+#	# Calcolo danno scudo vs vita
+#	if shield > 0:
+#		var damage_to_shield = min(shield, amount)
+#		shield -= damage_to_shield
+#		amount -= damage_to_shield
+#		modulate = Color.CYAN # Flash azzurro per lo scudo
+#	
+#	if amount > 0:
+#		health -= amount
+#		modulate = Color.MAGENTA # Flash magenta per la vita
+#	
+#	_sync_ui()
+#	
+#	if health <= 0:
+#		die()
+#	else:
+#		await get_tree().create_timer(0.15).timeout
+#		can_be_hit = true
+#		modulate = Color.WHITE
+
 func take_damage(amount):
 	if not can_be_hit: return
 	
+	#spawn_explosion()
 	time_since_last_hit = 0.0
 	can_be_hit = false
+	
+	# --- EFFETTO LAMPEGGIO ARCADE ---
+	# Usiamo valori alti (es. 10) per creare un bianco brillante (Glow)
+	var flash_color = Color(10, 10, 10, 1) 
+	modulate = flash_color
+	
+	# Creiamo un Tween per far tornare il colore a bianco normale (1,1,1,1)
+	var tween = create_tween()
+	tween.tween_property(self, "modulate", Color.WHITE, 0.1)
 	
 	# Calcolo danno scudo vs vita
 	if shield > 0:
 		var damage_to_shield = min(shield, amount)
 		shield -= damage_to_shield
 		amount -= damage_to_shield
-		modulate = Color.CYAN # Flash azzurro per lo scudo
+		# Se vuoi un feedback diverso per lo scudo, usa un azzurro brillante
+		# flash_color = Color(0, 10, 10, 1) 
 	
 	if amount > 0:
 		health -= amount
-		modulate = Color.MAGENTA # Flash magenta per la vita
 	
 	_sync_ui()
 	
 	if health <= 0:
 		die()
 	else:
-		await get_tree().create_timer(0.15).timeout
+		# Tempo di invulnerabilità
+		await get_tree().create_timer(0.2).timeout
 		can_be_hit = true
-		modulate = Color.WHITE
 
 func die():
 	velocity = Vector2.ZERO

@@ -1,26 +1,43 @@
 extends CharacterBody2D
 
-# --- PROPRIETÀ IA (Esportate per l'Inspector) ---
-@export var speed = 250.0          # Ora funge da Velocità Massima
+# --- PROPRIETÀ IA ---
+@export var speed = 250.0
 @export var detectionRange = 500.0
 @export var health = 1
 @export var damage_amount = 20.0
+
+# --- SISTEMA DI SPARO ---
+enum BulletType { NONE, NORMAL, FAST, TRIPLE, FAN, CIRCLE, CROSS, SPIRAL }
+@export var bullet_type: BulletType = BulletType.NONE
+@export var fire_rate: float = 1.0 
+
+var explosion_scene = preload("res://scenes/effects/explosion.tscn")
+
+var bullet_scenes = {
+	BulletType.NORMAL: preload("res://scenes/bullets/enemy_bullet_normal.tscn"),
+	BulletType.FAST: preload("res://scenes/bullets/enemy_bullet_fast.tscn"),
+	BulletType.TRIPLE: preload("res://scenes/bullets/enemy_bullet_normal.tscn"),
+	BulletType.FAN: preload("res://scenes/bullets/enemy_bullet_fan.tscn"),
+	BulletType.CIRCLE: preload("res://scenes/bullets/enemy_bullet_circle.tscn"),
+	BulletType.CROSS: preload("res://scenes/bullets/enemy_bullet_cross.tscn"),
+	BulletType.SPIRAL: preload("res://scenes/bullets/enemy_bullet_spiral.tscn")
+}
+
+var time_since_last_shot = 0.0
+var spiral_offset = 0.0 # Usato per l'effetto SPIRAL
 
 # --- STATO INTERNO ---
 var state = "PATROL"
 var nextDecisionTime = 0.0
 var idleDirection = Vector2.ZERO
-var acceleration_power = 1200.0    # Forza dell'accelerazione
-var DRAG = 600.0                   # Attrito quando non accelera
+var acceleration_power = 1200.0
+var DRAG = 600.0
 
 func _ready():
+	if health == null: health = 1
 	add_to_group("enemies")
-	
-	# Layer 1: Mondo, Player e Nemici
 	collision_layer = 1
 	collision_mask = 1
-	
-	# Nota: Sprite2D e CollisionShape2D sono gestiti nella scena .tscn
 
 func _physics_process(delta):
 	var player = get_tree().get_first_node_in_group("player")
@@ -28,81 +45,130 @@ func _physics_process(delta):
 
 	var distanceToPlayer = global_position.distance_to(player.global_position)
 	var currentTime = Time.get_ticks_msec()
+	
+	time_since_last_shot += delta
+	
+	# Incremento costante per l'effetto spirale
+	spiral_offset += delta * 5.0 
 
-	# 1. DETERMINAZIONE STATO
 	if distanceToPlayer < detectionRange:
 		state = "CHASE"
 	else:
 		state = "PATROL"
 
-	# 2. CALCOLO DIREZIONE (ACCELERAZIONE)
 	var move_direction = Vector2.ZERO
 	
 	match state:
 		"CHASE":
 			move_direction = (player.global_position - global_position).normalized()
+			look_at(player.global_position)
+			
+			if bullet_type != BulletType.NONE and time_since_last_shot >= fire_rate:
+				fire_bullet()
+				time_since_last_shot = 0.0
 		"PATROL":
 			move_direction = handlePatrol(currentTime)
 
-	# 3. APPLICAZIONE FISICA (Replica Arcade Physics)
 	if move_direction != Vector2.ZERO:
-		# Accelera verso la direzione
 		velocity += move_direction * acceleration_power * delta
 	else:
-		# Applica attrito (Drag) se non c'è input di movimento
 		velocity = velocity.move_toward(Vector2.ZERO, DRAG * delta)
 
-	# 4. LIMITE VELOCITÀ MASSIMA (Il punto cruciale)
 	var current_max = speed if state == "CHASE" else speed * 0.4
 	if velocity.length() > current_max:
 		velocity = velocity.limit_length(current_max)
 
-	# 5. ROTAZIONE
-	if velocity.length() > 10:
+	if state == "PATROL" and velocity.length() > 10:
 		rotation = velocity.angle()
 
-	# 6. ESECUZIONE MOVIMENTO E DANNO COLLISIONE
-	if move_and_slide():
-		for i in get_slide_collision_count():
-			var collision = get_slide_collision(i)
-			var collider = collision.get_collider()
-			
-			if collider.is_in_group("player") and collider.has_method("take_damage"):
-				collider.take_damage(damage_amount)
+	move_and_slide()
+	
+	for i in get_slide_collision_count():
+		var collision = get_slide_collision(i)
+		var collider = collision.get_collider()
+		if collider.is_in_group("player") and collider.has_method("take_damage"):
+			collider.take_damage(damage_amount)
 
-# --- LOGICA COMPORTAMENTALE ---
+# --- FUNZIONI DI SPARO AGGIORNATE ---
+
+func fire_bullet():
+	if not bullet_scenes.has(bullet_type): return
+	var b_scene = bullet_scenes[bullet_type]
+	if not b_scene: return
+
+	match bullet_type:
+		BulletType.TRIPLE:
+			var angles = [-0.26, 0.0, 0.26] 
+			for offset in angles:
+				_spawn_bullet(b_scene, rotation + offset)
+		
+		BulletType.FAN:
+			var angles = [-0.52, -0.17, 0.17, 0.52]
+			for offset in angles:
+				_spawn_bullet(b_scene, rotation + offset)
+
+		BulletType.CIRCLE:
+			var bullet_count = 12 
+			for i in range(bullet_count):
+				var angle = i * (TAU / bullet_count) 
+				_spawn_bullet(b_scene, angle)
+
+		BulletType.CROSS:
+			# Spara in 4 direzioni ortogonali (fisse rispetto al mondo o al nemico)
+			for i in range(4):
+				var angle = i * (PI / 2) # 0, 90, 180, 270 gradi
+				_spawn_bullet(b_scene, angle)
+
+		BulletType.SPIRAL:
+			# Esegue una raffica di 10 proiettili uno dopo l'altro
+			for i in range(10):
+				# L'angolo cambia leggermente per ogni proiettile della raffica
+				var angle = spiral_offset + (i * 0.2) 
+				_spawn_bullet(b_scene, angle)
+				
+				# Aspettiamo un tempo brevissimo tra un proiettile e l'altro
+				await get_tree().create_timer(0.05).timeout
+				
+		_:
+			_spawn_bullet(b_scene, rotation)
+
+func _spawn_bullet(b_scene: PackedScene, angle: float):
+	var b = b_scene.instantiate() as Node2D
+	if not b: return
+	
+	var spawn_dist = 45.0
+	b.global_position = global_position + Vector2.from_angle(angle) * spawn_dist
+	b.global_rotation = angle
+	
+	if "speed" in b:
+		var enemy_forward_speed = velocity.dot(Vector2.from_angle(angle))
+		b.speed += max(0, enemy_forward_speed)
+	
+	get_parent().add_child(b)
 
 func handlePatrol(time) -> Vector2:
 	if time > nextDecisionTime:
 		nextDecisionTime = time + randf_range(1500, 3000)
-		
-		# 60% probabilità di scegliere una nuova direzione, altrimenti resta fermo
-		if randf() > 0.4:
-			var randomAngle = randf() * PI * 2
-			idleDirection = Vector2.from_angle(randomAngle)
-		else:
-			idleDirection = Vector2.ZERO
-			
+		idleDirection = Vector2.from_angle(randf() * PI * 2) if randf() > 0.4 else Vector2.ZERO
 	return idleDirection
 
-# --- RICEZIONE DANNI ---
-
 func take_damage():
+	if health == null: health = 1
 	health -= 1
-	
-	# Feedback visivo: Flash Bianco/Trasparente
 	var t = create_tween()
 	t.tween_property(self, "modulate", Color(5, 5, 5, 1), 0.05)
 	t.tween_property(self, "modulate", Color.WHITE, 0.05)
-	
-	if health <= 0:
-		die()
+	if health <= 0: die()
 
 func die():
-	# Notifica la GameScene per eventuali statistiche o spawn
 	var main = get_tree().current_scene
-	if main.has_method("enemy_died"):
-		main.enemy_died()
-		
-	# Effetto morte semplice prima di sparire
+	spawn_explosion()
+	if main.has_method("enemy_died"): main.enemy_died()
 	queue_free()
+
+func spawn_explosion():
+	var exp = explosion_scene.instantiate()
+	exp.global_position = global_position
+	# Aggiungilo alla scena principale, non come figlio del nemico
+	# altrimenti se il nemico muore, l'esplosione sparisce subito
+	get_tree().current_scene.add_child(exp)

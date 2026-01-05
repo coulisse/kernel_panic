@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3 uid="uid://bqd8cutbxckw2"]
+
+[ext_resource type="Script" uid="uid://cc0yrf5piiodo" path="res://scenes/bullets/enemy_bullet_base.gd" id="1_1g12o"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_xth6o"]
+radius = 7.0
+height = 126.0
+
+[node name="EnemyBulletBase" type="Area2D"]
+script = ExtResource("1_1g12o")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_xth6o")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

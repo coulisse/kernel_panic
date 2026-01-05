@@ -1,17 +1,13 @@
-[gd_scene load_steps=6 format=3 uid="uid://ci6luxcxdqapl"]
+[gd_scene load_steps=5 format=3 uid="uid://ci6luxcxdqapl"]
 
 [ext_resource type="Script" uid="uid://ifvuy3jvg0f1" path="res://scenes/front_bullet/front_bullet.gd" id="1_5t5b1"]
-[ext_resource type="Texture2D" uid="uid://8pjh7tafltn3" path="res://assets/sprites/front_bullet_f01.png" id="1_oktyq"]
-[ext_resource type="Texture2D" uid="uid://07r34sktk0up" path="res://assets/sprites/front_bullet_f02.png" id="2_5t5b1"]
+[ext_resource type="Texture2D" uid="uid://b5ng6rnakpy5q" path="res://assets/sprites/01.png" id="2_oktyq"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_3w4ja"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_oktyq")
-}, {
-"duration": 1.0,
-"texture": ExtResource("2_5t5b1")
+"texture": ExtResource("2_oktyq")
 }],
 "loop": true,
 "name": &"default",

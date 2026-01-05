@@ -9,6 +9,8 @@
 	- complessità di livelli
 	- variazioni grafiche 
 	- complessita di nemici
+- [ ] evitare che il player rimanga intrappolato in una sacca
+- [ ] se i nemici spawnati sono troppo pochi, riprovare
 	
 ## 🟡 PRIORITÀ MEDIA (Feature)
 - [X] Aggiungere contatore nemici a schermo (UI)
@@ -31,15 +33,17 @@
 - [X] nemici: gestire resistenza (in base al danno causato dal proiettile)
 - [ ] nemici: gestire nemici che sparano
 - [ ] nemici: gestire traiettorie di ricerca diverse in base alla tipologia di nemico
+- [ ] nemici: non devono sparare contro un muro quando sono a ridosso del muro stesso
 
 ## 🟢 PRIORITÀ BASSA (Polishing)
 - [ ] variare musica di sottofondo
 - [X] Creare un menu iniziale "Start Game"
 - [ ] Migliorare l'estetica dei proiettili
-- [ ] aggiugnere minimappa
-- [ ] Creare particelle per l'esplosione dei nemici
+- [X] aggiugnere minimappa
+- [X] Creare onda d'urto per l'esplosione dei nemici
 - [X] aggiungere videata con opzioni (es musica, volume)
 - [X] Verificare risoluzione
 - [X] quando si preme esc durante il gioco, proporre Settings o Quit
 - [ ] aggiungere un portale per passare al livello successivo
 - [ ] splash screen iniziale con titolo (anche sulla videata di start)
+- [ ] evitare la croce centrale nella creazione della scena

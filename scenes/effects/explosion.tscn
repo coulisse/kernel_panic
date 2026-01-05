@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3 uid="uid://c1y5l6eemfwji"]
+
+[ext_resource type="Shader" uid="uid://bxrdnc1ggwsf2" path="res://scenes/effects/explosion.gdshader" id="2_fqp2o"]
+[ext_resource type="Script" uid="uid://c5xil80mpn5vr" path="res://scenes/effects/explosion_wave.gd" id="3_d6bb2"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d6bb2"]
+shader = ExtResource("2_fqp2o")
+shader_parameter/force = 0.5
+shader_parameter/size = 0.0
+shader_parameter/thickness = 0.1
+
+[node name="Explosion" type="Node2D"]
+
+[node name="ColorRect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_d6bb2")
+custom_minimum_size = Vector2(200, 200)
+offset_right = 40.0
+offset_bottom = 40.0
+pivot_offset = Vector2(100, 100)
+script = ExtResource("3_d6bb2")

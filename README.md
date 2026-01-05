@@ -29,3 +29,8 @@ The project is designed as a standalone game and is released as open source soft
 1. Clone the repository:
    ```bash
    git clone <repository-url>
+
+
+
+Assets:
+	https://opengameart.org/content/assets-free-laser-bullets-pack-2020
