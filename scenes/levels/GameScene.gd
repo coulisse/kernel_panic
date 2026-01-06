@@ -237,14 +237,47 @@ func init_world():
 	queue_redraw()
 	
 func spawn_game_elements():
-	if p_node: p_node.queue_free()
+	# 1. POSIZIONAMENTO
 	var p_pos = find_safe_spawn(true)
-	p_node = player_scene.instantiate()
-	p_node.position = p_pos
-	add_child(p_node) 
 	
+	# 2. GESTIONE NODO GIOCATORE
+	if not p_node:
+		# È il primo avvio del gioco
+		p_node = player_scene.instantiate()
+		add_child(p_node)
+	else:
+		# Il giocatore esiste già, lo resettiamo visivamente
+		p_node.show()
+		p_node.set_physics_process(true)
+		# Se avevi effetti di trasparenza o colori, resettali
+		p_node.modulate = Color.WHITE 
+	
+	p_node.global_position = p_pos	
+	# 3. GESTIONE UI (L'HUD DEVE ESISTERE)
+	if not hud_node:
+		create_ui() # Crea l'HUD se è sparito
+	else:
+		# Se l'HUD esiste, forziamo il refresh dei dati
+		p_node._sync_ui() 
+		
+		# RICOLLEGA LA MINIMAPPA
+		# Spesso la minimappa perde il riferimento al mondo quando cambi livello
+		var svp_minimap = hud_node.find_child("SVPMinimap", true, false)
+		if svp_minimap:
+			svp_minimap.world_2d = get_world_2d()
+	# 4. ORDINE DI DISEGNO (Z-INDEX)
+	# Assicurati che l'astronave non finisca "sotto" la grafica del mondo
 	get_viewport().canvas_cull_mask = 1 + 2
-	if !hud_node: create_ui()
+	p_node.z_index = 10
+	
+	# ... resto del codice per i nemici ...
+	
+	# Forza l'aggiornamento dell'HUD con i valori attuali
+	if p_node.has_method("_sync_ui"):
+		p_node._sync_ui()
+
+	# --- Segue la logica dello spawn nemici (che vanno invece ricreati ogni volta) ---
+	# ...
 	
 	debug_paths.clear()
 	
@@ -714,7 +747,7 @@ func create_ui():
 	hud_node = hud_scene.instantiate()
 	add_child(hud_node)
 	#hud_node.update_lives(player_lives)
-	hud_node.update_health(100) #TODO: serve?
+	#hud_node.update_health(100) #TODO: serve?
 
 # 1. Collega il mondo per la minimappa 
 	var svp_minimap = hud_node.find_child("SVPMinimap", true, false)

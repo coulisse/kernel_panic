@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://1kff5k07urbj"]
+[gd_scene load_steps=6 format=3 uid="uid://1kff5k07urbj"]
 
 [ext_resource type="Script" uid="uid://kkk8thvy8h0k" path="res://scenes/ui/hud.gd" id="1_0mwgc"]
+[ext_resource type="FontFile" uid="uid://crr2vhvyvcxr2" path="res://assets/fonts/Orbitron-Medium.ttf" id="2_bo48s"]
 [ext_resource type="Shader" uid="uid://bybx75037uiql" path="res://scenes/ui/minimap.gdshader" id="2_hqnrr"]
 
 [sub_resource type="Theme" id="Theme_0mwgc"]
@@ -18,6 +19,7 @@ anchor_right = 1.0
 offset_left = -175.0
 offset_bottom = 32.0
 grow_horizontal = 0
+theme_override_fonts/font = ExtResource("2_bo48s")
 text = "ENEMIES"
 horizontal_alignment = 1
 
@@ -55,6 +57,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_fonts/font = ExtResource("2_bo48s")
+theme_override_font_sizes/font_size = 12
 text = "SHIELD"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -72,6 +76,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_fonts/font = ExtResource("2_bo48s")
+theme_override_font_sizes/font_size = 12
 text = "HEALT"
 horizontal_alignment = 1
 vertical_alignment = 1

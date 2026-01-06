@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://c2lpvsbi0hyvp"]
+[gd_scene load_steps=15 format=3 uid="uid://c2lpvsbi0hyvp"]
 
 [ext_resource type="Shader" uid="uid://cydhdcwh114e6" path="res://shaders/elastic_world.gdshader" id="1_4vw1i"]
 [ext_resource type="Script" uid="uid://dwbvhtkg2d4um" path="res://scenes/levels/GameScene.gd" id="1_das2q"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://byei5art12144" path="res://assets/sprites/stars.png" id="3_8ypj0"]
 [ext_resource type="Shader" uid="uid://btpaq2sl3bv88" path="res://scenes/levels/GameOver.gdshader" id="5_8ypj0"]
 [ext_resource type="Script" uid="uid://bov758sma22fd" path="res://scenes/levels/PauseManager.gd" id="5_ad7hb"]
+[ext_resource type="FontFile" uid="uid://crr2vhvyvcxr2" path="res://assets/fonts/Orbitron-Medium.ttf" id="5_ecxky"]
 [ext_resource type="AudioStream" uid="uid://cvo5qc300nckn" path="res://assets/music/glitch.ogg" id="5_w0bbe"]
 [ext_resource type="Script" uid="uid://cd4ami466avom" path="res://scenes/levels/debug_canvas.gd" id="7_5p25d"]
 
@@ -16,6 +17,7 @@ shader_parameter/force = 0.0
 shader_parameter/radius = 0.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_80jls"]
+font = ExtResource("5_ecxky")
 font_size = 40
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4vw1i"]
@@ -82,6 +84,7 @@ offset_right = 73.0
 offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_fonts/font = ExtResource("5_ecxky")
 text = "Pause - press a key"
 label_settings = SubResource("LabelSettings_80jls")
 
@@ -127,6 +130,7 @@ mouse_filter = 2
 
 [node name="LevelLabel" type="Label" parent="LoadingLayer/VBoxContainer"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("5_ecxky")
 text = "Level"
 horizontal_alignment = 1
 
@@ -201,5 +205,6 @@ offset_right = 73.0
 offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_fonts/font = ExtResource("5_ecxky")
 text = "MISSION ACCOMPLISHED"
 label_settings = SubResource("LabelSettings_80jls")

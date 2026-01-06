@@ -1,7 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://dyniaegg41iw0"]
+[gd_scene load_steps=7 format=3 uid="uid://dyniaegg41iw0"]
 
 [ext_resource type="Script" uid="uid://b6th7x6umecev" path="res://scenes/ui/SettingsMenu.gd" id="1_gtm51"]
+[ext_resource type="FontFile" uid="uid://crr2vhvyvcxr2" path="res://assets/fonts/Orbitron-Medium.ttf" id="2_dnt1f"]
 [ext_resource type="Script" uid="uid://c8ifjxe0psiij" path="res://scenes/ui/VersionLabel.gd" id="2_pguvw"]
+[ext_resource type="FontFile" uid="uid://viketj11wi2h" path="res://assets/fonts/RobotoMono-Thin.ttf" id="3_a3a3v"]
 
 [sub_resource type="InputEventAction" id="InputEventAction_gtm51"]
 action = &"ui_accept"
@@ -47,6 +49,7 @@ alignment = 1
 
 [node name="Label3" type="Label" parent="Background/CenterContainer/VBoxContainer"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("2_dnt1f")
 text = "SETTINGS"
 
 [node name="MarginContainer" type="MarginContainer" parent="Background/CenterContainer/VBoxContainer"]
@@ -103,6 +106,7 @@ layout_mode = 2
 [node name="return" type="Button" parent="Background/CenterContainer/VBoxContainer/MarginContainer2"]
 process_mode = 3
 layout_mode = 2
+theme_override_fonts/font = ExtResource("2_dnt1f")
 shortcut = SubResource("Shortcut_pguvw")
 text = "Return to main menu"
 
@@ -112,12 +116,14 @@ layout_mode = 2
 
 [node name="continue" type="Button" parent="Background/CenterContainer/VBoxContainer/MarginContainer3"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("2_dnt1f")
 shortcut = SubResource("Shortcut_pguvw")
 text = "Continue game"
 
 [node name="lblVersion" type="Label" parent="Background/CenterContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 8
+theme_override_fonts/font = ExtResource("3_a3a3v")
 theme_override_font_sizes/font_size = 12
 text = "Version:"
 script = ExtResource("2_pguvw")

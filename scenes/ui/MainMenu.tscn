@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://cl6mtq7fmq73m"]
+[gd_scene load_steps=4 format=3 uid="uid://cl6mtq7fmq73m"]
 
 [ext_resource type="Script" uid="uid://d22xbojid0ux4" path="res://scenes/ui/MainMenu.gd" id="1_vjtqc"]
+[ext_resource type="FontFile" uid="uid://dijbm8nmkl6sr" path="res://assets/fonts/space age.ttf" id="2_iwbf0"]
+[ext_resource type="FontFile" uid="uid://crr2vhvyvcxr2" path="res://assets/fonts/Orbitron-Medium.ttf" id="3_2ysvc"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -39,6 +41,7 @@ size_flags_vertical = 4
 
 [node name="Title" type="Label" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("2_iwbf0")
 theme_override_font_sizes/font_size = 80
 text = "KERNEL PANIC"
 
@@ -55,6 +58,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
 theme_type_variation = &"FlatButton"
+theme_override_fonts/font = ExtResource("3_2ysvc")
 theme_override_font_sizes/font_size = 28
 text = "Start"
 
@@ -62,6 +66,7 @@ text = "Start"
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
+theme_override_fonts/font = ExtResource("3_2ysvc")
 theme_override_font_sizes/font_size = 28
 text = "Settings
 "
@@ -71,6 +76,7 @@ flat = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
+theme_override_fonts/font = ExtResource("3_2ysvc")
 theme_override_font_sizes/font_size = 28
 text = "Help"
 flat = true
@@ -79,6 +85,7 @@ flat = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
+theme_override_fonts/font = ExtResource("3_2ysvc")
 theme_override_font_sizes/font_size = 28
 text = "Quit
 "
