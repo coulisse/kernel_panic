@@ -6,8 +6,9 @@ extends CanvasLayer
 @onready var shield_bar = $Control/VBoxContainer/ShieldBar
 @onready var lives_container = $Control/LivesContainer
 #@onready var level_label = $EnemyCountLabel
-@onready var level_label = $EnemyCountLabel
-#@onready var level_label = $VBoxContainer/EnemyCountLabel
+@onready var level_number = $VBoxContainer/LevelNumber
+@onready var enemies_label = $VBoxContainer/EnemyCountLabel
+
 
 func _ready():
 	# Inizializzazione opzionale
@@ -54,5 +55,8 @@ func update_shield(shd_value: float):
 		else:
 			shield_bar.modulate = Color.WHITE
 
-func update_level_name(number_of_enemies: int):
-	level_label.text = "Enemies: " + str(number_of_enemies)		
+func update_enemies_number (number: int):
+	enemies_label.text = "Enemies: " + str(number)		
+
+func update_level_number (number: int):
+	level_number.text = "Level: " + str(number)	

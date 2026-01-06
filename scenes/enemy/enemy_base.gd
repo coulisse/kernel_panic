@@ -167,8 +167,8 @@ func die():
 	queue_free()
 
 func spawn_explosion():
-	var exp = explosion_scene.instantiate()
-	exp.global_position = global_position
+	var expl = explosion_scene.instantiate()
+	expl.global_position = global_position
 	# Aggiungilo alla scena principale, non come figlio del nemico
 	# altrimenti se il nemico muore, l'esplosione sparisce subito
-	get_tree().current_scene.add_child(exp)
+	get_tree().current_scene.add_child(expl)

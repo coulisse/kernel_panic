@@ -1,9 +1,19 @@
-[gd_scene load_steps=5 format=3 uid="uid://cl6mtq7fmq73m"]
+[gd_scene load_steps=8 format=3 uid="uid://cl6mtq7fmq73m"]
 
 [ext_resource type="Script" uid="uid://d22xbojid0ux4" path="res://scenes/ui/MainMenu.gd" id="1_vjtqc"]
 [ext_resource type="FontFile" uid="uid://dijbm8nmkl6sr" path="res://assets/fonts/space age.ttf" id="2_iwbf0"]
 [ext_resource type="FontFile" uid="uid://crr2vhvyvcxr2" path="res://assets/fonts/Orbitron-Medium.ttf" id="3_2ysvc"]
 [ext_resource type="AudioStream" uid="uid://cvo5qc300nckn" path="res://assets/music/glitch.ogg" id="4_2ysvc"]
+[ext_resource type="Shader" uid="uid://bkh7va5slvqn5" path="res://scenes/ui/MainMenu.gdshader" id="5_xpiny"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xpiny"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bhu4a"]
+shader = ExtResource("5_xpiny")
+shader_parameter/bg_color = Color(0.01, 0.01, 0.03, 1)
+shader_parameter/noise_intensity = 0.15
+shader_parameter/scanline_opacity = 0.1
+shader_parameter/boost = 1.5
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -15,13 +25,23 @@ grow_vertical = 2
 script = ExtResource("1_vjtqc")
 
 [node name="ColorRect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_xpiny")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.019607844, 0.019607844, 0.0627451, 1)
+color = Color(0.06456889, 0.06671008, 0.14697498, 1)
+
+[node name="ColorRect2" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_bhu4a")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
 layout_mode = 1

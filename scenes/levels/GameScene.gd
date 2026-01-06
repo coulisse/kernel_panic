@@ -5,6 +5,7 @@ var debug_paths: Array = [] # Per disegnare i percorsi di debug
 var current_level_index: int = 0
 var levels: Array[LevelData] = []
 var active_level: LevelData
+
 var map_size: float = 0.0 
 
 # --- STATO GIOCO ---
@@ -47,6 +48,8 @@ func _ready():
 	generate_levels_from_settings()
 	load_enemies_dynamically()		
 	load_level(current_level_index)
+		
+	
 
 func setup_shader():
 # Recupera il materiale che hai creato manualmente nell'Inspector
@@ -93,6 +96,7 @@ func load_level(index: int):
 	if index >= levels.size():
 		victory()
 		return
+		
 	active_level = levels[index]
 	update_loading_bar(0.1)
 	var trans_layer = await play_transition_animation()
@@ -118,9 +122,11 @@ func load_level(index: int):
 		var bar = hud_node.find_child("LoadingBar", true, false)
 		if bar: bar.visible = false
 		var enemies_number = get_tree().get_nodes_in_group("enemies").size()
-		hud_node.update_level_name(enemies_number)		
+		hud_node.update_level_number(index+1)		
+		hud_node.update_enemies_number(enemies_number)
 		
 	await play_fade_in(trans_layer)
+	
 
 #func init_world():
 #	if static_body: static_body.queue_free()
@@ -193,51 +199,122 @@ func load_level(index: int):
 #	update_loading_bar(100)
 #	queue_redraw()
 #	
+#func init_world():
+#	if static_body: static_body.queue_free()
+#	curve_segments.clear(); curve_polygons.clear()
+#	hex_polygons.clear(); hex_outlines.clear()
+#	debug_paths.clear() 
+#	
+#	static_body = StaticBody2D.new()
+#	static_body.add_to_group("walls")
+#	static_body.collision_layer = 1 
+#	nav_region.add_child(static_body)
+#	
+#	if active_level.world_mode == "curves": 
+#		generate_curve_world()
+#	else: 
+#		generate_hex_world()
+#		
+#	update_loading_bar(30)
+#	
+#	await get_tree().physics_frame
+#	await get_tree().process_frame
+#	
+#	var new_nav_poly = NavigationPolygon.new()
+#	new_nav_poly.cell_size = 180.0
+#	new_nav_poly.agent_radius = 40.0 
+#	
+#	var bounding_outline = PackedVector2Array([
+#		Vector2(0, 0), Vector2(map_size, 0),
+#		Vector2(map_size, map_size), Vector2(0, map_size)
+#	])
+#	new_nav_poly.add_outline(bounding_outline)
+#	
+#	NavigationServer2D.parse_source_geometry_data(new_nav_poly, NavigationMeshSourceGeometryData2D.new(), nav_region)
+#	nav_region.navigation_polygon = new_nav_poly
+#	nav_region.bake_navigation_polygon(false)
+#	
+#	NavigationServer2D.map_force_update(get_world_2d().get_navigation_map())
+#	await NavigationServer2D.map_changed
+#	
+#	update_loading_bar(70)
+#	await spawn_game_elements()
+#	update_loading_bar(100)
+#	queue_redraw()
+#	
 func init_world():
-	if static_body: static_body.queue_free()
+	#active_level.world_mode = "hex" #TODO: remove
+	if is_instance_valid(static_body):
+		static_body.get_parent().remove_child(static_body) # Rimuove subito dalla fisica
+		static_body.queue_free()
+	
+	# Pulizia nemici esistenti (evita lo sfarfallio dei vecchi nodi)
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		enemy.queue_free()
+	
 	curve_segments.clear(); curve_polygons.clear()
 	hex_polygons.clear(); hex_outlines.clear()
 	debug_paths.clear() 
+
+	# Reset forzato poligono di navigazione
+	nav_region.navigation_polygon = null	
 	
 	static_body = StaticBody2D.new()
 	static_body.add_to_group("walls")
 	static_body.collision_layer = 1 
-	nav_region.add_child(static_body)
-	
+	# Teniamo i muri fuori dalla NavRegion per gestire la geometria manualmente
+	add_child(static_body)
+
 	if active_level.world_mode == "curves": 
 		generate_curve_world()
 	else: 
 		generate_hex_world()
 		
 	update_loading_bar(30)
-	
-	await get_tree().physics_frame
+	nav_region.navigation_polygon = null
 	await get_tree().process_frame
 	
+	# --- NUOVO SISTEMA DI NAVIGAZIONE ROBUSTO ---
 	var new_nav_poly = NavigationPolygon.new()
-	new_nav_poly.cell_size = 4.0
-	new_nav_poly.agent_radius = 50.0 
+	new_nav_poly.cell_size = 16.0 
+	new_nav_poly.agent_radius = 80.0 
 	
+	# 1. Definiamo i confini del mondo
 	var bounding_outline = PackedVector2Array([
 		Vector2(0, 0), Vector2(map_size, 0),
 		Vector2(map_size, map_size), Vector2(0, map_size)
 	])
 	new_nav_poly.add_outline(bounding_outline)
 	
-	NavigationServer2D.parse_source_geometry_data(new_nav_poly, NavigationMeshSourceGeometryData2D.new(), nav_region)
-	nav_region.navigation_polygon = new_nav_poly
-	nav_region.bake_navigation_polygon(false)
+	# 2. Prepariamo i dati sorgente per il Baking
+	var source_geometry = NavigationMeshSourceGeometryData2D.new()
 	
+	# Aggiungiamo i poligoni dei muri alla geometria sorgente.
+	# Il server si occuperà di pulire le sovrapposizioni durante il bake.
+	var source_polys = curve_polygons if active_level.world_mode == "curves" else hex_polygons
+	for poly in source_polys:
+		if poly.size() >= 3:
+			#source_geometry.add_traversable_outline(poly) # Aggiunge come ostacoli
+			source_geometry.add_obstruction_outline(poly)
+			
+	# 3. Baking moderno (senza usare make_polygons_from_outlines)
+	NavigationServer2D.bake_from_source_geometry_data(new_nav_poly, source_geometry)
+	
+	# 4. Applichiamo e sincronizziamo
+	nav_region.navigation_polygon = new_nav_poly
 	NavigationServer2D.map_force_update(get_world_2d().get_navigation_map())
-	await NavigationServer2D.map_changed
+	await get_tree().process_frame
 	
 	update_loading_bar(70)
 	await spawn_game_elements()
 	update_loading_bar(100)
-	queue_redraw()
+	
+	queue_redraw()			
+	
 	
 func spawn_game_elements():
 	# 1. POSIZIONAMENTO
+	print ("Spawning elements")
 	var p_pos = find_safe_spawn(true)
 	
 	# 2. GESTIONE NODO GIOCATORE
@@ -259,6 +336,7 @@ func spawn_game_elements():
 	else:
 		# Se l'HUD esiste, forziamo il refresh dei dati
 		p_node._sync_ui() 
+
 		
 		# RICOLLEGA LA MINIMAPPA
 		# Spesso la minimappa perde il riferimento al mondo quando cambi livello
@@ -280,7 +358,6 @@ func spawn_game_elements():
 	# ...
 	
 	debug_paths.clear()
-	
 	var spawned = 0
 	var attempts = 0
 	var nav_map = get_world_2d().get_navigation_map()
@@ -308,15 +385,32 @@ func spawn_game_elements():
 				var random_index = int(pow(randf(), 0.5) * (max_enemy_index + 1))
 				random_index = clampi(random_index, 0, max_enemy_index)			
 				var e = enemyes_scene[random_index].instantiate()
+				e.add_to_group("enemies")
 				e.position = test_pos
 				add_child(e)
 				spawned += 1
 					
 		if attempts % 20 == 0: await get_tree().process_frame
 		
+		# --- CONTROLLO FALLIMENTO SPAWN ---
+	if spawned < active_level.enemy_count:
+		print("Not valid map (spawn failed). Regenerating map...")
+		# Rimuoviamo eventuali nemici parzialmente spawnati per pulizia
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			enemy.queue_free()
+			
+		noise.seed = randi() # Cambia il seed per non ripetere l'errore
+		init_world.call_deferred() # Ricomincia il processo
+		return
+		
 	queue_redraw()
 	
 func generate_hex_world():
+	
+	# --- AGGIUNGI QUESTE RIGHE ALL'INIZIO ---
+	hex_polygons.clear()
+	hex_outlines.clear()
+	# ----------------------------------------	
 	var HEX_SIZE = 25.0
 	var hex_w = sqrt(3) * HEX_SIZE
 	var hex_h = 2.0 * HEX_SIZE
@@ -479,6 +573,7 @@ func play_transition_animation():
 	await tween.finished
 	
 	# Resta in nero mentre carichiamo
+	
 	return layer
 
 func play_fade_in(layer):
@@ -675,6 +770,7 @@ func update_loading_bar(val: float):
 		bar.value = val
 		# La visibilità è gestita dalle transizioni, 
 		# qui ci limitiamo ad aggiornare il valore
+	
 			
 func generate_curve_world():
 	for x in range(0, map_size, CURVE_RES):
@@ -689,14 +785,52 @@ func generate_curve_world():
 			if v2 > active_level.noise_threshold: code |= 2
 			if v3 > active_level.noise_threshold: code |= 1
 			if code > 0: _process_marching_square_lerp(code, x, y, v0, v1, v2, v3)
-
+#
+#func _process_marching_square_lerp(code, x, y, v0, v1, v2, v3):
+#	var p0 = Vector2(x, y); var p1 = Vector2(x + CURVE_RES, y)
+#	var p2 = Vector2(x + CURVE_RES, y + CURVE_RES); var p3 = Vector2(x, y + CURVE_RES)
+#	var getL = func(pa, pb, va, vb): return pa + ((active_level.noise_threshold - va) / (vb - va)) * (pb - pa)
+#	var top = getL.call(p0, p1, v0, v1); var right = getL.call(p1, p2, v1, v2)
+#	var bottom = getL.call(p3, p2, v3, v2); var left = getL.call(p0, p3, v0, v3)
+#	var segs = []; var poly = []
+#	match code:
+#		15: poly = [p0, p1, p2, p3]
+#		1:  poly = [left, bottom, p3]; segs = [[left, bottom]]
+#		2:  poly = [bottom, right, p2]; segs = [[bottom, right]]
+#		3:  poly = [left, right, p2, p3]; segs = [[left, right]]
+#		4:  poly = [top, right, p1]; segs = [[top, right]]
+#		5:  curve_polygons.append(PackedVector2Array([top, p1, right, bottom, p3, left])); segs = [[top, left], [right, bottom]]
+#		6:  poly = [top, bottom, p2, p1]; segs = [[top, bottom]]
+#		7:  poly = [top, left, p3, p2, p1]; segs = [[top, left]]
+#		8:  poly = [top, left, p0]; segs = [[top, left]]
+#		9:  poly = [top, bottom, p3, p0]; segs = [[top, bottom]]
+#		10: curve_polygons.append(PackedVector2Array([top, right, p2, bottom, left, p0])); segs = [[top, right], [left, bottom]]
+#		11: poly = [top, right, p2, p3, p0]; segs = [[top, right]]
+#		12: poly = [left, right, p1, p0]; segs = [[left, right]]
+#		13: poly = [right, bottom, p3, p0, p1]; segs = [[right, bottom]]
+#		14: poly = [left, bottom, p2, p1, p0]; segs = [[left, bottom]]
+#	#if poly.size() > 0: curve_polygons.append(PackedVector2Array(poly))
+#	if poly.size() >= 3:
+#		var packed_poly = PackedVector2Array(poly)
+#		curve_polygons.append(packed_poly)
+#		
+#		# CREAZIONE COLLISIONE TRAMITE POLIGONO
+#		var col_poly = CollisionPolygon2D.new()
+#		col_poly.polygon = packed_poly
+#		static_body.add_child(col_poly)	
+#	for s in segs:
+#		curve_segments.append(s)
+#		#_add_physics_chain(s[0], s[1])
 func _process_marching_square_lerp(code, x, y, v0, v1, v2, v3):
 	var p0 = Vector2(x, y); var p1 = Vector2(x + CURVE_RES, y)
 	var p2 = Vector2(x + CURVE_RES, y + CURVE_RES); var p3 = Vector2(x, y + CURVE_RES)
 	var getL = func(pa, pb, va, vb): return pa + ((active_level.noise_threshold - va) / (vb - va)) * (pb - pa)
 	var top = getL.call(p0, p1, v0, v1); var right = getL.call(p1, p2, v1, v2)
 	var bottom = getL.call(p3, p2, v3, v2); var left = getL.call(p0, p3, v0, v3)
-	var segs = []; var poly = []
+	
+	var poly = []
+	var segs = []
+	
 	match code:
 		15: poly = [p0, p1, p2, p3]
 		1:  poly = [left, bottom, p3]; segs = [[left, bottom]]
@@ -713,18 +847,19 @@ func _process_marching_square_lerp(code, x, y, v0, v1, v2, v3):
 		12: poly = [left, right, p1, p0]; segs = [[left, right]]
 		13: poly = [right, bottom, p3, p0, p1]; segs = [[right, bottom]]
 		14: poly = [left, bottom, p2, p1, p0]; segs = [[left, bottom]]
-	#if poly.size() > 0: curve_polygons.append(PackedVector2Array(poly))
+
 	if poly.size() >= 3:
 		var packed_poly = PackedVector2Array(poly)
 		curve_polygons.append(packed_poly)
 		
-		# CREAZIONE COLLISIONE TRAMITE POLIGONO
-		var col_poly = CollisionPolygon2D.new()
-		col_poly.polygon = packed_poly
-		static_body.add_child(col_poly)	
+		# Controllo critico: static_body deve esistere
+		if is_instance_valid(static_body):
+			var col_poly = CollisionPolygon2D.new()
+			col_poly.polygon = packed_poly
+			static_body.add_child(col_poly)    
+	
 	for s in segs:
 		curve_segments.append(s)
-		#_add_physics_chain(s[0], s[1])
 
 func _add_physics_chain(a, b):
 	var steps = ceil(a.distance_to(b) / 10.0)
@@ -736,8 +871,8 @@ func enemy_died():
 	await get_tree().process_frame
 	var enemies_number = get_tree().get_nodes_in_group("enemies").size()
 	if hud_node:
-		print ("calling update_level_name")
-		hud_node.update_level_name(enemies_number)
+		#print ("calling update_level_name")
+		hud_node.update_enemies_number(enemies_number)
 		
 	if enemies_number == 0:
 		current_level_index += 1
@@ -814,13 +949,14 @@ func victory():
 	get_tree().change_scene_to_file("res://scenes/ui/MainMenu.tscn")	
 	
 func load_enemies_dynamically():
+	enemyes_scene.clear() # Svuota i caricamenti precedenti
 	var path = "res://scenes/enemy/"
 	var dir = DirAccess.open(path)
 	
 	if dir:
 		dir.list_dir_begin()
 		var file_name = dir.get_next()
-		
+		print(file_name)
 		# Puliamo l'array prima di caricarlo (opzionale)
 		#enemyes_scene.clear()
 		
@@ -828,10 +964,16 @@ func load_enemies_dynamically():
 
 		while file_name != "":
 			# Filtriamo: deve essere un .tscn e NON deve iniziare con enemy_base
-			if !dir.current_is_dir() and file_name.ends_with(".tscn"):
+			if !dir.current_is_dir() and file_name.ends_with(".tscn.remap") or file_name.ends_with(".tscn") :
 				if !file_name.begins_with("enemy_base"):
-					var full_path = path + file_name
-					print("Enemy type loaded: ", file_name) # <
+					var full_path = ""
+					if file_name.ends_with(".tscn.remap"):
+						# Puliamo il nome del file per rimuovere il .remap se presente
+						#var  = path + file_name.replace(".remap", "")
+						full_path = path + file_name.replace(".remap", "")
+					else:
+						full_path = path + file_name
+					print("Enemy type loaded: ", full_path) 
 					temp_list.append(full_path)
 			
 			file_name = dir.get_next()
@@ -855,24 +997,58 @@ func _physics_process(_delta):
 		if map_cam:
 			# Forza la telecamera della minimappa a seguire il giocatore
 			map_cam.global_position = p_node.global_position
+			
+#func load_music_dynamically():
+#	var path = "res://assets/music/"
+#	var dir = DirAccess.open(path)
+#	if dir:
+#		dir.list_dir_begin()
+#		var file_name = dir.get_next()
+#		while file_name != "":
+#			# Filtra file audio comuni (importati come .remap in build ma .mp3/.ogg in editor)
+#			if !dir.current_is_dir() and (file_name.ends_with(".mp3") or file_name.ends_with(".ogg") or file_name.ends_with(".wav")):
+#				# Rimuovi .remap se presente (succede spesso in Godot 4 durante l'export)
+#				var clean_path = path + file_name.replace(".remap", "")
+#				var stream = load(clean_path)
+#				if stream:
+#					music_tracks.append(stream)
+#			file_name = dir.get_next()
+#	print("Music loaded: ", music_tracks.size())
 
 func load_music_dynamically():
 	var path = "res://assets/music/"
 	var dir = DirAccess.open(path)
+	
 	if dir:
 		dir.list_dir_begin()
 		var file_name = dir.get_next()
+		var temp_music: Array = []
 		while file_name != "":
-			# Filtra file audio comuni (importati come .remap in build ma .mp3/.ogg in editor)
-			if !dir.current_is_dir() and (file_name.ends_with(".mp3") or file_name.ends_with(".ogg") or file_name.ends_with(".wav")):
-				# Rimuovi .remap se presente (succede spesso in Godot 4 durante l'export)
-				var clean_path = path + file_name.replace(".remap", "")
-				var stream = load(clean_path)
-				if stream:
-					music_tracks.append(stream)
+			if !dir.current_is_dir():
+				# Controlliamo se il file contiene le estensioni audio comuni
+				# Gestiamo il fatto che in export diventano .mp3.import o .wav.import
+				if file_name.contains(".mp3") or file_name.contains(".wav") or file_name.contains(".ogg"):
+					# Puliamo il nome dal suffisso .import
+					var clean_path = path + file_name.replace(".import", "")
+					
+					# Evitiamo di caricare due volte lo stesso file
+					if !temp_music.has(clean_path):
+						print("Music track found: ", clean_path)
+						temp_music.append(clean_path)
+			
 			file_name = dir.get_next()
-	print("Music loaded: ", music_tracks.size())
-	
+
+		dir.list_dir_end()
+		
+		# Carichiamo effettivamente le risorse nell'array globale
+		music_tracks.clear()
+		for p in temp_music:
+			var res = load(p)
+			if res:
+				music_tracks.append(res)
+	else:
+		print("AVVISO: Cartella musica non trovata o vuota:", path)	
+
 func play_level_music():
 	if music_tracks.is_empty(): return
 	
