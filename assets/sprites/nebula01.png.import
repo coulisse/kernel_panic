@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3bw2tldot3g5"
-path="res://.godot/imported/Alien_Air2.png-40fba00efbcaa0da24d982ff45fea211.ctex"
+uid="uid://eso5fdhtokgr"
+path="res://.godot/imported/nebula01.png-5c872d3f6f3eac100a9413f937317694.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Alien_Air2.png"
-dest_files=["res://.godot/imported/Alien_Air2.png-40fba00efbcaa0da24d982ff45fea211.ctex"]
+source_file="res://assets/sprites/nebula01.png"
+dest_files=["res://.godot/imported/nebula01.png-5c872d3f6f3eac100a9413f937317694.ctex"]
 
 [params]
 

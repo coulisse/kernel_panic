@@ -18,3 +18,7 @@ export/
 # File di sistema
 .DS_Store
 Thumbs.db
+
+# file personali di appoggio
+appunti.txt
+grafica_appoggio/

@@ -187,20 +187,20 @@ func setup_trail():
 	g.set_color(0, Color.WHITE) 
 	g.set_color(1, Color(1, 1, 1, 0)) 
 	trail_texture.gradient = g
-	trail_texture.width = 32
-	trail_texture.height = 32
+	trail_texture.width = 40
+	trail_texture.height = 40
 	trail_particles.texture = trail_texture
 	
-	trail_particles.position = Vector2(-10, 0) 
+	trail_particles.position = Vector2(-25, 0) 
 	trail_particles.amount = 150
 	trail_particles.lifetime = 0.4
 	trail_particles.local_coords = false       
-	trail_particles.spread = 80.0 
+	trail_particles.spread = 40.0 
 	trail_particles.gravity = Vector2.ZERO
 	trail_particles.initial_velocity_min = 60.0
 	trail_particles.initial_velocity_max = 100.0
-	trail_particles.scale_amount_min = 0.1
-	trail_particles.scale_amount_max = 0.2
+	trail_particles.scale_amount_min = 0.2
+	trail_particles.scale_amount_max = 0.4
 	
 	var s_curve = Curve.new()
 	s_curve.add_point(Vector2(0, 0.5))
@@ -209,7 +209,9 @@ func setup_trail():
 	trail_particles.scale_amount_curve = s_curve
 	
 	var grad = Gradient.new()
-	grad.set_color(0, Color(0, 1, 1, 0.6)) 
-	grad.set_color(1, Color(0, 0.5, 1, 0)) 
+	grad.set_color(0, Color(1, 1, 0.8, 0.6)) # Giallino bianco tenue
+	grad.set_color(1, Color(1, 0.9, 0.5, 0)) # Sfuma verso giallo trasparente
 	trail_particles.color_ramp = grad
 	trail_particles.emitting = false
+	
+	

@@ -3,10 +3,10 @@
 [ext_resource type="Shader" uid="uid://cydhdcwh114e6" path="res://shaders/elastic_world.gdshader" id="1_4vw1i"]
 [ext_resource type="Script" uid="uid://dwbvhtkg2d4um" path="res://scenes/levels/GameScene.gd" id="1_das2q"]
 [ext_resource type="Texture2D" uid="uid://dif8xw3mra312" path="res://assets/sprites/Green_Nebula_06-1024x1024.png" id="2_dk0nu"]
-[ext_resource type="Texture2D" uid="uid://chwq6e7nfjpm0" path="res://assets/sprites/Green_Nebula_07-1024x1024.png" id="3_80jls"]
-[ext_resource type="AudioStream" uid="uid://co045eixh5f87" path="res://assets/music/09-LANDR-09 - Action-Balanced-Medium.mp3" id="4_gssgs"]
+[ext_resource type="Texture2D" uid="uid://byei5art12144" path="res://assets/sprites/stars.png" id="3_8ypj0"]
 [ext_resource type="Shader" uid="uid://btpaq2sl3bv88" path="res://scenes/levels/GameOver.gdshader" id="5_8ypj0"]
 [ext_resource type="Script" uid="uid://bov758sma22fd" path="res://scenes/levels/PauseManager.gd" id="5_ad7hb"]
+[ext_resource type="AudioStream" uid="uid://cvo5qc300nckn" path="res://assets/music/glitch.ogg" id="5_w0bbe"]
 [ext_resource type="Script" uid="uid://cd4ami466avom" path="res://scenes/levels/debug_canvas.gd" id="7_5p25d"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_5p25d"]
@@ -40,7 +40,7 @@ repeat_size = Vector2(1024, 1024)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Parallax2D"]
-texture = ExtResource("2_dk0nu")
+texture = ExtResource("3_8ypj0")
 centered = false
 
 [node name="Parallax2D2" type="Parallax2D" parent="."]
@@ -54,7 +54,7 @@ repeat_size = Vector2(1024, 1024)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Parallax2D2"]
-texture = ExtResource("3_80jls")
+texture = ExtResource("2_dk0nu")
 centered = false
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
@@ -86,9 +86,8 @@ text = "Pause - press a key"
 label_settings = SubResource("LabelSettings_80jls")
 
 [node name="Music" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource("4_gssgs")
+stream = ExtResource("5_w0bbe")
 volume_db = 13.492
-autoplay = true
 max_distance = 4096.0
 attenuation = 1e-05
 bus = &"Music"

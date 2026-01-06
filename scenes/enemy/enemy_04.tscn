@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://clg4pexakjlqe"]
 
 [ext_resource type="PackedScene" uid="uid://cb0eoe2pfwg84" path="res://scenes/enemy/enemy_base.tscn" id="1_rc2fb"]
-[ext_resource type="Texture2D" uid="uid://3r8hdtjuun1y" path="res://assets/sprites/Alien_Air4.png" id="2_rc2fb"]
+[ext_resource type="Texture2D" uid="uid://nbunkba7258f" path="res://assets/sprites/en05.png" id="2_rc2fb"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_3a4wx"]
 animations = [{
@@ -22,4 +22,5 @@ damage_amount = 50.0
 
 [node name="AnimatedSprite2D" parent="." index="0"]
 rotation = 1.5707964
+scale = Vector2(0.3, 0.3)
 sprite_frames = SubResource("SpriteFrames_3a4wx")

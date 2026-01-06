@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ds1362p6gpu7i"
-path="res://.godot/imported/Alien_Air3.png-8eae8c3d5fff993a11f71a63a7175f0c.ctex"
+uid="uid://cx1fyvjv624gv"
+path="res://.godot/imported/en06.png-895545bf2dab435719f6a111d08d81eb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Alien_Air3.png"
-dest_files=["res://.godot/imported/Alien_Air3.png-8eae8c3d5fff993a11f71a63a7175f0c.ctex"]
+source_file="res://assets/sprites/en06.png"
+dest_files=["res://.godot/imported/en06.png-895545bf2dab435719f6a111d08d81eb.ctex"]
 
 [params]
 
