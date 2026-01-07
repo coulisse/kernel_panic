@@ -19,6 +19,7 @@ speed = 1500.0
 detectionRange = 2000.0
 health = 4
 damage_amount = 60.0
+data_reward = 50
 
 [node name="AnimatedSprite2D" parent="." index="0"]
 rotation = 1.5707964

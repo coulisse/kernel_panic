@@ -11,6 +11,7 @@
 	- complessita di nemici
 - [ ] evitare che il player rimanga intrappolato in una sacca
 - [ ] se i nemici spawnati sono troppo pochi, riprovare
+- [X] fare scomparire le monete dopo un po' 	
 	
 ## 🟡 PRIORITÀ MEDIA (Feature)
 - [X] Aggiungere contatore nemici a schermo (UI)

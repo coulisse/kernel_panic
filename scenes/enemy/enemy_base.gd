@@ -5,13 +5,14 @@ extends CharacterBody2D
 @export var detectionRange = 500.0
 @export var health = 1
 @export var damage_amount = 20.0
+@export var data_reward = 1
 
 # --- SISTEMA DI SPARO ---
 enum BulletType { NONE, NORMAL, FAST, TRIPLE, FAN, CIRCLE, CROSS, SPIRAL }
 @export var bullet_type: BulletType = BulletType.NONE
 @export var fire_rate: float = 1.0 
 
-var explosion_scene = preload("res://scenes/effects/explosion.tscn")
+var data_reward_scene = preload("res://scenes/items/data_money.tscn")
 
 var bullet_scenes = {
 	BulletType.NORMAL: preload("res://scenes/bullets/enemy_bullet_normal.tscn"),
@@ -162,13 +163,19 @@ func take_damage():
 
 func die():
 	var main = get_tree().current_scene
-	spawn_explosion()
+	spawn_data_reward()
 	if main.has_method("enemy_died"): main.enemy_died()
 	queue_free()
 
-func spawn_explosion():
-	var expl = explosion_scene.instantiate()
-	expl.global_position = global_position
-	# Aggiungilo alla scena principale, non come figlio del nemico
-	# altrimenti se il nemico muore, l'esplosione sparisce subito
-	get_tree().current_scene.add_child(expl)
+func spawn_data_reward():
+	if data_reward <= 0:
+			return	
+			
+	if data_reward_scene:
+		var data_item = data_reward_scene.instantiate()
+		data_item.global_position = global_position
+		# Inietta il valore del premio definito nell'export
+		if "value" in data_item:
+			data_item.value = data_reward #assegna il valore del premio in moneta dati
+		#get_tree().current_scene.call_deferred(data_item)
+		get_tree().current_scene.add_child.call_deferred(data_item)

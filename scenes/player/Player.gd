@@ -31,6 +31,8 @@ var can_be_hit = true
 var fire_rate = 0.05
 var time_since_last_shot = 0.0
 
+var total_data_money: int = 0
+
 func _ready():
 	add_to_group("player")
 	setup_trail()
@@ -125,7 +127,7 @@ func setup_trail():
 
 func _sync_ui():
 	if get_parent().has_method("update_ui"):
-		get_parent().update_ui(health, shield)
+		get_parent().update_ui(health, shield, total_data_money)
 
 func take_damage(amount):
 	if not can_be_hit: return
@@ -168,3 +170,13 @@ func fire_bullet():
 	get_parent().add_child(b)
 	shoot_sound.pitch_scale = randf_range(0.9, 1.1)
 	shoot_sound.play()
+
+func add_data_money(amount: int):
+	total_data_money += amount
+	
+	if has_node("CollectSound"):
+		$CollectSound.pitch_scale = randf_range(0.9, 1.1) # Varietà al suono
+		$CollectSound.play()
+			
+	_sync_ui()
+	print("Total data money: ", total_data_money)

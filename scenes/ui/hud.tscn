@@ -71,6 +71,12 @@ text = "HEALT"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="DataNumber" type="Label" parent="Control/VBoxContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_bo48s")
+text = "00000 [ kb ]"
+horizontal_alignment = 1
+
 [node name="SVPContainerMinimap" type="SubViewportContainer" parent="."]
 material = SubResource("ShaderMaterial_bo48s")
 use_parent_material = true

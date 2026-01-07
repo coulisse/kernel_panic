@@ -8,7 +8,7 @@ extends CanvasLayer
 #@onready var level_label = $EnemyCountLabel
 @onready var level_number = $VBoxContainer/LevelNumber
 @onready var enemies_label = $VBoxContainer/EnemyCountLabel
-
+@onready var data_number = $Control/VBoxContainer/DataNumber
 
 func _ready():
 	# Inizializzazione opzionale
@@ -56,7 +56,13 @@ func update_shield(shd_value: float):
 			shield_bar.modulate = Color.WHITE
 
 func update_enemies_number (number: int):
-	enemies_label.text = "Enemies: " + str(number)		
+	if number == 0:
+		enemies_label.text = "Stage cleared"
+	else: 
+		enemies_label.text = "Enemies: " + str(number)		
 
 func update_level_number (number: int):
 	level_number.text = "Level: " + str(number)	
+	
+func update_data_money (number: int):
+	data_number.text = "%010d" % number + " [ kb ]"

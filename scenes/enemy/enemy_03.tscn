@@ -19,6 +19,7 @@ speed = 900.0
 detectionRange = 700.0
 health = 2
 damage_amount = 30.0
+data_reward = 5
 bullet_type = 3
 
 [node name="AnimatedSprite2D" parent="." index="0"]

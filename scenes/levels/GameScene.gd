@@ -251,7 +251,11 @@ func init_world():
 	# Pulizia nemici esistenti (evita lo sfarfallio dei vecchi nodi)
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		enemy.queue_free()
-	
+		
+# 3. PULIZIA DATA MONEY (Aggiunto qui)
+	for money in get_tree().get_nodes_in_group("money"):
+		money.queue_free()
+					
 	curve_segments.clear(); curve_polygons.clear()
 	hex_polygons.clear(); hex_outlines.clear()
 	debug_paths.clear() 
@@ -871,11 +875,13 @@ func enemy_died():
 	await get_tree().process_frame
 	var enemies_number = get_tree().get_nodes_in_group("enemies").size()
 	if hud_node:
-		#print ("calling update_level_name")
 		hud_node.update_enemies_number(enemies_number)
 		
 	if enemies_number == 0:
+		# Aspetta 3 secondi prima di procedere
+		await get_tree().create_timer(3.0).timeout
 		current_level_index += 1
+		#next level
 		load_level(current_level_index)
 
 func create_ui():
@@ -889,10 +895,11 @@ func create_ui():
 	if svp_minimap:
 		svp_minimap.world_2d = get_viewport().world_2d
 
-func update_ui(hp,shd):
+func update_ui(hp,shd,data_money):
 	if hud_node: 
 		hud_node.update_health(hp)
 		hud_node.update_shield(shd)
+		hud_node.update_data_money(data_money)
 	#if hp <= 0: handle_death()
 		
 func handle_death():
