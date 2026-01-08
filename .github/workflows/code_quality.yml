@@ -1,0 +1,31 @@
+name: "GDScript Quality Check"
+
+# This workflow triggers on every push and pull request to the repository
+on: [push, pull_request]
+
+jobs:
+  lint-and-format:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Check out the repository code so the workflow can access it
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Setup a Python environment (required for gdtoolkit)
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      # 3. Install Scony's GDScript toolkit via pip
+      - name: Install GDToolkit
+        run: pip install gdtoolkit
+
+      # 4. Run gdlint to check for style guide violations and potential errors
+      - name: Run Linter (gdlint)
+        run: gdlint .
+
+      # 5. Run gdformat to ensure the code follows consistent formatting
+      # The --check flag will make the action fail if the code is not formatted
+      - name: Check Formatting (gdformat)
+        run: gdformat --check .
