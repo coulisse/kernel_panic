@@ -14,7 +14,6 @@ func _input(event):
 
 	# Tasto ESC: Apre/Chiude i Settings e mette in pausa
 	if event.is_action_pressed("ui_settings"):  # "ui_cancel" è mappato di default su ESC
-		print("settings")
 		toggle_settings()
 
 func toggle_pause():
