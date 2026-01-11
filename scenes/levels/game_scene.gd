@@ -41,7 +41,7 @@ func _ready():
 		touch_controls.show()
 		Log.info("Touch control enabled")
 	else:
-		map_size = ProjectSettings.get_setting("global/map_size", 3000.0) 
+		map_size = ProjectSettings.get_setting("global/map_size", 3000.0)
 		touch_controls.hide()
 		Log.info("Touch control disabled")
 
@@ -49,7 +49,6 @@ func _ready():
 
 	load_music_dynamically()
 	setup_shader()
-	
 
 	# Initialize WorldGenerator (senza StaticBody2D che viene creato in init_world)
 	world_generator = WorldGenerator.new()
@@ -102,6 +101,7 @@ func generate_levels_from_settings():
 		ld.world_mode = LevelData.WorldShapeType.values().pick_random()
 		levels.append(ld)
 
+
 func load_level(index: int):
 	if index >= levels.size():
 		victory()
@@ -132,6 +132,7 @@ func load_level(index: int):
 		hud_node.update_level_number(index + 1)
 
 	await play_fade_in(trans_layer)
+
 
 func init_world():
 	if is_instance_valid(static_body):
@@ -164,7 +165,9 @@ func init_world():
 		LevelData.WorldShapeType.CURVES:
 			world_generator.generate_curve_world(active_level)
 		LevelData.WorldShapeType.SQUARE, LevelData.WorldShapeType.HEX:
-			world_generator.generate_poly_world(active_level.world_mode, randf_range(20.0, 30.0), active_level)
+			world_generator.generate_poly_world(
+				active_level.world_mode, randf_range(20.0, 30.0), active_level
+			)
 
 	update_loading_bar(30)
 	await get_tree().process_frame
@@ -178,6 +181,7 @@ func init_world():
 	update_loading_bar(100)
 
 	queue_redraw()
+
 
 func spawn_game_elements():
 	# 1. POSIZIONAMENTO
@@ -456,8 +460,6 @@ func update_loading_bar(val: float):
 	var bar = $LoadingLayer/VBoxContainer/LoadingBar
 	if bar:
 		bar.value = val
-
-
 
 
 func enemy_died():

@@ -22,16 +22,19 @@ var nav_region: NavigationRegion2D
 
 signal generation_complete
 
+
 func initialize(p_map_size: float, p_nav_region: NavigationRegion2D, p_static_body: StaticBody2D):
 	map_size = p_map_size
 	nav_region = p_nav_region
 	static_body = p_static_body
+
 
 func setup_noise(active_level):
 	noise.noise_type = FastNoiseLite.TYPE_PERLIN
 	noise.frequency = 1.0 / active_level.noise_scale
 	offset_x = randf() * 10000
 	offset_y = randf() * 10000
+
 
 func clear_world():
 	curve_segments.clear()
@@ -40,20 +43,21 @@ func clear_world():
 	poly_outlines.clear()
 	noise_cache.clear()
 	noise_cache_size = 0
-	
+
 	if is_instance_valid(static_body):
 		for child in static_body.get_children():
 			child.queue_free()
-	
+
 	nav_region.navigation_polygon = null
+
 
 func get_noise_val(x: float, y: float) -> float:
 	var cache_key = Vector2i(int(x) >> 4, int(y) >> 4)
 	if cache_key in noise_cache:
 		return noise_cache[cache_key]
-	
+
 	var val = noise.get_noise_2d(x + offset_x, y + offset_y)
-	
+
 	var edge = min(min(x, map_size - x), min(y, map_size - y)) / 150.0
 	if edge < 1.0:
 		val += (1.0 - edge) * 1.5
@@ -61,12 +65,15 @@ func get_noise_val(x: float, y: float) -> float:
 	if noise_cache_size < MAX_NOISE_CACHE:
 		noise_cache[cache_key] = val
 		noise_cache_size += 1
-	
+
 	return val
+
 
 func generate_poly_world(shape_type, size: float, active_level):
 	poly_polygons.clear()
 	poly_outlines.clear()
+
+	var created_points = {}  # Mantieni questo tra tutti i poligoni
 
 	var spacing_x: float
 	var spacing_y: float
@@ -104,7 +111,8 @@ func generate_poly_world(shape_type, size: float, active_level):
 					var a = deg_to_rad(i * (360.0 / sides) + rotation_offset)
 					points.append(Vector2(cx, cy) + Vector2(cos(a), sin(a)) * size)
 
-				_process_poly_data(points, cx, cy, spacing_x, active_level)
+				_process_poly_data(points, cx, cy, spacing_x, created_points, active_level)
+
 
 func generate_curve_world(active_level):
 	for x in range(0, map_size, CURVE_RES):
@@ -125,7 +133,8 @@ func generate_curve_world(active_level):
 			if code > 0:
 				_process_marching_square_lerp(code, x, y, v0, v1, v2, v3, active_level)
 
-func _process_poly_data(points: PackedVector2Array, cx: float, cy: float, sp: float, active_level):
+
+func _process_poly_data(points: PackedVector2Array, cx: float, cy: float, sp: float, created_points: Dictionary, active_level):
 	poly_polygons.append(points)
 
 	var is_boundary = false
@@ -141,26 +150,28 @@ func _process_poly_data(points: PackedVector2Array, cx: float, cy: float, sp: fl
 	poly_outlines.append({"points": outline, "color": color, "width": 2.5 if is_boundary else 1.0})
 
 	if is_boundary:
-		var collision_points_set = {}
 		for p in points:
 			var key = str(int(p.x)) + "," + str(int(p.y))
-			if not collision_points_set.has(key):
+			if not created_points.has(key):
 				var col = CollisionShape2D.new()
 				col.shape = CircleShape2D.new()
 				col.shape.radius = 8.0
 				col.position = p
 				static_body.add_child(col)
-				collision_points_set[key] = true
+				created_points[key] = true
 
-func _process_marching_square_lerp(code: int, x: float, y: float, v0: float, v1: float, v2: float, v3: float, active_level):
+
+func _process_marching_square_lerp(
+	code: int, x: float, y: float, v0: float, v1: float, v2: float, v3: float, active_level
+):
 	var p0 = Vector2(x, y)
 	var p1 = Vector2(x + CURVE_RES, y)
 	var p2 = Vector2(x + CURVE_RES, y + CURVE_RES)
 	var p3 = Vector2(x, y + CURVE_RES)
-	
+
 	var get_l = func(pa, pb, va, vb):
 		return pa + ((active_level.noise_threshold - va) / (vb - va)) * (pb - pa)
-	
+
 	var top = get_l.call(p0, p1, v0, v1)
 	var right = get_l.call(p1, p2, v1, v2)
 	var bottom = get_l.call(p3, p2, v3, v2)
@@ -227,6 +238,7 @@ func _process_marching_square_lerp(code: int, x: float, y: float, v0: float, v1:
 	for s in segs:
 		curve_segments.append(s)
 
+
 func bake_navigation(world_mode: LevelData.WorldShapeType):
 	var new_nav_poly = NavigationPolygon.new()
 	new_nav_poly.cell_size = 16.0
@@ -253,5 +265,5 @@ func bake_navigation(world_mode: LevelData.WorldShapeType):
 
 	nav_region.navigation_polygon = new_nav_poly
 	NavigationServer2D.map_force_update(nav_region.get_world_2d().get_navigation_map())
-	
+
 	generation_complete.emit()
