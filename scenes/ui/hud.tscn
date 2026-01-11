@@ -1,26 +1,41 @@
-[gd_scene load_steps=7 format=3 uid="uid://1kff5k07urbj"]
+[gd_scene load_steps=9 format=3 uid="uid://1kff5k07urbj"]
 
 [ext_resource type="Script" uid="uid://kkk8thvy8h0k" path="res://scenes/ui/hud.gd" id="1_0mwgc"]
 [ext_resource type="Shader" uid="uid://bybx75037uiql" path="res://scenes/ui/minimap.gdshader" id="2_hqnrr"]
 
 [sub_resource type="Theme" id="Theme_0mwgc"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8qguk"]
-bg_color = Color(0.6, 0.6, 0.6, 0.5019608)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_glass_bg"]
+bg_color = Color(0, 0, 0, 0.3)
+border_width_left = 1
+border_color = Color(1, 1, 1, 0.1)
+corner_radius_top_left = 2
+corner_radius_bottom_right = 5
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bo48s"]
-bg_color = Color(0.8039216, 0.65882355, 0.40784314, 0.5019608)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shield_base"]
+bg_color = Color(0.2, 0.5, 0.8, 0.5)
+border_width_bottom = 2
+border_color = Color(0, 0.8, 1, 0.4)
+corner_radius_top_left = 2
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_base"]
+bg_color = Color(0.8, 0.8, 0.8, 0.4)
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.3)
+corner_radius_top_left = 2
+corner_radius_bottom_right = 5
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bo48s"]
 shader = ExtResource("2_hqnrr")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_map_frame"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.2)
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_0mwgc")
@@ -43,13 +58,17 @@ theme = SubResource("Theme_0mwgc")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Control"]
 layout_mode = 1
-offset_right = 4.0
-offset_bottom = 58.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 320.0
+offset_bottom = 100.0
+theme_override_constants/separation = 8
 
 [node name="ShieldBar" type="ProgressBar" parent="Control/VBoxContainer"]
-custom_minimum_size = Vector2(300, 17)
+custom_minimum_size = Vector2(300, 14)
 layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_8qguk")
+theme_override_styles/background = SubResource("StyleBoxFlat_glass_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_shield_base")
 value = 100.0
 show_percentage = false
 
@@ -60,15 +79,16 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 12
 text = "SHIELD"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="HealthBar" type="ProgressBar" parent="Control/VBoxContainer"]
-custom_minimum_size = Vector2(300, 17)
+custom_minimum_size = Vector2(300, 14)
 layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_bo48s")
+theme_override_styles/background = SubResource("StyleBoxFlat_glass_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_base")
 value = 100.0
 show_percentage = false
 
@@ -79,26 +99,33 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "HEALT"
+theme_override_font_sizes/font_size = 12
+text = "CORE INTEGRITY"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="DataNumber" type="Label" parent="Control/VBoxContainer"]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 14
 text = "00000 [ kb ]"
 horizontal_alignment = 1
 
 [node name="SVPContainerMinimap" type="SubViewportContainer" parent="."]
 material = SubResource("ShaderMaterial_bo48s")
-use_parent_material = true
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -200.0
-offset_bottom = 200.0
+offset_left = -210.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 210.0
 grow_horizontal = 0
-size_flags_horizontal = 0
-size_flags_vertical = 8
+
+[node name="Border" type="Panel" parent="SVPContainerMinimap"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_map_frame")
 
 [node name="SVPMinimap" type="SubViewport" parent="SVPContainerMinimap"]
 handle_input_locally = false
@@ -113,18 +140,21 @@ zoom = Vector2(0.06, 0.06)
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -82.0
-offset_bottom = 46.0
+offset_left = -210.0
+offset_top = 220.0
+offset_right = -10.0
+offset_bottom = 260.0
 grow_horizontal = 0
 
 [node name="LevelNumber" type="Label" parent="VBoxContainer"]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.5)
 theme_override_font_sizes/font_size = 12
 text = "LEVEL"
-horizontal_alignment = 1
+horizontal_alignment = 2
 
 [node name="EnemyCountLabel" type="Label" parent="VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "ENEMIES"
-horizontal_alignment = 1
+horizontal_alignment = 2

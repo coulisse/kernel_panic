@@ -23,8 +23,6 @@ var touch_index: int = -1
 
 var trail_particles: CPUParticles2D
 
-
-
 var shield = max_shield
 var health = max_health
 var current_speed = 0.0
@@ -185,8 +183,10 @@ func take_damage(amount):
 		await get_tree().create_timer(0.2).timeout
 		can_be_hit = true
 
+
 func restore_shield():
 	shield = max_shield
+
 
 func die():
 	velocity = Vector2.ZERO

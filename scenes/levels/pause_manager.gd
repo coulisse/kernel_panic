@@ -4,8 +4,10 @@ var settings_scene = preload("res://scenes/ui/settings_menu.tscn")  # Verifica i
 var settings_instance: Control = null
 @onready var pause_overlay = $"../CanvasLayer/PauseOverlay"
 
+
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
+
 
 func _input(event):
 	# Tasto P: Solo pausa visiva
@@ -15,6 +17,7 @@ func _input(event):
 	# Tasto ESC: Apre/Chiude i Settings e mette in pausa
 	if event.is_action_pressed("ui_settings"):  # "ui_cancel" è mappato di default su ESC
 		toggle_settings()
+
 
 func toggle_pause():
 	#pause_overlay.visible = get_tree().paused

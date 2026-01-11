@@ -7,9 +7,11 @@ var touch_index: int = -1
 @onready var knob = $Knob
 @onready var base = $Base
 
+
 func _ready():
 	add_to_group("joystick_group")
 	_reset_joystick()
+
 
 func _input(event):
 	# Gestione Tocco (Premuto/Rilasciato)

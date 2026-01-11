@@ -35,12 +35,14 @@ var idle_direction = Vector2.ZERO
 var acceleration_power = 1200.0
 var drag = 600.0
 
+
 func _ready():
 	if health == null:
 		health = 1
 	add_to_group("enemies")
 	collision_layer = 1
 	collision_mask = 1
+
 
 func _physics_process(delta):
 	var player = get_tree().get_first_node_in_group("player")

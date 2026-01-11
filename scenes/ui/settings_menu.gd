@@ -8,10 +8,14 @@ var all_resolutions: Array[Vector2i] = [
 
 var supported_resolutions: Array[Vector2i] = []
 
-@onready var music_slider = $CenterContainer/PanelContainer/MarginContainer/VBoxContainer/GridContainer/Music
-@onready var sfx_slider = $CenterContainer/PanelContainer/MarginContainer/VBoxContainer/GridContainer/SFX
-@onready var fullscreen_check = $CenterContainer/PanelContainer/MarginContainer/VBoxContainer/GridContainer/FullScreen
-@onready var res_option = $CenterContainer/PanelContainer/MarginContainer/VBoxContainer/GridContainer/Resolution
+@onready
+var music_slider = $CenterContainer/PanelContainer/MarginContainer/VBoxContainer/GridContainer/Music
+@onready
+var sfx_slider = $CenterContainer/PanelContainer/MarginContainer/VBoxContainer/GridContainer/SFX
+@onready
+var fullscreen_check = $CenterContainer/PanelContainer/MarginContainer/VBoxContainer/GridContainer/FullScreen
+@onready
+var res_option = $CenterContainer/PanelContainer/MarginContainer/VBoxContainer/GridContainer/Resolution
 @onready var continue_button = $CenterContainer/PanelContainer/MarginContainer/VBoxContainer/continue
 
 
@@ -97,6 +101,7 @@ func _on_sfx_changed(value):
 func _on_back_pressed():
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+
 
 func _on_continue_pressed():
 	if get_tree().current_scene.name == "GameScene":

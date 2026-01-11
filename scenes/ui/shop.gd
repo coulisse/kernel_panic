@@ -87,6 +87,7 @@ func _ready() -> void:
 	buy_item_container.add_child(item_test17)
 	buy_item_container.add_child(item_test18)
 
+
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass

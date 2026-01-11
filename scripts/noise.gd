@@ -3,6 +3,7 @@ class_name NoiseGenerator
 
 var noise: FastNoiseLite
 
+
 func _init():
 	noise = FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_PERLIN
