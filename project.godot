@@ -16,6 +16,15 @@ run/main_scene="uid://cl6mtq7fmq73m"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+Log="*res://scripts/log.gd"
+
+[debug]
+
+file_logging/enable_file_logging=true
+file_logging/log_path="user://logs/kernel_panic_godot.log"
+
 [display]
 
 window/size/viewport_width=1280
