@@ -1,9 +1,7 @@
-[gd_scene load_steps=7 format=3 uid="uid://dtc8t2lnt2l4w"]
+[gd_scene load_steps=5 format=3 uid="uid://dtc8t2lnt2l4w"]
 
-[ext_resource type="Script" uid="uid://c3mlc26hfgntg" path="res://scenes/ui/Help.gd" id="1_ith1e"]
-[ext_resource type="Script" uid="uid://c8ifjxe0psiij" path="res://scenes/ui/VersionLabel.gd" id="2_hsryq"]
-[ext_resource type="FontFile" uid="uid://crr2vhvyvcxr2" path="res://assets/fonts/Orbitron-Medium.ttf" id="2_y1sot"]
-[ext_resource type="FontFile" uid="uid://viketj11wi2h" path="res://assets/fonts/RobotoMono-Thin.ttf" id="3_l5m7m"]
+[ext_resource type="Script" uid="uid://c3mlc26hfgntg" path="res://scenes/ui/help.gd" id="1_55uj4"]
+[ext_resource type="Script" uid="uid://c8ifjxe0psiij" path="res://scenes/ui/version_label.gd" id="2_5llye"]
 
 [sub_resource type="InputEventAction" id="InputEventAction_gtm51"]
 action = &"ui_accept"
@@ -18,7 +16,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_ith1e")
+script = ExtResource("1_55uj4")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -44,7 +42,6 @@ alignment = 1
 
 [node name="Label3" type="Label" parent="Background/CenterContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_y1sot")
 text = "HELP"
 
 [node name="MarginContainer" type="MarginContainer" parent="Background/CenterContainer/VBoxContainer"]
@@ -76,14 +73,12 @@ layout_mode = 2
 
 [node name="return" type="Button" parent="Background/CenterContainer/VBoxContainer/MarginContainer2"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_y1sot")
 shortcut = SubResource("Shortcut_pguvw")
 text = "Return"
 
 [node name="lblVersion" type="Label" parent="Background/CenterContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 8
-theme_override_fonts/font = ExtResource("3_l5m7m")
 theme_override_font_sizes/font_size = 12
 text = "Version:"
-script = ExtResource("2_hsryq")
+script = ExtResource("2_5llye")

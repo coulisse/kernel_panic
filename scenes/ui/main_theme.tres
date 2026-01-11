@@ -1,0 +1,11 @@
+[gd_resource type="Theme" load_steps=2 format=3 uid="uid://bxltl42px6gps"]
+
+[ext_resource type="FontFile" uid="uid://crr2vhvyvcxr2" path="res://assets/fonts/Orbitron-Medium.ttf" id="2_xk7ex"]
+
+[resource]
+default_font = ExtResource("2_xk7ex")
+Button/font_sizes/font_size = 23
+MarginContainer/constants/margin_bottom = 50
+MarginContainer/constants/margin_left = 100
+MarginContainer/constants/margin_right = 100
+MarginContainer/constants/margin_top = 50

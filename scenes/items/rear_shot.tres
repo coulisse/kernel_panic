@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDataWeapon" load_steps=3 format=3 uid="uid://by5hhv373pn8b"]
+
+[ext_resource type="Script" uid="uid://cjde0b8f3qr7d" path="res://scenes/items/item_data_weapon.gd" id="1_msy5r"]
+[ext_resource type="Texture2D" uid="uid://b5ng6rnakpy5q" path="res://assets/sprites/01.png" id="2_baepl"]
+
+[resource]
+script = ExtResource("1_msy5r")
+mount_point = 3
+fire_direction = 4
+name = "Rear shot"
+sprite = ExtResource("2_baepl")
+price = 10
+description = "Rear shot"
+metadata/_custom_type_script = "uid://cjde0b8f3qr7d"

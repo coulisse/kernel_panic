@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3 uid="uid://chdjp7g1bfv0n"]
+
+[ext_resource type="Script" uid="uid://bpxj8vocfy3gd" path="res://scenes/ui/joystick.gd" id="1_rbgbh"]
+[ext_resource type="Texture2D" uid="uid://o3kpbbmgjr78" path="res://assets/sprites/knob.png" id="2_4ln8x"]
+
+[node name="Joystick" type="Control"]
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -492.0
+offset_right = 607.0
+grow_vertical = 0
+script = ExtResource("1_rbgbh")
+
+[node name="Base" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.3137255)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("2_4ln8x")
+
+[node name="Knob" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.44705883)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("2_4ln8x")

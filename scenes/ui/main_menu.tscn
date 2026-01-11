@@ -1,15 +1,14 @@
-[gd_scene load_steps=8 format=3 uid="uid://cl6mtq7fmq73m"]
+[gd_scene load_steps=7 format=3 uid="uid://cl6mtq7fmq73m"]
 
-[ext_resource type="Script" uid="uid://d22xbojid0ux4" path="res://scenes/ui/MainMenu.gd" id="1_vjtqc"]
-[ext_resource type="FontFile" uid="uid://dijbm8nmkl6sr" path="res://assets/fonts/space age.ttf" id="2_iwbf0"]
-[ext_resource type="FontFile" uid="uid://crr2vhvyvcxr2" path="res://assets/fonts/Orbitron-Medium.ttf" id="3_2ysvc"]
-[ext_resource type="AudioStream" uid="uid://cvo5qc300nckn" path="res://assets/music/glitch.ogg" id="4_2ysvc"]
-[ext_resource type="Shader" uid="uid://bkh7va5slvqn5" path="res://scenes/ui/MainMenu.gdshader" id="5_xpiny"]
+[ext_resource type="Script" uid="uid://d22xbojid0ux4" path="res://scenes/ui/main_menu.gd" id="1_m1kxf"]
+[ext_resource type="Shader" uid="uid://bkh7va5slvqn5" path="res://scenes/ui/main_menu.gdshader" id="2_x2yvf"]
+[ext_resource type="FontFile" uid="uid://dijbm8nmkl6sr" path="res://assets/fonts/space age.ttf" id="3_uhagc"]
+[ext_resource type="AudioStream" uid="uid://cvo5qc300nckn" path="res://assets/music/glitch.ogg" id="4_btxxm"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_xpiny"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bhu4a"]
-shader = ExtResource("5_xpiny")
+shader = ExtResource("2_x2yvf")
 shader_parameter/bg_color = Color(0.01, 0.01, 0.03, 1)
 shader_parameter/noise_intensity = 0.15
 shader_parameter/scanline_opacity = 0.1
@@ -22,7 +21,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_vjtqc")
+script = ExtResource("1_m1kxf")
 
 [node name="ColorRect" type="ColorRect" parent="."]
 material = SubResource("ShaderMaterial_xpiny")
@@ -62,7 +61,7 @@ size_flags_vertical = 4
 
 [node name="Title" type="Label" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_iwbf0")
+theme_override_fonts/font = ExtResource("3_uhagc")
 theme_override_font_sizes/font_size = 80
 text = "KERNEL PANIC"
 
@@ -79,7 +78,6 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
 theme_type_variation = &"FlatButton"
-theme_override_fonts/font = ExtResource("3_2ysvc")
 theme_override_font_sizes/font_size = 28
 text = "Start"
 
@@ -87,7 +85,6 @@ text = "Start"
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
-theme_override_fonts/font = ExtResource("3_2ysvc")
 theme_override_font_sizes/font_size = 28
 text = "Settings
 "
@@ -97,7 +94,6 @@ flat = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
-theme_override_fonts/font = ExtResource("3_2ysvc")
 theme_override_font_sizes/font_size = 28
 text = "Help"
 flat = true
@@ -106,14 +102,13 @@ flat = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
-theme_override_fonts/font = ExtResource("3_2ysvc")
 theme_override_font_sizes/font_size = 28
 text = "Quit
 "
 flat = true
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource("4_2ysvc")
+stream = ExtResource("4_btxxm")
 autoplay = true
 bus = &"Music"
 parameters/looping = true
