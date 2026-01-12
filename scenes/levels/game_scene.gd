@@ -23,8 +23,8 @@ var enemyes_scene: Array = []
 
 var hud_node: CanvasLayer
 
-# Shader e Materiale per Elasticità
-var world_material: ShaderMaterial
+# Shader Effects Manager
+var shader_effects: ShaderEffects
 
 # World Generation & Enemy Spawning
 var world_generator: WorldGenerator
@@ -49,7 +49,9 @@ func _ready():
 	Log.debug("Map size: " + str(map_size))
 
 	load_music_dynamically()
-	setup_shader()
+	# Initialize ShaderEffects
+	var world_material = self.material as ShaderMaterial
+	shader_effects = ShaderEffects.new(world_material, self)
 	map_size = ProjectSettings.get_setting("global/map_size", 3000.0)
 
 	# Load enemies first
@@ -67,34 +69,9 @@ func _ready():
 	load_level(current_level_index)
 
 
-func setup_shader():
-# Recupera il materiale che hai creato manualmente nell'Inspector
-	world_material = self.material as ShaderMaterial
-	if world_material:
-		# Parametri iniziali per evitare distorsioni all'avvio
-		world_material.set_shader_parameter("hit_pos", Vector2(-1000, -1000))
-		world_material.set_shader_parameter("force", 0.0)
-		world_material.set_shader_parameter("radius", 130.0)
-
-
 func apply_elastic_impact(impact_pos: Vector2, impact_force: float):
-	if not world_material:
-		return
-
-	world_material.set_shader_parameter("hit_pos", impact_pos)
-
-	# --- MODIFICHE PER RENDERLO MENO ELASTICO ---
-
-	# 1. Usiamo TRANS_SINE o TRANS_QUAD al posto di TRANS_ELASTIC.
-	# Questo elimina il molleggio (vibrazione avanti e indietro).
-	var tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-
-	# 2. Riduciamo il moltiplicatore della forza (da 0.5 a 0.2 o 0.3)
-	var p = clamp(impact_force * 0.2, 0.0, 50.0)
-
-	# 3. Accorciamo la durata (da 0.6 a 0.2 o 0.3 secondi).
-	# Più è basso il numero, più l'impatto sembra rigido e veloce.
-	tween.tween_method(func(v): world_material.set_shader_parameter("force", v), p, 0.0, 0.25)
+	if shader_effects:
+		shader_effects.apply_elastic_impact(impact_pos, impact_force)
 
 
 func generate_levels_from_settings():
