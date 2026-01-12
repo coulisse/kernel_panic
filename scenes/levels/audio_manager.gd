@@ -5,9 +5,11 @@ var music_player: AudioStreamPlayer
 var parent_node: Node
 var gogogo_sound: AudioStream = preload("res://assets/sound/Go Go Go!.wav")
 
+
 func _init(p_parent: Node):
 	parent_node = p_parent
 	load_music_dynamically()
+
 
 func load_music_dynamically():
 	var path = "res://assets/music/"
@@ -47,6 +49,7 @@ func load_music_dynamically():
 	else:
 		Log.error("Music not found in path: ", path)
 
+
 func play_level_music():
 	if music_tracks.is_empty():
 		return
@@ -69,6 +72,7 @@ func play_level_music():
 
 	music_player.stream = selected_track
 	music_player.play()
+
 
 func play_gogogo_sound():
 	if gogogo_sound:

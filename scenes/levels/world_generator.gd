@@ -134,7 +134,14 @@ func generate_curve_world(active_level):
 				_process_marching_square_lerp(code, x, y, v0, v1, v2, v3, active_level)
 
 
-func _process_poly_data(points: PackedVector2Array, cx: float, cy: float, sp: float, created_points: Dictionary, active_level):
+func _process_poly_data(
+	points: PackedVector2Array,
+	cx: float,
+	cy: float,
+	sp: float,
+	created_points: Dictionary,
+	active_level
+):
 	poly_polygons.append(points)
 
 	var is_boundary = false

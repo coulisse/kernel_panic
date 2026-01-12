@@ -5,9 +5,11 @@ var hud_scene = preload("res://scenes/ui/hud.tscn")
 var parent_node: Node
 var loading_layer: CanvasLayer
 
+
 func _init(p_parent: Node):
 	parent_node = p_parent
 	loading_layer = p_parent.get_node("LoadingLayer")
+
 
 func create_ui():
 	hud_node = hud_scene.instantiate()
@@ -17,16 +19,19 @@ func create_ui():
 	if svp_minimap:
 		svp_minimap.world_2d = parent_node.get_viewport().world_2d
 
+
 func update_ui(hp: float, shd: float, data_money: int):
 	if hud_node:
 		hud_node.update_health(hp)
 		hud_node.update_shield(shd)
 		hud_node.update_data_money(data_money)
 
+
 func update_loading_bar(val: float):
 	var bar = loading_layer.get_node("VBoxContainer/LoadingBar")
 	if bar:
 		bar.value = val
+
 
 func play_transition_animation(level_name: String):
 	var overlay = loading_layer.get_node("ColorRect")
@@ -45,6 +50,7 @@ func play_transition_animation(level_name: String):
 
 	return loading_layer
 
+
 func play_fade_in():
 	var overlay = loading_layer.get_node("ColorRect")
 	var label = loading_layer.get_node("VBoxContainer/LevelLabel")
@@ -59,9 +65,11 @@ func play_fade_in():
 	bar.visible = false
 	bar.modulate.a = 1.0
 
+
 func update_level_number(level: int):
 	if hud_node:
 		hud_node.update_level_number(level)
+
 
 func update_enemies_number(count: int):
 	if hud_node:

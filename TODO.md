@@ -1,4 +1,4 @@
-# 🚀 Astro-Project TODO
+# 🚀 Kernel_panic TODO
 
 ## 🔴 PRIORITÀ ALTA (Bug & Core)
 - [X] a volte i nemici sono intrappolati in sacche e non sono raggiungibili
@@ -34,6 +34,10 @@
 - [ ] nemici: gestire traiettorie di ricerca diverse in base alla tipologia di nemico
 - [ ] nemici: non devono sparare contro un muro quando sono a ridosso del muro stesso
 - [ ] evitare che i nemici sembrino scemi quando sono vicini ai muri... se sta incastrato fargli prendere altra direzione
+- [ ] non visualizzare l'area di gioco  mentre si sta facendo lo spawn dei nemici: occorre continuare a mostrare la barra di
+		caricamento
+- [ ] i nemici sparano tutti assieme. Devono essere random
+- [ ] il return su settings da menu principale, non torna al menu principale
 
 ## 🟢 PRIORITÀ BASSA (Polishing)
 - [ ] variare musica di sottofondo
@@ -45,7 +49,7 @@
 - [X] Verificare risoluzione
 - [X] quando si preme esc durante il gioco, proporre Settings o Quit
 - [ ] splash screen iniziale con titolo (anche sulla videata di start)
-- [ ] evitare la croce centrale nella creazione della scena
+- [X] evitare la croce centrale nella creazione della scena
 - [ ] effetti shake
 - [ ] esplosioni
 - [ ] audio su fine livello
@@ -53,3 +57,5 @@
 - [ ] audio su game over
 - [ ] introdurre boss ogni 10 livelli (con scheramata a sé stante)
 - [ ] Implementare un sistema di punteggio
+- [ ] aumentare sensazione di pericolo quando s è colpiti
+- [ ] evitare di creare isole piccole come 2 o 3 pixel

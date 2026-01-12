@@ -2,15 +2,12 @@ extends Node2D
 
 var debug_paths: Array = []  # Per disegnare i percorsi di debug
 
-# --- CONFIGURAZIONE LIVELLI ---
-var current_level_index: int = 0
-var levels: Array[LevelData] = []
-var active_level: LevelData
+# --- LIVELLO MANAGER ---
+var level_manager: LevelManager
 
 var map_size: float = 0.0
 
 # --- STATO GIOCO ---
-var is_game_over: bool = false
 var p_node: CharacterBody2D
 
 # --- RIFERIMENTI ---s
@@ -32,7 +29,7 @@ var enemy_spawner
 var static_body: StaticBody2D
 
 @onready var touch_controls = $MobileControls
-@onready var nav_region = $NavigationRegion2D  
+@onready var nav_region = $NavigationRegion2D
 
 
 func _ready():
@@ -48,6 +45,8 @@ func _ready():
 
 	Log.debug("Map size: " + str(map_size))
 
+	# Initialize LevelManager
+	level_manager = LevelManager.new(self)
 	# Initialize UIManager
 	ui_manager = UIManager.new(self)
 	# Initialize AudioManager
@@ -68,8 +67,8 @@ func _ready():
 	enemy_spawner.enemy_spawned.connect(_on_enemy_spawned)
 	enemy_spawner.spawn_complete.connect(_on_spawn_complete)
 
-	generate_levels_from_settings()
-	load_level(current_level_index)
+	level_manager.generate_levels_from_settings()
+	await level_manager.load_level(0)
 
 
 func apply_elastic_impact(impact_pos: Vector2, impact_force: float):
@@ -77,34 +76,13 @@ func apply_elastic_impact(impact_pos: Vector2, impact_force: float):
 		shader_effects.apply_elastic_impact(impact_pos, impact_force)
 
 
-func generate_levels_from_settings():
-	var max_levels = ProjectSettings.get_setting("global/max_levels", 3)
-	levels.clear()
-	var initial_enemyes_number = ProjectSettings.get_setting("global/initial_enemyes_number", 5)
-	for i in range(max_levels):
-		var ld = LevelData.new()
-		ld.level_name = "Level " + str(i + 1)
-		ld.enemy_count = initial_enemyes_number + (i * initial_enemyes_number)
-		ld.noise_scale = 550.0 - (i * 40.0)
-		ld.noise_threshold = 0.1 + (i * 0.01)
-		ld.world_mode = LevelData.WorldShapeType.values().pick_random()
-		levels.append(ld)
-	Log.info("Levels generated: " + str(levels.size()))
-
-
-func load_level(index: int):
-	if index >= levels.size():
-		victory()
-		return
-
-	active_level = levels[index]
-
+func _load_level_impl(p_level: LevelData, index: int):
 	update_loading_bar(0.1)
-	var trans_layer = await ui_manager.play_transition_animation(active_level.level_name)
+	var _trans_layer = await ui_manager.play_transition_animation(p_level.level_name)
 
 	audio_manager.play_level_music()  # <--- La musica parte qui!
 
-	await init_world()
+	await init_world(p_level)
 
 	# --- RIPRODUZIONE AUDIO "GO GO GO!" ---
 	if index == 0:
@@ -119,7 +97,7 @@ func load_level(index: int):
 	await ui_manager.play_fade_in()
 
 
-func init_world():
+func init_world(p_level: LevelData):
 	if is_instance_valid(static_body):
 		static_body.get_parent().remove_child(static_body)
 		static_body.queue_free()
@@ -143,22 +121,22 @@ func init_world():
 	# Clear and setup world generator
 	world_generator.initialize(map_size, nav_reg, static_body)
 	world_generator.clear_world()
-	world_generator.setup_noise(active_level)
+	world_generator.setup_noise(p_level)
 
 	# Generate world
-	match active_level.world_mode:
+	match p_level.world_mode:
 		LevelData.WorldShapeType.CURVES:
-			world_generator.generate_curve_world(active_level)
+			world_generator.generate_curve_world(p_level)
 		LevelData.WorldShapeType.SQUARE, LevelData.WorldShapeType.HEX:
 			world_generator.generate_poly_world(
-				active_level.world_mode, randf_range(20.0, 30.0), active_level
+				p_level.world_mode, randf_range(20.0, 30.0), p_level
 			)
 
 	update_loading_bar(30)
 	await get_tree().process_frame
 
 	# Bake navigation mesh
-	world_generator.bake_navigation(active_level.world_mode)
+	world_generator.bake_navigation(p_level.world_mode)
 	await get_tree().process_frame
 
 	update_loading_bar(70)
@@ -209,19 +187,19 @@ func spawn_game_elements():
 	# Setup EnemySpawner
 	var nav_map = get_world_2d().get_navigation_map()
 	enemy_spawner.set_player(p_node)
-	enemy_spawner.set_level_data(active_level, current_level_index)
+	enemy_spawner.set_level_data(level_manager.active_level, level_manager.current_level_index)
 	enemy_spawner.set_navigation_map(nav_map)
 
 	# Spawn enemies
 	var spawned = await enemy_spawner.spawn_enemies()
 
-	if spawned < active_level.enemy_count:
+	if spawned < level_manager.active_level.enemy_count:
 		Log.info("Not valid map (spawn failed). Regenerating map...")
 		for enemy in get_tree().get_nodes_in_group("enemies"):
 			enemy.queue_free()
 
 		world_generator.noise.seed = randi()
-		init_world.call_deferred()
+		init_world.call_deferred(level_manager.active_level)
 		return
 
 	ui_manager.update_enemies_number(spawned)
@@ -229,7 +207,15 @@ func spawn_game_elements():
 	# Copy debug paths for drawing
 	debug_paths = enemy_spawner.debug_paths.duplicate()
 
-	Log.info("Spawned OK: " + str(spawned) + ", enemies after " + str(enemy_spawner.last_spawn_attempts) + " attempts")
+	Log.info(
+		(
+			"Spawned OK: "
+			+ str(spawned)
+			+ ", enemies after "
+			+ str(enemy_spawner.last_spawn_attempts)
+			+ " attempts"
+		)
+	)
 	queue_redraw()
 
 
@@ -373,7 +359,7 @@ func find_safe_spawn(must_be_reachable: bool = false) -> Vector2:
 	var center = Vector2(map_size / 2, map_size / 2)
 	for i in range(500):
 		var test_pos = Vector2(randf() * map_size, randf() * map_size)
-		if get_noise_val(test_pos.x, test_pos.y) < active_level.noise_threshold - 0.1:
+		if get_noise_val(test_pos.x, test_pos.y) < level_manager.active_level.noise_threshold - 0.1:
 			if not must_be_reachable:
 				return test_pos
 
@@ -387,16 +373,7 @@ func find_safe_spawn(must_be_reachable: bool = false) -> Vector2:
 
 
 func enemy_died():
-	await get_tree().process_frame
-	var enemies_number = get_tree().get_nodes_in_group("enemies").size()
-	ui_manager.update_enemies_number(enemies_number)
-
-	if enemies_number == 0:
-		# Aspetta 3 secondi prima di procedere
-		await get_tree().create_timer(3.0).timeout
-		current_level_index += 1
-		#next level
-		load_level(current_level_index)
+	await level_manager.on_enemy_died()
 
 
 func _on_enemy_spawned(_enemy: Node):
@@ -409,49 +386,24 @@ func _on_spawn_complete(_count: int):
 	pass
 
 
+func _update_enemies_ui(count: int):
+	ui_manager.update_enemies_number(count)
+
+
 func update_ui(hp: float, shd: float, data_money: int):
 	ui_manager.update_ui(hp, shd, data_money)
 
 
 func handle_death():
-	game_over()
+	level_manager.game_over()
 
 
 func game_over():
-	is_game_over = true
-
-	# Recuperiamo l'overlay
-	var game_over_overlay = $CanvasLayer2/GameOverOverlay
-
-	if game_over_overlay:
-		# IMPORTANTE: Questo permette all'overlay di funzionare durante la pausa
-		game_over_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
-		game_over_overlay.visible = true
-
-	# Il secondo parametro 'false' dice al timer di ignorare la pausa del Tree
-	await get_tree().create_timer(3.0, false).timeout
-
-	# Ripristiniamo lo stato e cambiamo scena
-	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+	level_manager.game_over()
 
 
 func victory():
-	is_game_over = true
-	get_tree().paused = true
-
-	var you_win_overlay = $CanvasLayer3/YouWinOverlay
-
-	if you_win_overlay:
-		# IMPORTANTE: Questo permette all'overlay di funzionare durante la pausa
-		you_win_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
-		you_win_overlay.visible = true
-
-	# Il secondo parametro 'false' dice al timer di ignorare la pausa del Tree
-	await get_tree().create_timer(3.0, false).timeout
-
-	# Ripristiniamo lo stato e cambiamo scena
-	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/ui/MainMenu.tscn")
+	level_manager.victory()
 
 
 func load_enemies_dynamically():

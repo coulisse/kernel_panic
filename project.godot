@@ -46,7 +46,7 @@ version_control/autoload_on_startup=true
 [global]
 
 map_size=3000.0
-initial_enemyes_number=4
+initial_enemyes_number=2
 max_levels=7
 invincible=false
 enemy_freezed=false

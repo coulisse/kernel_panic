@@ -18,26 +18,32 @@ var parent_scene: Node2D
 signal enemy_spawned(enemy: Node)
 signal spawn_complete(count: int)
 
+
 func initialize(p_map_size: float, p_enemy_scenes: Array, p_parent: Node2D):
 	map_size = p_map_size
 	enemy_scenes = p_enemy_scenes.duplicate()
 	parent_scene = p_parent
 
+
 func set_player(player: CharacterBody2D):
 	p_node = player
+
 
 func set_level_data(level: LevelData, level_index: int):
 	active_level = level
 	current_level_index = level_index
 
+
 func set_navigation_map(map: RID):
 	nav_map = map
+
 
 func get_noise_val(x: float, y: float) -> float:
 	# Delegate to parent scene
 	if parent_scene and parent_scene.has_method("get_noise_val"):
 		return parent_scene.get_noise_val(x, y)
 	return 0.0
+
 
 func find_safe_spawn(must_be_reachable: bool = false) -> Vector2:
 	var center = Vector2(map_size / 2, map_size / 2)
@@ -51,6 +57,7 @@ func find_safe_spawn(must_be_reachable: bool = false) -> Vector2:
 			if path.size() > 0:
 				return test_pos
 	return center
+
 
 func spawn_enemies() -> int:
 	if not is_instance_valid(p_node):
@@ -78,7 +85,7 @@ func spawn_enemies() -> int:
 		if path.size() >= 2:
 			var last_point = path[path.size() - 1]
 			var actual_nav_start = path[0]
-			
+
 			if last_point.distance_to(p_node.global_position) < 50.0:
 				if test_pos.distance_to(p_node.global_position) < map_size * 0.15:
 					continue
@@ -86,7 +93,7 @@ func spawn_enemies() -> int:
 				debug_paths.append(path)
 				var random_index = int(pow(randf(), 0.5) * (max_enemy_index + 1))
 				random_index = clampi(random_index, 0, max_enemy_index)
-				
+
 				if random_index < enemy_scenes.size():
 					var e = enemy_scenes[random_index].instantiate()
 					e.add_to_group("enemies")
@@ -101,6 +108,7 @@ func spawn_enemies() -> int:
 	spawn_complete.emit(spawned_count)
 	last_spawn_attempts = attempts
 	return spawned_count
+
 
 func clear():
 	debug_paths.clear()

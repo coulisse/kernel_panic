@@ -3,10 +3,12 @@ class_name ShaderEffects
 var world_material: ShaderMaterial
 var tween_manager: Node  # Riferimento per creare tween
 
+
 func _init(p_world_material: ShaderMaterial, p_tween_manager: Node):
 	world_material = p_world_material
 	tween_manager = p_tween_manager
 	initialize()
+
 
 func initialize():
 	if world_material:
@@ -14,6 +16,7 @@ func initialize():
 		world_material.set_shader_parameter("hit_pos", Vector2(-1000, -1000))
 		world_material.set_shader_parameter("force", 0.0)
 		world_material.set_shader_parameter("radius", 130.0)
+
 
 func apply_elastic_impact(impact_pos: Vector2, impact_force: float):
 	if not world_material:
