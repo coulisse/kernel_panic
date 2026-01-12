@@ -26,8 +26,9 @@ var hud_node: CanvasLayer
 # Shader e Materiale per Elasticità
 var world_material: ShaderMaterial
 
-# World Generation
+# World Generation & Enemy Spawning
 var world_generator: WorldGenerator
+var enemy_spawner
 var static_body: StaticBody2D
 
 @onready var touch_controls = $MobileControls
@@ -49,12 +50,20 @@ func _ready():
 
 	load_music_dynamically()
 	setup_shader()
+	map_size = ProjectSettings.get_setting("global/map_size", 3000.0)
 
-	# Initialize WorldGenerator (senza StaticBody2D che viene creato in init_world)
+	# Load enemies first
+	load_enemies_dynamically()
+
+	# Initialize WorldGenerator and EnemySpawner
 	world_generator = WorldGenerator.new()
+	var enemy_spawner_script = load("res://scenes/levels/enemy_spawner.gd")
+	enemy_spawner = enemy_spawner_script.new()
+	enemy_spawner.initialize(map_size, enemyes_scene, self)
+	enemy_spawner.enemy_spawned.connect(_on_enemy_spawned)
+	enemy_spawner.spawn_complete.connect(_on_spawn_complete)
 
 	generate_levels_from_settings()
-	load_enemies_dynamically()
 	load_level(current_level_index)
 
 
@@ -100,6 +109,7 @@ func generate_levels_from_settings():
 		ld.noise_threshold = 0.1 + (i * 0.01)
 		ld.world_mode = LevelData.WorldShapeType.values().pick_random()
 		levels.append(ld)
+	Log.info("Levels generated: " + str(levels.size()))
 
 
 func load_level(index: int):
@@ -180,8 +190,6 @@ func init_world():
 	await spawn_game_elements()
 	update_loading_bar(100)
 
-	queue_redraw()
-
 
 func spawn_game_elements():
 	# 1. POSIZIONAMENTO
@@ -223,39 +231,14 @@ func spawn_game_elements():
 	if p_node.has_method("_sync_ui"):
 		p_node._sync_ui()
 
-	var spawned = 0
-	var attempts = 0
+	# Setup EnemySpawner
 	var nav_map = get_world_2d().get_navigation_map()
+	enemy_spawner.set_player(p_node)
+	enemy_spawner.set_level_data(active_level, current_level_index)
+	enemy_spawner.set_navigation_map(nav_map)
 
-	while spawned < active_level.enemy_count and attempts < active_level.enemy_count * 100:
-		attempts += 1
-		var max_enemy_index = clampi(current_level_index, 0, enemyes_scene.size() - 1)
-		var test_pos = Vector2(randf() * map_size, randf() * map_size)
-
-		if get_noise_val(test_pos.x, test_pos.y) >= active_level.noise_threshold - 0.1:
-			continue
-
-		var path = NavigationServer2D.map_get_path(nav_map, test_pos, p_node.global_position, true)
-
-		if path.size() >= 2:
-			var last_point = path[path.size() - 1]
-			var actual_nav_start = path[0]
-			if last_point.distance_to(p_node.global_position) < 50.0:
-				if test_pos.distance_to(p_node.global_position) < map_size * 0.15:
-					continue
-
-				debug_paths.append(path)
-				var random_index = int(pow(randf(), 0.5) * (max_enemy_index + 1))
-				random_index = clampi(random_index, 0, max_enemy_index)
-				var e = enemyes_scene[random_index].instantiate()
-				e.add_to_group("enemies")
-				add_child(e)
-				e.global_position = actual_nav_start
-				spawned += 1
-
-		# Attesa ogni 50 iterazioni per evitare frame drops
-		if attempts % 50 == 0:
-			await get_tree().process_frame
+	# Spawn enemies
+	var spawned = await enemy_spawner.spawn_enemies()
 
 	if spawned < active_level.enemy_count:
 		Log.info("Not valid map (spawn failed). Regenerating map...")
@@ -269,7 +252,10 @@ func spawn_game_elements():
 	if hud_node:
 		hud_node.update_enemies_number(spawned)
 
-	Log.info("Spawned OK: " + str(spawned) + ", enemies after " + str(attempts) + " attempts")
+	# Copy debug paths for drawing
+	debug_paths = enemy_spawner.debug_paths.duplicate()
+
+	Log.info("Spawned OK: " + str(spawned) + ", enemies after " + str(enemy_spawner.last_spawn_attempts) + " attempts")
 	queue_redraw()
 
 
@@ -474,6 +460,16 @@ func enemy_died():
 		current_level_index += 1
 		#next level
 		load_level(current_level_index)
+
+
+func _on_enemy_spawned(_enemy: Node):
+	# Callback quando un nemico viene spawnato
+	pass
+
+
+func _on_spawn_complete(_count: int):
+	# Callback quando lo spawn è completato
+	pass
 
 
 func create_ui():

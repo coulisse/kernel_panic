@@ -12,9 +12,14 @@ config_version=5
 
 config/name="kernel_panic"
 config/version="0.2"
+config/tags=PackedStringArray("2d", "shmup", "shotemup", "topdownshooter")
 run/main_scene="uid://cl6mtq7fmq73m"
 config/features=PackedStringArray("4.5", "GL Compatibility")
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
+boot_splash/image="uid://c1ng67fgm3xyt"
 config/icon="res://icon.svg"
+boot_splash/minimum_display_time=2
 
 [autoload]
 
@@ -41,7 +46,7 @@ version_control/autoload_on_startup=true
 [global]
 
 map_size=3000.0
-initial_enemyes_number=2
+initial_enemyes_number=4
 max_levels=7
 invincible=false
 enemy_freezed=false
