@@ -16,12 +16,12 @@ var p_node: CharacterBody2D
 # --- RIFERIMENTI ---s
 var player_scene = preload("res://scenes/player/player.tscn")
 var hud_scene = preload("res://scenes/ui/hud.tscn")
-var gogogo_sound = preload("res://assets/sound/Go Go Go!.wav")
-var music_tracks: Array[AudioStream] = []
-var music_player: AudioStreamPlayer
 var enemyes_scene: Array = []
 
 var hud_node: CanvasLayer
+
+# Audio Manager
+var audio_manager: AudioManager
 
 # Shader Effects Manager
 var shader_effects: ShaderEffects
@@ -48,7 +48,8 @@ func _ready():
 
 	Log.debug("Map size: " + str(map_size))
 
-	load_music_dynamically()
+	# Initialize AudioManager
+	audio_manager = AudioManager.new(self)
 	# Initialize ShaderEffects
 	var world_material = self.material as ShaderMaterial
 	shader_effects = ShaderEffects.new(world_material, self)
@@ -99,18 +100,13 @@ func load_level(index: int):
 	update_loading_bar(0.1)
 	var trans_layer = await play_transition_animation()
 
-	play_level_music()  # <--- La musica parte qui!s
+	audio_manager.play_level_music()  # <--- La musica parte qui!
 
 	await init_world()
 
-# --- RIPRODUZIONE AUDIO "GO GO GO!" ---
-	if index == 0 and gogogo_sound:
-		var asp = AudioStreamPlayer.new()
-		asp.stream = gogogo_sound
-		asp.bus = &"SFX"  # Assicurati che il bus esista
-		add_child(asp)
-		asp.play()
-		asp.finished.connect(asp.queue_free)  # Si elimina da solo quando
+	# --- RIPRODUZIONE AUDIO "GO GO GO!" ---
+	if index == 0:
+		audio_manager.play_gogogo_sound()
 
 	if hud_node:
 		var bar = hud_node.find_child("LoadingBar", true, false)
@@ -555,66 +551,3 @@ func _physics_process(_delta):
 		if map_cam:
 			# Forza la telecamera della minimappa a seguire il giocatore
 			map_cam.global_position = p_node.global_position
-
-
-func load_music_dynamically():
-	var path = "res://assets/music/"
-	var dir = DirAccess.open(path)
-
-	if dir:
-		dir.list_dir_begin()
-		var file_name = dir.get_next()
-		var temp_music: Array = []
-		while file_name != "":
-			if !dir.current_is_dir():
-				# Controlliamo se il file contiene le estensioni audio comuni
-				# Gestiamo il fatto che in export diventano .mp3.import o .wav.import
-				if (
-					file_name.contains(".mp3")
-					or file_name.contains(".wav")
-					or file_name.contains(".ogg")
-				):
-					# Puliamo il nome dal suffisso .import
-					var clean_path = path + file_name.replace(".import", "")
-
-					# Evitiamo di caricare due volte lo stesso file
-					if !temp_music.has(clean_path):
-						Log.info("Music track found: ", clean_path)
-						temp_music.append(clean_path)
-
-			file_name = dir.get_next()
-
-		dir.list_dir_end()
-
-		# Carichiamo effettivamente le risorse nell'array globale
-		music_tracks.clear()
-		for p in temp_music:
-			var res = load(p)
-			if res:
-				music_tracks.append(res)
-	else:
-		Log.error("Music not found in path: ", path)
-
-
-func play_level_music():
-	if music_tracks.is_empty():
-		return
-
-	if not music_player:
-		music_player = AudioStreamPlayer.new()
-		music_player.bus = &"Music"
-		add_child(music_player)
-
-	var track_index = randi() % music_tracks.size()
-	var selected_track = music_tracks[track_index]
-
-	# Imposta il loop (Godot 4 lo gestisce spesso nel file di import,
-	# ma forzarlo via codice assicura il risultato)
-	if selected_track is AudioStreamMP3:
-		selected_track.loop = true
-	elif selected_track is AudioStreamOggVorbis:
-		selected_track.loop = true
-	# Nota: per i .wav il loop si imposta solitamente nell'interfaccia di importazione
-
-	music_player.stream = selected_track
-	music_player.play()
