@@ -15,10 +15,10 @@ var p_node: CharacterBody2D
 
 # --- RIFERIMENTI ---s
 var player_scene = preload("res://scenes/player/player.tscn")
-var hud_scene = preload("res://scenes/ui/hud.tscn")
 var enemyes_scene: Array = []
 
-var hud_node: CanvasLayer
+# UI Manager
+var ui_manager: UIManager
 
 # Audio Manager
 var audio_manager: AudioManager
@@ -32,7 +32,7 @@ var enemy_spawner
 var static_body: StaticBody2D
 
 @onready var touch_controls = $MobileControls
-@onready var nav_region = $NavigationRegion2D  # Trascinalo dall'editor
+@onready var nav_region = $NavigationRegion2D  
 
 
 func _ready():
@@ -48,6 +48,8 @@ func _ready():
 
 	Log.debug("Map size: " + str(map_size))
 
+	# Initialize UIManager
+	ui_manager = UIManager.new(self)
 	# Initialize AudioManager
 	audio_manager = AudioManager.new(self)
 	# Initialize ShaderEffects
@@ -98,7 +100,7 @@ func load_level(index: int):
 	active_level = levels[index]
 
 	update_loading_bar(0.1)
-	var trans_layer = await play_transition_animation()
+	var trans_layer = await ui_manager.play_transition_animation(active_level.level_name)
 
 	audio_manager.play_level_music()  # <--- La musica parte qui!
 
@@ -108,13 +110,13 @@ func load_level(index: int):
 	if index == 0:
 		audio_manager.play_gogogo_sound()
 
-	if hud_node:
-		var bar = hud_node.find_child("LoadingBar", true, false)
+	if ui_manager.hud_node:
+		var bar = ui_manager.loading_layer.find_child("LoadingBar", true, false)
 		if bar:
 			bar.visible = false
-		hud_node.update_level_number(index + 1)
+		ui_manager.update_level_number(index + 1)
 
-	await play_fade_in(trans_layer)
+	await ui_manager.play_fade_in()
 
 
 func init_world():
@@ -184,15 +186,15 @@ func spawn_game_elements():
 
 	p_node.global_position = p_pos
 	# 3. GESTIONE UI (L'HUD DEVE ESISTERE)
-	if not hud_node:
-		create_ui()  # Crea l'HUD se è sparito
+	if not ui_manager.hud_node:
+		ui_manager.create_ui()  # Crea l'HUD se è sparito
 	else:
 		# Se l'HUD esiste, forziamo il refresh dei dati
 		p_node._sync_ui()
 
 		# RICOLLEGA LA MINIMAPPA
 		# Spesso la minimappa perde il riferimento al mondo quando cambi livello
-		var svp_minimap = hud_node.find_child("SVPMinimap", true, false)
+		var svp_minimap = ui_manager.hud_node.find_child("SVPMinimap", true, false)
 		if svp_minimap:
 			svp_minimap.world_2d = get_world_2d()
 	# 4. ORDINE DI DISEGNO (Z-INDEX)
@@ -222,8 +224,7 @@ func spawn_game_elements():
 		init_world.call_deferred()
 		return
 
-	if hud_node:
-		hud_node.update_enemies_number(spawned)
+	ui_manager.update_enemies_number(spawned)
 
 	# Copy debug paths for drawing
 	debug_paths = enemy_spawner.debug_paths.duplicate()
@@ -360,38 +361,8 @@ func _draw():
 		draw_line(s[0], s[1], Color.CYAN, 3.0)
 
 
-func play_transition_animation():
-	var layer = $LoadingLayer
-	var overlay = layer.get_node("ColorRect")
-	var label = layer.get_node("VBoxContainer/LevelLabel")
-	var bar = layer.get_node("VBoxContainer/LoadingBar")
-
-	label.text = active_level.level_name
-	label.modulate.a = 0
-	bar.value = 0
-	bar.visible = true
-
-	var tween = get_tree().create_tween().set_parallel(true)
-	tween.tween_property(overlay, "color:a", 1.0, 0.4)
-	tween.tween_property(label, "modulate:a", 1.0, 0.6)
-	await tween.finished
-
-	return layer
-
-
-func play_fade_in(layer):
-	var overlay = layer.get_node("ColorRect")
-	var label = layer.get_node("VBoxContainer/LevelLabel")
-	var bar = layer.get_node("VBoxContainer/LoadingBar")
-
-	var tween = get_tree().create_tween().set_parallel(true)
-	tween.tween_property(overlay, "color:a", 0.0, 0.5)
-	tween.tween_property(label, "modulate:a", 0.0, 0.3)
-	tween.tween_property(bar, "modulate:a", 0.0, 0.3)
-	await tween.finished
-
-	bar.visible = false
-	bar.modulate.a = 1.0
+func update_loading_bar(val: float):
+	ui_manager.update_loading_bar(val)
 
 
 func get_noise_val(x, y):
@@ -415,17 +386,10 @@ func find_safe_spawn(must_be_reachable: bool = false) -> Vector2:
 	return center
 
 
-func update_loading_bar(val: float):
-	var bar = $LoadingLayer/VBoxContainer/LoadingBar
-	if bar:
-		bar.value = val
-
-
 func enemy_died():
 	await get_tree().process_frame
 	var enemies_number = get_tree().get_nodes_in_group("enemies").size()
-	if hud_node:
-		hud_node.update_enemies_number(enemies_number)
+	ui_manager.update_enemies_number(enemies_number)
 
 	if enemies_number == 0:
 		# Aspetta 3 secondi prima di procedere
@@ -445,21 +409,8 @@ func _on_spawn_complete(_count: int):
 	pass
 
 
-func create_ui():
-	hud_node = hud_scene.instantiate()
-	add_child(hud_node)
-
-# 1. Collega il mondo per la minimappa
-	var svp_minimap = hud_node.find_child("SVPMinimap", true, false)
-	if svp_minimap:
-		svp_minimap.world_2d = get_viewport().world_2d
-
-
-func update_ui(hp, shd, data_money):
-	if hud_node:
-		hud_node.update_health(hp)
-		hud_node.update_shield(shd)
-		hud_node.update_data_money(data_money)
+func update_ui(hp: float, shd: float, data_money: int):
+	ui_manager.update_ui(hp, shd, data_money)
 
 
 func handle_death():
@@ -546,8 +497,8 @@ func load_enemies_dynamically():
 
 func _physics_process(_delta):
 	# Se il giocatore esiste e l'HUD è pronto, muoviamo la telecamera del radar
-	if p_node and hud_node:
-		var map_cam = hud_node.find_child("CameraMiniMap", true, false)
+	if p_node and ui_manager.hud_node:
+		var map_cam = ui_manager.hud_node.find_child("CameraMiniMap", true, false)
 		if map_cam:
 			# Forza la telecamera della minimappa a seguire il giocatore
 			map_cam.global_position = p_node.global_position

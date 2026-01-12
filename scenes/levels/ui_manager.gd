@@ -1,0 +1,68 @@
+class_name UIManager
+
+var hud_node: CanvasLayer
+var hud_scene = preload("res://scenes/ui/hud.tscn")
+var parent_node: Node
+var loading_layer: CanvasLayer
+
+func _init(p_parent: Node):
+	parent_node = p_parent
+	loading_layer = p_parent.get_node("LoadingLayer")
+
+func create_ui():
+	hud_node = hud_scene.instantiate()
+	parent_node.add_child(hud_node)
+	# Collega il mondo per la minimappa
+	var svp_minimap = hud_node.find_child("SVPMinimap", true, false)
+	if svp_minimap:
+		svp_minimap.world_2d = parent_node.get_viewport().world_2d
+
+func update_ui(hp: float, shd: float, data_money: int):
+	if hud_node:
+		hud_node.update_health(hp)
+		hud_node.update_shield(shd)
+		hud_node.update_data_money(data_money)
+
+func update_loading_bar(val: float):
+	var bar = loading_layer.get_node("VBoxContainer/LoadingBar")
+	if bar:
+		bar.value = val
+
+func play_transition_animation(level_name: String):
+	var overlay = loading_layer.get_node("ColorRect")
+	var label = loading_layer.get_node("VBoxContainer/LevelLabel")
+	var bar = loading_layer.get_node("VBoxContainer/LoadingBar")
+
+	label.text = level_name
+	label.modulate.a = 0
+	bar.value = 0
+	bar.visible = true
+
+	var tween = parent_node.get_tree().create_tween().set_parallel(true)
+	tween.tween_property(overlay, "color:a", 1.0, 0.4)
+	tween.tween_property(label, "modulate:a", 1.0, 0.6)
+	await tween.finished
+
+	return loading_layer
+
+func play_fade_in():
+	var overlay = loading_layer.get_node("ColorRect")
+	var label = loading_layer.get_node("VBoxContainer/LevelLabel")
+	var bar = loading_layer.get_node("VBoxContainer/LoadingBar")
+
+	var tween = parent_node.get_tree().create_tween().set_parallel(true)
+	tween.tween_property(overlay, "color:a", 0.0, 0.5)
+	tween.tween_property(label, "modulate:a", 0.0, 0.3)
+	tween.tween_property(bar, "modulate:a", 0.0, 0.3)
+	await tween.finished
+
+	bar.visible = false
+	bar.modulate.a = 1.0
+
+func update_level_number(level: int):
+	if hud_node:
+		hud_node.update_level_number(level)
+
+func update_enemies_number(count: int):
+	if hud_node:
+		hud_node.update_enemies_number(count)
