@@ -24,7 +24,6 @@ boot_splash/minimum_display_time=2
 [autoload]
 
 Log="*res://scripts/log.gd"
-ProjectSettingsHints="*res://scripts/project_settings_hints.gd"
 
 [debug]
 
@@ -61,9 +60,14 @@ color_scheme/polygon_alpha_min=0.5
 color_scheme/polygon_alpha_max=0.75
 color_scheme/outline_brightness_min=0.8
 color_scheme/outline_brightness_max=1.0
-debug/force_world_mode=""
+debug/force_world_mode="VORONOI"
 debug/invincible=false
 debug/enemy_freezed=false
+color_scheme/square_color=Color(0.04, 0.04, 0.15, 1)
+color_scheme/square_outline_color=Color(1, 1, 1, 1)
+color_scheme/square_interior_alpha=0.85
+color_scheme/hex_diamonds_interior_alpha=0.25
+color_scheme/hex_diamonds_outline_alpha=0.9
 
 [gui]
 

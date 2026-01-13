@@ -12,6 +12,12 @@ var managers: Dictionary = {}
 # Color scheme for current level
 var current_color_scheme: ColorScheme
 
+# Colore casuale scelto per CURVES e SQUARE al caricamento del livello
+var world_fill_color: Color = Color.WHITE
+
+# World mode corrente
+var current_world_mode: int = 0
+
 @onready var touch_controls = $MobileControls
 @onready var nav_region = $NavigationRegion2D
 
@@ -48,6 +54,19 @@ func _load_level_impl(p_level: LevelData, index: int):
 	current_color_scheme = ColorScheme.new()
 	current_color_scheme.initialize(index)
 	
+	# Scegli un colore casuale dalla palette neon per CURVES e SQUARE
+	var neon_colors = ProjectSettings.get_setting("color_scheme/neon_colors", PackedColorArray())
+	if neon_colors.is_empty():
+		neon_colors = PackedColorArray([
+			Color(1, 0, 0, 1),      # Rosso
+			Color(1, 0.6, 0, 1),    # Arancio
+			Color(0, 1, 0, 1),      # Verde
+			Color(0, 1, 1, 1),      # Ciano
+			Color(0, 0.4, 1, 1),    # Blu
+			Color(1, 0, 1, 1),      # Magenta
+		])
+	world_fill_color = neon_colors[randi() % neon_colors.size()]
+
 	var _trans_layer = await managers["ui"].play_transition_animation(p_level.level_name)
 
 	managers["audio"].play_level_music()  # <--- La musica parte qui!
@@ -96,12 +115,15 @@ func init_world(p_level: LevelData):
 	# Generate world
 	# Debug: check if we should force a specific world mode
 	var world_mode = p_level.world_mode
-	var debug_force = ProjectSettings.get_setting("global/debug/force_world_mode", "CURVES")
-	if debug_force != "CURVES":
+	var debug_force = ProjectSettings.get_setting("global/debug/force_world_mode", "")
+	if debug_force != "":
 		var force_enum = LevelData.WorldShapeType.get(debug_force.to_upper())
 		if force_enum != null:
 			world_mode = force_enum
 			Log.debug("DEBUG: Forcing world mode to %s" % debug_force)
+	
+	# Memorizza il world mode corrente per il rendering
+	current_world_mode = world_mode
 	
 	match world_mode:
 		LevelData.WorldShapeType.CURVES:
@@ -216,10 +238,10 @@ func _draw():
 	var margin: float = screen_max * 2.0
 
 	# Disegna i bordi sfumati
-	_draw_edge(Vector2(0, -g_dist), Vector2(map_size, 0), black, wall_color, true)  # Top
-	_draw_edge(Vector2(0, map_size), Vector2(map_size, map_size + g_dist), wall_color, black, false)  # Bottom
-	_draw_edge(Vector2(-g_dist, 0), Vector2(0, map_size), black, wall_color, true)  # Left
-	_draw_edge(Vector2(map_size, 0), Vector2(map_size + g_dist, map_size), wall_color, black, false)  # Right
+	_draw_edge(Vector2(0, -g_dist), Vector2(map_size, 0), black, world_fill_color, true)  # Top
+	_draw_edge(Vector2(0, map_size), Vector2(map_size, map_size + g_dist), world_fill_color, black, false)  # Bottom
+	_draw_edge(Vector2(-g_dist, 0), Vector2(0, map_size), black, world_fill_color, true)  # Left
+	_draw_edge(Vector2(map_size, 0), Vector2(map_size + g_dist, map_size), world_fill_color, black, false)  # Right
 	
 	# Disegna le ombre esterne
 	draw_rect(Rect2(0, -margin, map_size, margin - g_dist), shadow_color)
@@ -228,10 +250,10 @@ func _draw():
 	draw_rect(Rect2(map_size + g_dist, 0, margin, map_size), shadow_color)
 	
 	# Disegna i 4 angoli
-	_draw_corner(Vector2(-g_dist, -g_dist), Vector2(0, 0), black, wall_color, 0)  # Top-left
-	_draw_corner(Vector2(map_size, -g_dist), Vector2(map_size + g_dist, 0), black, wall_color, 1)  # Top-right
-	_draw_corner(Vector2(-g_dist, map_size), Vector2(0, map_size + g_dist), black, wall_color, 2)  # Bottom-left
-	_draw_corner(Vector2(map_size, map_size), Vector2(map_size + g_dist, map_size + g_dist), black, wall_color, 3)  # Bottom-right
+	_draw_corner(Vector2(-g_dist, -g_dist), Vector2(0, 0), black, world_fill_color, 0)  # Top-left
+	_draw_corner(Vector2(map_size, -g_dist), Vector2(map_size + g_dist, 0), black, world_fill_color, 1)  # Top-right
+	_draw_corner(Vector2(-g_dist, map_size), Vector2(0, map_size + g_dist), black, world_fill_color, 2)  # Bottom-left
+	_draw_corner(Vector2(map_size, map_size), Vector2(map_size + g_dist, map_size + g_dist), black, world_fill_color, 3)  # Bottom-right
 	
 	# Ombre degli angoli
 	draw_rect(Rect2(-margin, -margin, margin, margin - g_dist), shadow_color)
@@ -252,14 +274,15 @@ func _draw():
 	for outline in managers["world"].poly_outlines:
 		draw_polyline(outline["points"], outline["color"], outline["width"])
 
-	# Curve world
+	# Curve world - colori molto scuri
+	var curves_color = world_fill_color.darkened(0.8)
 	for p in managers["world"].curve_polygons:
 		if p.size() >= 3:
 			var indices = Geometry2D.triangulate_polygon(p)
 			if indices.size() > 0:
-				draw_colored_polygon(p, wall_color)
+				draw_colored_polygon(p, curves_color)
 			else:
-				draw_polyline(p, wall_color, 1.0)
+				draw_polyline(p, curves_color, 1.0)
 
 	for s in managers["world"].curve_segments:
 		draw_line(s[0], s[1], accent_color, 3.0)

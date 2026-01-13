@@ -78,16 +78,21 @@ func generate_poly_world(shape_type, size: float, active_level):
 
 	var created_points = {}  # Mantieni questo tra tutti i poligoni
 	
-	# Sistema di colori (uguale a VORONOI)
-	var neon_colors = [
-		Color(1, 0, 0, 1),      # Rosso
-		Color(1, 0.6, 0, 1),    # Arancio
-		Color(0, 1, 0, 1),      # Verde
-		Color(0, 1, 1, 1),      # Ciano
-		Color(0, 0.4, 1, 1),    # Blu
-		Color(1, 0, 1, 1),      # Magenta
-	]
-	var uniform_color: Color = neon_colors[randi() % 6]  # Colore casuale per questo mondo
+	# Sistema di colori da ProjectSettings
+	var neon_colors = ProjectSettings.get_setting("color_scheme/neon_colors", PackedColorArray())
+	if neon_colors.is_empty():
+		# Fallback se non trovato
+		neon_colors = PackedColorArray([
+			Color(1, 0, 0, 1),      # Rosso
+			Color(1, 0.6, 0, 1),    # Arancio
+			Color(0, 1, 0, 1),      # Verde
+			Color(0, 1, 1, 1),      # Ciano
+			Color(0, 0.4, 1, 1),    # Blu
+			Color(1, 0, 1, 1),      # Magenta
+		])
+	
+	# Tutti i mondi usano colori neon casuali dalla palette
+	var uniform_color: Color = neon_colors[randi() % neon_colors.size()]
 
 	var spacing_x: float
 	var spacing_y: float
@@ -131,7 +136,7 @@ func generate_poly_world(shape_type, size: float, active_level):
 					var a = deg_to_rad(i * (360.0 / sides) + rotation_offset)
 					points.append(Vector2(cx, cy) + Vector2(cos(a), sin(a)) * size)
 
-				_process_poly_data(points, cx, cy, spacing_x, created_points, active_level, uniform_color)
+				_process_poly_data(points, cx, cy, spacing_x, created_points, active_level, uniform_color, shape_type)
 
 
 func generate_curve_world(active_level):
@@ -161,13 +166,21 @@ func _process_poly_data(
 	sp: float,
 	created_points: Dictionary,
 	active_level,
-	uniform_color: Color
+	uniform_color: Color,
+	shape_type: int = 0
 ):
 	poly_polygons.append(points)
 	
-	# Aggiungi il colore con trasparenza ridotta (interno)
+	# Aggiungi il colore con trasparenza diversa in base al tipo di mondo
 	var poly_fill_color = uniform_color
-	poly_fill_color.a = 0.25
+	if shape_type == LevelData.WorldShapeType.SQUARE:
+		# SQUARE: leggi alpha da ProjectSettings
+		var alpha = ProjectSettings.get_setting("color_scheme/square_interior_alpha", 0.85)
+		poly_fill_color.a = alpha
+	else:
+		# HEX e DIAMONDS: leggi alpha da ProjectSettings
+		var alpha = ProjectSettings.get_setting("color_scheme/hex_diamonds_interior_alpha", 0.25)
+		poly_fill_color.a = alpha
 	poly_polygon_colors.append(poly_fill_color)
 
 	var is_boundary = false
@@ -179,9 +192,15 @@ func _process_poly_data(
 	var outline = PackedVector2Array(points)
 	outline.append(points[0])
 
-	# Colore del bordo: stesso colore ma più opaco
+	# Colore del bordo: per SQUARE leggi da ProjectSettings, per altri usa il colore base
 	var outline_color = uniform_color
-	outline_color.a = 0.9
+	if shape_type == LevelData.WorldShapeType.SQUARE:
+		# SQUARE: bordo da ProjectSettings
+		outline_color = ProjectSettings.get_setting("color_scheme/square_outline_color", Color(1, 1, 1, 1))
+	else:
+		# HEX e DIAMONDS: bordo del colore base ma con alpha da ProjectSettings
+		var alpha = ProjectSettings.get_setting("color_scheme/hex_diamonds_outline_alpha", 0.9)
+		outline_color.a = alpha
 	poly_outlines.append({"points": outline, "color": outline_color, "width": 2.5 if is_boundary else 1.0})
 
 	if is_boundary:
@@ -354,23 +373,26 @@ func generate_voronoi_world(active_level):
 	
 	# Decidi UNA VOLTA se questo mondo usa colori variati (10%) o uniforme (90%)
 	var world_use_varied_colors = randf() < 0.1
-	var neon_colors = [
-		Color(1, 0, 0, 1),      # Rosso
-		Color(1, 0.6, 0, 1),    # Arancio
-		Color(0, 1, 0, 1),      # Verde
-		Color(0, 1, 1, 1),      # Ciano
-		Color(0, 0.4, 1, 1),    # Blu
-		Color(1, 0, 1, 1),      # Magenta
-	]
+	var neon_colors = ProjectSettings.get_setting("color_scheme/neon_colors", PackedColorArray())
+	if neon_colors.is_empty():
+		# Fallback se non trovato
+		neon_colors = PackedColorArray([
+			Color(1, 0, 0, 1),      # Rosso
+			Color(1, 0.6, 0, 1),    # Arancio
+			Color(0, 1, 0, 1),      # Verde
+			Color(0, 1, 1, 1),      # Ciano
+			Color(0, 0.4, 1, 1),    # Blu
+			Color(1, 0, 1, 1),      # Magenta
+		])
 	
 	# Se uniforme (90%), scegli UN colore casuale per tutto il mondo
 	# Se variato (10%), ogni poligono avrà colore diverso
 	var uniform_color: Color
 	if not world_use_varied_colors:
 		# Scegli un colore casuale dalla palette per l'intero mondo
-		uniform_color = neon_colors[randi() % 6]
+		uniform_color = neon_colors[randi() % neon_colors.size()]
 	else:
-		uniform_color = Color(1, 0, 1, 1)  # Non usato, ma lo inizializzo
+		uniform_color = neon_colors[5]  # Magenta come default
 	
 	for seed_idx in voronoi_cells.keys():
 		var pixels = voronoi_cells[seed_idx]
