@@ -40,6 +40,7 @@ material = SubResource("ShaderMaterial_5p25d")
 script = ExtResource("2_euv8e")
 
 [node name="Parallax2D" type="Parallax2D" parent="."]
+visible = false
 visibility_layer = 2
 z_index = -100
 scroll_scale = Vector2(0.1, 0.1)
@@ -51,6 +52,7 @@ texture = ExtResource("3_5fmco")
 centered = false
 
 [node name="Parallax2D2" type="Parallax2D" parent="."]
+visible = false
 modulate = Color(1, 1, 1, 0.5019608)
 self_modulate = Color(1, 1, 1, 0.3764706)
 visibility_layer = 2
@@ -148,6 +150,7 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_5p25d")
 show_percentage = false
 
 [node name="DebugCanvas" type="Node2D" parent="."]
+visible = false
 script = ExtResource("8_vr0dr")
 
 [node name="CanvasLayer2" type="CanvasLayer" parent="."]

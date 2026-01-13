@@ -9,6 +9,9 @@ var static_body: StaticBody2D
 # Managers dictionary - initialized by GameBootstrapper
 var managers: Dictionary = {}
 
+# Color scheme for current level
+var current_color_scheme: ColorScheme
+
 @onready var touch_controls = $MobileControls
 @onready var nav_region = $NavigationRegion2D
 
@@ -40,6 +43,11 @@ func apply_elastic_impact(impact_pos: Vector2, impact_force: float):
 
 func _load_level_impl(p_level: LevelData, index: int):
 	update_loading_bar(0.1)
+	
+	# Inizializza lo schema colori per questo livello
+	current_color_scheme = ColorScheme.new()
+	current_color_scheme.initialize(index)
+	
 	var _trans_layer = await managers["ui"].play_transition_animation(p_level.level_name)
 
 	managers["audio"].play_level_music()  # <--- La musica parte qui!
@@ -182,8 +190,13 @@ func spawn_game_elements():
 
 
 func _draw():
-	var wall_color = Color(0.04, 0.04, 0.15)
-	var black = Color.BLACK
+	if not current_color_scheme:
+		return  # Se non è impostato lo schema colori, non disegnare
+	
+	var wall_color = current_color_scheme.get_wall_color()
+	var shadow_color = current_color_scheme.get_shadow_color()
+	var accent_color = current_color_scheme.get_accent_color()
+	var black = current_color_scheme.get_black()
 
 	var view_size = get_viewport_rect().size
 	var screen_max = max(view_size.x, view_size.y)
@@ -191,110 +204,39 @@ func _draw():
 	var g_dist: float = 700.0
 	var margin: float = screen_max * 2.0
 
-	# Rettangoli sfumati (bordi della mappa)
-	draw_primitive(
-		PackedVector2Array(
-			[Vector2(0, -g_dist), Vector2(map_size, -g_dist), Vector2(map_size, 0), Vector2(0, 0)]
-		),
-		PackedColorArray([black, black, wall_color, wall_color]),
-		PackedVector2Array()
-	)
-	draw_rect(Rect2(0, -margin, map_size, margin - g_dist), black)
+	# Disegna i bordi sfumati
+	_draw_edge(Vector2(0, -g_dist), Vector2(map_size, 0), black, wall_color, true)  # Top
+	_draw_edge(Vector2(0, map_size), Vector2(map_size, map_size + g_dist), wall_color, black, false)  # Bottom
+	_draw_edge(Vector2(-g_dist, 0), Vector2(0, map_size), black, wall_color, true)  # Left
+	_draw_edge(Vector2(map_size, 0), Vector2(map_size + g_dist, map_size), wall_color, black, false)  # Right
+	
+	# Disegna le ombre esterne
+	draw_rect(Rect2(0, -margin, map_size, margin - g_dist), shadow_color)
+	draw_rect(Rect2(0, map_size + g_dist, map_size, margin), shadow_color)
+	draw_rect(Rect2(-margin, 0, margin - g_dist, map_size), shadow_color)
+	draw_rect(Rect2(map_size + g_dist, 0, margin, map_size), shadow_color)
+	
+	# Disegna i 4 angoli
+	_draw_corner(Vector2(-g_dist, -g_dist), Vector2(0, 0), black, wall_color, 0)  # Top-left
+	_draw_corner(Vector2(map_size, -g_dist), Vector2(map_size + g_dist, 0), black, wall_color, 1)  # Top-right
+	_draw_corner(Vector2(-g_dist, map_size), Vector2(0, map_size + g_dist), black, wall_color, 2)  # Bottom-left
+	_draw_corner(Vector2(map_size, map_size), Vector2(map_size + g_dist, map_size + g_dist), black, wall_color, 3)  # Bottom-right
+	
+	# Ombre degli angoli
+	draw_rect(Rect2(-margin, -margin, margin, margin - g_dist), shadow_color)
+	draw_rect(Rect2(map_size + g_dist, -margin, margin, margin), shadow_color)
+	draw_rect(Rect2(-margin, map_size + g_dist, margin, margin), shadow_color)
+	draw_rect(Rect2(map_size, map_size + g_dist, margin, margin), shadow_color)
 
-	draw_primitive(
-		PackedVector2Array(
-			[
-				Vector2(0, map_size),
-				Vector2(map_size, map_size),
-				Vector2(map_size, map_size + g_dist),
-				Vector2(0, map_size + g_dist)
-			]
-		),
-		PackedColorArray([wall_color, wall_color, black, black]),
-		PackedVector2Array()
-	)
-	draw_rect(Rect2(0, map_size + g_dist, map_size, margin), black)
-
-	draw_primitive(
-		PackedVector2Array(
-			[Vector2(-g_dist, 0), Vector2(0, 0), Vector2(0, map_size), Vector2(-g_dist, map_size)]
-		),
-		PackedColorArray([black, wall_color, wall_color, black]),
-		PackedVector2Array()
-	)
-	draw_rect(Rect2(-margin, 0, margin - g_dist, map_size), black)
-
-	draw_primitive(
-		PackedVector2Array(
-			[
-				Vector2(map_size, 0),
-				Vector2(map_size + g_dist, 0),
-				Vector2(map_size + g_dist, map_size),
-				Vector2(map_size, map_size)
-			]
-		),
-		PackedColorArray([wall_color, black, black, wall_color]),
-		PackedVector2Array()
-	)
-	draw_rect(Rect2(map_size + g_dist, 0, margin, map_size), black)
-
-	# Angoli
-	draw_primitive(
-		PackedVector2Array(
-			[Vector2(-g_dist, -g_dist), Vector2(0, -g_dist), Vector2(0, 0), Vector2(-g_dist, 0)]
-		),
-		PackedColorArray([black, black, wall_color, black]),
-		PackedVector2Array()
-	)
-	draw_primitive(
-		PackedVector2Array(
-			[
-				Vector2(map_size, -g_dist),
-				Vector2(map_size + g_dist, -g_dist),
-				Vector2(map_size + g_dist, 0),
-				Vector2(map_size, 0)
-			]
-		),
-		PackedColorArray([black, black, black, wall_color]),
-		PackedVector2Array()
-	)
-	draw_primitive(
-		PackedVector2Array(
-			[
-				Vector2(-g_dist, map_size),
-				Vector2(0, map_size),
-				Vector2(0, map_size + g_dist),
-				Vector2(-g_dist, map_size + g_dist)
-			]
-		),
-		PackedColorArray([black, wall_color, black, black]),
-		PackedVector2Array()
-	)
-	draw_primitive(
-		PackedVector2Array(
-			[
-				Vector2(map_size, map_size),
-				Vector2(map_size + g_dist, map_size),
-				Vector2(map_size + g_dist, map_size + g_dist),
-				Vector2(map_size, map_size + g_dist)
-			]
-		),
-		PackedColorArray([wall_color, black, black, black]),
-		PackedVector2Array()
-	)
-
-	draw_rect(Rect2(-margin, -margin, margin, margin - g_dist), black)
-	draw_rect(Rect2(map_size + g_dist, -margin, margin, margin), black)
-	draw_rect(Rect2(-margin, map_size + g_dist, margin, margin), black)
-	draw_rect(Rect2(map_size, map_size + g_dist, margin, margin), black)
-
-	# Poligoni (combinati in un unico loop)
+	# Poligoni della mappa
+	var poly_color = current_color_scheme.get_polygon_color()
+	var outline_color = current_color_scheme.get_outline_color()
 	for poly in managers["world"].poly_polygons:
 		if poly.size() > 2:
-			draw_colored_polygon(poly, Color(0.13, 0.0, 0.27, 0.6))
+			draw_colored_polygon(poly, poly_color)
 
 	for outline in managers["world"].poly_outlines:
-		draw_polyline(outline["points"], outline["color"], outline["width"])
+		draw_polyline(outline["points"], outline_color, outline["width"])
 
 	# Curve world
 	for p in managers["world"].curve_polygons:
@@ -306,7 +248,45 @@ func _draw():
 				draw_polyline(p, wall_color, 1.0)
 
 	for s in managers["world"].curve_segments:
-		draw_line(s[0], s[1], Color.CYAN, 3.0)
+		draw_line(s[0], s[1], accent_color, 3.0)
+
+
+func _draw_edge(p1: Vector2, p2: Vector2, color1: Color, color2: Color, vertical: bool):
+	"""Helper per disegnare bordi sfumati"""
+	if vertical:
+		draw_primitive(
+			PackedVector2Array([p1, Vector2(p2.x, p1.y), p2, Vector2(p1.x, p2.y)]),
+			PackedColorArray([color1, color1, color2, color2]),
+			PackedVector2Array()
+		)
+	else:
+		draw_primitive(
+			PackedVector2Array([p1, p2, Vector2(p2.x, p1.y), Vector2(p1.x, p1.y)]),
+			PackedColorArray([color1, color1, color2, color2]),
+			PackedVector2Array()
+		)
+
+
+func _draw_corner(p1: Vector2, p2: Vector2, color1: Color, color2: Color, corner_type: int):
+	"""Helper per disegnare angoli con colori variabili"""
+	var colors: PackedColorArray
+	var points: PackedVector2Array
+	
+	match corner_type:
+		0:  # Top-left
+			points = PackedVector2Array([p1, Vector2(p2.x, p1.y), p2, Vector2(p1.x, p2.y)])
+			colors = PackedColorArray([color1, color1, color2, color1])
+		1:  # Top-right
+			points = PackedVector2Array([p1, Vector2(p2.x, p1.y), p2, Vector2(p1.x, p2.y)])
+			colors = PackedColorArray([color1, color1, color1, color2])
+		2:  # Bottom-left
+			points = PackedVector2Array([p1, Vector2(p2.x, p1.y), p2, Vector2(p1.x, p2.y)])
+			colors = PackedColorArray([color1, color2, color1, color1])
+		3:  # Bottom-right
+			points = PackedVector2Array([p1, Vector2(p2.x, p1.y), p2, Vector2(p1.x, p2.y)])
+			colors = PackedColorArray([color2, color1, color1, color1])
+	
+	draw_primitive(points, colors, PackedVector2Array())
 
 
 func update_loading_bar(val: float):

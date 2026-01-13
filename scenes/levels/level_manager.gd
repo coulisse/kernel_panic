@@ -18,7 +18,15 @@ func generate_levels_from_settings():
 	for i in range(max_levels):
 		var ld = LevelData.new()
 		ld.level_name = "Level " + str(i + 1)
-		ld.enemy_count = initial_enemyes_number + (i * initial_enemyes_number)
+		# Primo livello: numero fisso impostato
+		if i == 0:
+			ld.enemy_count = initial_enemyes_number
+		else:
+			# Progressione teorica lineare: initial + (i * initial)
+			var theoretical_enemy_count = initial_enemyes_number + (i * initial_enemyes_number)
+			# Randomizzazione tra 75% e 100% del numero teorico
+			var randomization = randf_range(0.75, 1.25)
+			ld.enemy_count = int(theoretical_enemy_count * randomization)
 		ld.noise_scale = 550.0 - (i * 40.0)
 		ld.noise_threshold = 0.1 + (i * 0.01)
 		ld.world_mode = LevelData.WorldShapeType.values().pick_random()
