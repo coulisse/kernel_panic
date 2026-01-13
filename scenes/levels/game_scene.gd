@@ -94,19 +94,28 @@ func init_world(p_level: LevelData):
 	managers["world"].setup_noise(p_level)
 
 	# Generate world
-	match p_level.world_mode:
+	# Debug: check if we should force a specific world mode
+	var world_mode = p_level.world_mode
+	var debug_force = ProjectSettings.get_setting("global/debug/force_world_mode", "CURVES")
+	if debug_force != "CURVES":
+		var force_enum = LevelData.WorldShapeType.get(debug_force.to_upper())
+		if force_enum != null:
+			world_mode = force_enum
+			Log.debug("DEBUG: Forcing world mode to %s" % debug_force)
+	
+	match world_mode:
 		LevelData.WorldShapeType.CURVES:
 			managers["world"].generate_curve_world(p_level)
-		LevelData.WorldShapeType.SQUARE, LevelData.WorldShapeType.HEX:
+		LevelData.WorldShapeType.SQUARE, LevelData.WorldShapeType.HEX, LevelData.WorldShapeType.DIAMONDS:
 			managers["world"].generate_poly_world(
-				p_level.world_mode, randf_range(20.0, 30.0), p_level
+				world_mode, randf_range(20.0, 30.0), p_level
 			)
 
 	update_loading_bar(30)
 	await get_tree().process_frame
 
 	# Bake navigation mesh
-	managers["world"].bake_navigation(p_level.world_mode)
+	managers["world"].bake_navigation(world_mode)
 	await get_tree().process_frame
 
 	update_loading_bar(70)

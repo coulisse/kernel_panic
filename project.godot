@@ -24,6 +24,7 @@ boot_splash/minimum_display_time=2
 [autoload]
 
 Log="*res://scripts/log.gd"
+ProjectSettingsHints="*res://scripts/project_settings_hints.gd"
 
 [debug]
 
@@ -48,23 +49,21 @@ version_control/autoload_on_startup=true
 map_size=3000.0
 initial_enemyes_number=3
 max_levels=7
-invincible=false
-enemy_freezed=false
-
-[global/color_scheme]
-
-neon_colors=PackedColorArray(1, 0, 0, 1, 1, 0.6, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0.4, 1, 1, 1, 0, 1, 1)
-dark_bg_colors=PackedColorArray(0.05, 0, 0.15, 1, 0.15, 0.03, 0.1, 1, 0.05, 0.1, 0.08, 1, 0.08, 0.12, 0.15, 1, 0.1, 0.05, 0.15, 1, 0.15, 0.08, 0.05, 1)
-primary_multiplier_min=1.5
-primary_multiplier_max=2.0
-shadow_multiplier_min=1.0
-shadow_multiplier_max=1.5
-polygon_multiplier_min=0.3
-polygon_multiplier_max=0.5
-polygon_alpha_min=0.5
-polygon_alpha_max=0.75
-outline_brightness_min=0.8
-outline_brightness_max=1.0
+color_scheme/neon_colors=PackedColorArray(1, 0, 0, 1, 1, 0.6, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0.4, 1, 1, 1, 0, 1, 1)
+color_scheme/dark_bg_colors=PackedColorArray(0.05, 0, 0.15, 1, 0.15, 0.03, 0.1, 1, 0.05, 0.1, 0.08, 1, 0.08, 0.12, 0.15, 1, 0.1, 0.05, 0.15, 1, 0.15, 0.08, 0.05, 1)
+color_scheme/primary_multiplier_min=1.5
+color_scheme/primary_multiplier_max=2.0
+color_scheme/shadow_multiplier_min=1.0
+color_scheme/shadow_multiplier_max=1.5
+color_scheme/polygon_multiplier_min=0.3
+color_scheme/polygon_multiplier_max=0.5
+color_scheme/polygon_alpha_min=0.5
+color_scheme/polygon_alpha_max=0.75
+color_scheme/outline_brightness_min=0.8
+color_scheme/outline_brightness_max=1.0
+debug/force_world_mode="DIAMONDS"
+debug/invincible=false
+debug/enemy_freezed=false
 
 [gui]
 

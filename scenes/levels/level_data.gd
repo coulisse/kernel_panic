@@ -1,7 +1,7 @@
 extends Resource
 class_name LevelData
 
-enum WorldShapeType { CURVES, SQUARE, HEX }
+enum WorldShapeType { CURVES, SQUARE, HEX, DIAMONDS }
 
 @export var level_name: String = "Sector"
 @export var enemy_count: int = 10

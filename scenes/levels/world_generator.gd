@@ -94,6 +94,12 @@ func generate_poly_world(shape_type, size: float, active_level):
 			rotation_offset = -90.0
 			use_offset = true
 			sides = 6
+		LevelData.WorldShapeType.DIAMONDS:
+			var side_len = size * sqrt(2)
+			spacing_x = side_len
+			spacing_y = side_len
+			rotation_offset = 0.0
+			sides = 4
 		_:
 			return
 

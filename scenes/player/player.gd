@@ -170,7 +170,7 @@ func take_damage(amount):
 		amount -= damage_to_shield
 
 	if amount > 0:
-		if ProjectSettings.get_setting("global/invincible"):
+		if ProjectSettings.get_setting("global/debug/invincible"):
 			pass
 		else:
 			health -= amount
