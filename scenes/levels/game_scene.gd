@@ -110,6 +110,8 @@ func init_world(p_level: LevelData):
 			managers["world"].generate_poly_world(
 				world_mode, randf_range(20.0, 30.0), p_level
 			)
+		LevelData.WorldShapeType.VORONOI:
+			managers["world"].generate_voronoi_world(p_level)
 
 	update_loading_bar(30)
 	await get_tree().process_frame
@@ -240,12 +242,15 @@ func _draw():
 	# Poligoni della mappa
 	var poly_color = current_color_scheme.get_polygon_color()
 	var outline_color = current_color_scheme.get_outline_color()
-	for poly in managers["world"].poly_polygons:
+	for i in range(managers["world"].poly_polygons.size()):
+		var poly = managers["world"].poly_polygons[i]
 		if poly.size() > 2:
-			draw_colored_polygon(poly, poly_color)
+			# Se esiste un colore personalizzato usa quello, altrimenti usa poly_color
+			var color = managers["world"].poly_polygon_colors[i] if i < managers["world"].poly_polygon_colors.size() else poly_color
+			draw_colored_polygon(poly, color)
 
 	for outline in managers["world"].poly_outlines:
-		draw_polyline(outline["points"], outline_color, outline["width"])
+		draw_polyline(outline["points"], outline["color"], outline["width"])
 
 	# Curve world
 	for p in managers["world"].curve_polygons:

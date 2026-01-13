@@ -11,6 +11,7 @@ var curve_segments: Array = []
 var curve_polygons: Array = []
 var poly_polygons: Array[PackedVector2Array] = []
 var poly_outlines: Array = []
+var poly_polygon_colors: Array = []  # Colori per i poligoni (opzionale)
 
 var noise_cache: Dictionary = {}
 var noise_cache_size: int = 0
@@ -41,6 +42,7 @@ func clear_world():
 	curve_polygons.clear()
 	poly_polygons.clear()
 	poly_outlines.clear()
+	poly_polygon_colors.clear()
 	noise_cache.clear()
 	noise_cache_size = 0
 
@@ -72,8 +74,20 @@ func get_noise_val(x: float, y: float) -> float:
 func generate_poly_world(shape_type, size: float, active_level):
 	poly_polygons.clear()
 	poly_outlines.clear()
+	poly_polygon_colors.clear()
 
 	var created_points = {}  # Mantieni questo tra tutti i poligoni
+	
+	# Sistema di colori (uguale a VORONOI)
+	var neon_colors = [
+		Color(1, 0, 0, 1),      # Rosso
+		Color(1, 0.6, 0, 1),    # Arancio
+		Color(0, 1, 0, 1),      # Verde
+		Color(0, 1, 1, 1),      # Ciano
+		Color(0, 0.4, 1, 1),    # Blu
+		Color(1, 0, 1, 1),      # Magenta
+	]
+	var uniform_color: Color = neon_colors[randi() % 6]  # Colore casuale per questo mondo
 
 	var spacing_x: float
 	var spacing_y: float
@@ -117,7 +131,7 @@ func generate_poly_world(shape_type, size: float, active_level):
 					var a = deg_to_rad(i * (360.0 / sides) + rotation_offset)
 					points.append(Vector2(cx, cy) + Vector2(cos(a), sin(a)) * size)
 
-				_process_poly_data(points, cx, cy, spacing_x, created_points, active_level)
+				_process_poly_data(points, cx, cy, spacing_x, created_points, active_level, uniform_color)
 
 
 func generate_curve_world(active_level):
@@ -146,9 +160,15 @@ func _process_poly_data(
 	cy: float,
 	sp: float,
 	created_points: Dictionary,
-	active_level
+	active_level,
+	uniform_color: Color
 ):
 	poly_polygons.append(points)
+	
+	# Aggiungi il colore con trasparenza ridotta (interno)
+	var poly_fill_color = uniform_color
+	poly_fill_color.a = 0.25
+	poly_polygon_colors.append(poly_fill_color)
 
 	var is_boundary = false
 	for n in [Vector2(sp, 0), Vector2(-sp, 0), Vector2(0, sp), Vector2(0, -sp)]:
@@ -159,8 +179,10 @@ func _process_poly_data(
 	var outline = PackedVector2Array(points)
 	outline.append(points[0])
 
-	var color = Color(1, 0, 1, 0.8) if is_boundary else Color(1, 0, 1, 0.15)
-	poly_outlines.append({"points": outline, "color": color, "width": 2.5 if is_boundary else 1.0})
+	# Colore del bordo: stesso colore ma più opaco
+	var outline_color = uniform_color
+	outline_color.a = 0.9
+	poly_outlines.append({"points": outline, "color": outline_color, "width": 2.5 if is_boundary else 1.0})
 
 	if is_boundary:
 		for p in points:
@@ -267,6 +289,10 @@ func bake_navigation(world_mode: LevelData.WorldShapeType):
 	var source_polys: Array
 	if world_mode == LevelData.WorldShapeType.CURVES:
 		source_polys = curve_polygons
+	elif world_mode == LevelData.WorldShapeType.VORONOI:
+		# Per VORONOI, i poligoni sono ostacoli (da evitare)
+		# Usa gli stessi como obstruction, non traversable
+		source_polys = poly_polygons
 	else:
 		source_polys = poly_polygons
 
@@ -280,3 +306,165 @@ func bake_navigation(world_mode: LevelData.WorldShapeType):
 	NavigationServer2D.map_force_update(nav_region.get_world_2d().get_navigation_map())
 
 	generation_complete.emit()
+
+
+func generate_voronoi_world(active_level):
+	# Usa Worley Noise per generare pattern Voronoi
+	poly_polygons.clear()
+	poly_outlines.clear()
+	poly_polygon_colors.clear()
+	
+	var cell_size = 80.0  # Dimensione delle celle per i seed
+	var grid_cols = int(map_size / cell_size) + 2
+	var grid_rows = int(map_size / cell_size) + 2
+	
+	# Genera seed points casuali nella griglia
+	var seed_points = []
+	for gy in range(grid_rows):
+		for gx in range(grid_cols):
+			var grid_x = gx * cell_size
+			var grid_y = gy * cell_size
+			# Aggiungi randomità entro ogni cella della griglia
+			var seed_x = grid_x + randf_range(0, cell_size)
+			var seed_y = grid_y + randf_range(0, cell_size)
+			seed_points.append(Vector2(seed_x, seed_y))
+	
+	# Per ogni cella della mappa, determina il seed più vicino (Worley)
+	var cell_res = 20.0  # Risoluzione della griglia di calcolo
+	var voronoi_cells = {}  # Mappa seed_index -> array di pixel
+	
+	for y in range(0, int(map_size), int(cell_res)):
+		for x in range(0, int(map_size), int(cell_res)):
+			if get_noise_val(float(x), float(y)) > active_level.noise_threshold:
+				# Trova il seed più vicino
+				var closest_seed_idx = 0
+				var min_dist = INF
+				for i in range(seed_points.size()):
+					var dist = seed_points[i].distance_to(Vector2(x, y))
+					if dist < min_dist:
+						min_dist = dist
+						closest_seed_idx = i
+				
+				if closest_seed_idx not in voronoi_cells:
+					voronoi_cells[closest_seed_idx] = []
+				voronoi_cells[closest_seed_idx].append(Vector2(x, y))
+	
+	# Genera poligoni dalle celle Voronoi raggruppate
+	var created_polys = {}
+	
+	# Decidi UNA VOLTA se questo mondo usa colori variati (10%) o uniforme (90%)
+	var world_use_varied_colors = randf() < 0.1
+	var neon_colors = [
+		Color(1, 0, 0, 1),      # Rosso
+		Color(1, 0.6, 0, 1),    # Arancio
+		Color(0, 1, 0, 1),      # Verde
+		Color(0, 1, 1, 1),      # Ciano
+		Color(0, 0.4, 1, 1),    # Blu
+		Color(1, 0, 1, 1),      # Magenta
+	]
+	
+	# Se uniforme (90%), scegli UN colore casuale per tutto il mondo
+	# Se variato (10%), ogni poligono avrà colore diverso
+	var uniform_color: Color
+	if not world_use_varied_colors:
+		# Scegli un colore casuale dalla palette per l'intero mondo
+		uniform_color = neon_colors[randi() % 6]
+	else:
+		uniform_color = Color(1, 0, 1, 1)  # Non usato, ma lo inizializzo
+	
+	for seed_idx in voronoi_cells.keys():
+		var pixels = voronoi_cells[seed_idx]
+		if pixels.size() < 4:
+			continue
+		
+		# Calcola il convex hull dei pixel
+		var hull = _compute_convex_hull(pixels)
+		if hull.size() < 3:
+			continue
+		
+		var hull_key = str(seed_idx)
+		if hull_key in created_polys:
+			continue
+		created_polys[hull_key] = true
+		
+		# Colore del poligono: varia in base al seed se il mondo ha colori variati
+		var base_color: Color
+		if world_use_varied_colors:
+			var color_idx = seed_idx % 6
+			base_color = neon_colors[color_idx]
+		else:
+			base_color = uniform_color
+		
+		# Interno: stesso colore ma più trasparente
+		var poly_fill_color = base_color
+		poly_fill_color.a = 0.25  # Interno semi-trasparente
+		
+		poly_polygons.append(hull)
+		poly_polygon_colors.append(poly_fill_color)
+		
+		# Determina se è boundary
+		var is_boundary = false
+		var center = Vector2.ZERO
+		for p in hull:
+			center += p
+		center /= hull.size()
+		
+		for n in [Vector2(cell_res, 0), Vector2(-cell_res, 0), Vector2(0, cell_res), Vector2(0, -cell_res)]:
+			if get_noise_val(center.x + n.x, center.y + n.y) <= active_level.noise_threshold:
+				is_boundary = true
+				break
+		
+		# Crea l'outline
+		var outline = PackedVector2Array(hull)
+		outline.append(hull[0])
+		
+		# Bordo: stesso colore ma più luminoso e opaco
+		var outline_color = base_color
+		outline_color.a = 0.9  # Bordo luminoso e opaco
+		poly_outlines.append({"points": outline, "color": outline_color, "width": 2.5 if is_boundary else 1.0})
+		
+		# Crea collision polygon per l'intero poligono
+		if is_instance_valid(static_body):
+			var col_poly = CollisionPolygon2D.new()
+			col_poly.polygon = hull
+			static_body.add_child(col_poly)
+
+
+func _compute_convex_hull(points: Array) -> PackedVector2Array:
+	# Graham scan per il convex hull
+	if points.size() < 3:
+		return PackedVector2Array(points)
+	
+	# Trova il punto più in basso a sinistra
+	var start = points[0]
+	for p in points:
+		if p.y > start.y or (p.y == start.y and p.x < start.x):
+			start = p
+	
+	# Ordina i punti per angolo rispetto a start
+	var sorted_points = points.duplicate()
+	sorted_points.sort_custom(func(a, b):
+		if a == start:
+			return true
+		if b == start:
+			return false
+		var angle_a = atan2(a.y - start.y, a.x - start.x)
+		var angle_b = atan2(b.y - start.y, b.x - start.x)
+		return angle_a < angle_b
+	)
+	
+	# Costruisci il hull
+	var hull = []
+	for p in sorted_points:
+		# Rimuovi i punti che fanno turn a destra
+		while hull.size() >= 2:
+			var o = hull[-2]
+			var a = hull[-1]
+			var cross = (a.x - o.x) * (p.y - o.y) - (a.y - o.y) * (p.x - o.x)
+			if cross <= 0:
+				hull.pop_back()
+			else:
+				break
+		hull.append(p)
+	
+	return PackedVector2Array(hull)

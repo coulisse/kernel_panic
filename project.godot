@@ -61,7 +61,7 @@ color_scheme/polygon_alpha_min=0.5
 color_scheme/polygon_alpha_max=0.75
 color_scheme/outline_brightness_min=0.8
 color_scheme/outline_brightness_max=1.0
-debug/force_world_mode="DIAMONDS"
+debug/force_world_mode=""
 debug/invincible=false
 debug/enemy_freezed=false
 
