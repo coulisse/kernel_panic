@@ -56,6 +56,12 @@ func _ready():
 	continue_button.pressed.connect(_on_continue_pressed)
 
 
+func _input(event: InputEvent):
+	if event.is_action_pressed("ui_accept"):  # Tasto Return/A
+		_on_back_pressed()
+		get_tree().root.set_input_as_handled()
+
+
 func _on_res_selected(index: int):
 	var target_res = supported_resolutions[index]
 

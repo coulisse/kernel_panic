@@ -49,7 +49,7 @@
 - [X] Verificare risoluzione
 - [X] quando si preme esc durante il gioco, proporre Settings o Quit
 - [ ] splash screen iniziale con titolo (anche sulla videata di start)
-- [X] evitare la croce centrale nella creazione della scena
+- [ ] evitare la croce centrale nella creazione della scena
 - [ ] effetti shake
 - [ ] esplosioni
 - [ ] audio su fine livello
@@ -58,4 +58,3 @@
 - [ ] introdurre boss ogni 10 livelli (con scheramata a sé stante)
 - [ ] Implementare un sistema di punteggio
 - [ ] aumentare sensazione di pericolo quando s è colpiti
-- [ ] evitare di creare isole piccole come 2 o 3 pixel

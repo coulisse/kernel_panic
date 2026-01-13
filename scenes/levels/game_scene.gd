@@ -1,32 +1,13 @@
 extends Node2D
 
 var debug_paths: Array = []  # Per disegnare i percorsi di debug
-
-# --- LIVELLO MANAGER ---
-var level_manager: LevelManager
-
 var map_size: float = 0.0
-
-# --- STATO GIOCO ---
 var p_node: CharacterBody2D
-
-# --- RIFERIMENTI ---s
 var player_scene = preload("res://scenes/player/player.tscn")
-var enemyes_scene: Array = []
-
-# UI Manager
-var ui_manager: UIManager
-
-# Audio Manager
-var audio_manager: AudioManager
-
-# Shader Effects Manager
-var shader_effects: ShaderEffects
-
-# World Generation & Enemy Spawning
-var world_generator: WorldGenerator
-var enemy_spawner
 var static_body: StaticBody2D
+
+# Managers dictionary - initialized by GameBootstrapper
+var managers: Dictionary = {}
 
 @onready var touch_controls = $MobileControls
 @onready var nav_region = $NavigationRegion2D
@@ -45,56 +26,37 @@ func _ready():
 
 	Log.debug("Map size: " + str(map_size))
 
-	# Initialize LevelManager
-	level_manager = LevelManager.new(self)
-	# Initialize UIManager
-	ui_manager = UIManager.new(self)
-	# Initialize AudioManager
-	audio_manager = AudioManager.new(self)
-	# Initialize ShaderEffects
-	var world_material = self.material as ShaderMaterial
-	shader_effects = ShaderEffects.new(world_material, self)
-	map_size = ProjectSettings.get_setting("global/map_size", 3000.0)
-
-	# Load enemies first
-	load_enemies_dynamically()
-
-	# Initialize WorldGenerator and EnemySpawner
-	world_generator = WorldGenerator.new()
-	var enemy_spawner_script = load("res://scenes/levels/enemy_spawner.gd")
-	enemy_spawner = enemy_spawner_script.new()
-	enemy_spawner.initialize(map_size, enemyes_scene, self)
-	enemy_spawner.enemy_spawned.connect(_on_enemy_spawned)
-	enemy_spawner.spawn_complete.connect(_on_spawn_complete)
-
-	level_manager.generate_levels_from_settings()
-	await level_manager.load_level(0)
-
+	# Initialize managers via bootstrapper
+	var bootstrapper = GameBootstrapper.new()
+	managers = bootstrapper.initialize(self, map_size)
+	
+	managers["level"].generate_levels_from_settings()
+	await managers["level"].load_level(0)
 
 func apply_elastic_impact(impact_pos: Vector2, impact_force: float):
-	if shader_effects:
-		shader_effects.apply_elastic_impact(impact_pos, impact_force)
+	if managers["shader"]:
+		managers["shader"].apply_elastic_impact(impact_pos, impact_force)
 
 
 func _load_level_impl(p_level: LevelData, index: int):
 	update_loading_bar(0.1)
-	var _trans_layer = await ui_manager.play_transition_animation(p_level.level_name)
+	var _trans_layer = await managers["ui"].play_transition_animation(p_level.level_name)
 
-	audio_manager.play_level_music()  # <--- La musica parte qui!
+	managers["audio"].play_level_music()  # <--- La musica parte qui!
 
 	await init_world(p_level)
 
 	# --- RIPRODUZIONE AUDIO "GO GO GO!" ---
 	if index == 0:
-		audio_manager.play_gogogo_sound()
+		managers["audio"].play_gogogo_sound()
 
-	if ui_manager.hud_node:
-		var bar = ui_manager.loading_layer.find_child("LoadingBar", true, false)
+	if managers["ui"].hud_node:
+		var bar = managers["ui"].loading_layer.find_child("LoadingBar", true, false)
 		if bar:
 			bar.visible = false
-		ui_manager.update_level_number(index + 1)
+		managers["ui"].update_level_number(index + 1)
 
-	await ui_manager.play_fade_in()
+	await managers["ui"].play_fade_in()
 
 
 func init_world(p_level: LevelData):
@@ -119,16 +81,16 @@ func init_world(p_level: LevelData):
 	add_child(static_body)
 
 	# Clear and setup world generator
-	world_generator.initialize(map_size, nav_reg, static_body)
-	world_generator.clear_world()
-	world_generator.setup_noise(p_level)
+	managers["world"].initialize(map_size, nav_reg, static_body)
+	managers["world"].clear_world()
+	managers["world"].setup_noise(p_level)
 
 	# Generate world
 	match p_level.world_mode:
 		LevelData.WorldShapeType.CURVES:
-			world_generator.generate_curve_world(p_level)
+			managers["world"].generate_curve_world(p_level)
 		LevelData.WorldShapeType.SQUARE, LevelData.WorldShapeType.HEX:
-			world_generator.generate_poly_world(
+			managers["world"].generate_poly_world(
 				p_level.world_mode, randf_range(20.0, 30.0), p_level
 			)
 
@@ -136,7 +98,7 @@ func init_world(p_level: LevelData):
 	await get_tree().process_frame
 
 	# Bake navigation mesh
-	world_generator.bake_navigation(p_level.world_mode)
+	managers["world"].bake_navigation(p_level.world_mode)
 	await get_tree().process_frame
 
 	update_loading_bar(70)
@@ -164,15 +126,15 @@ func spawn_game_elements():
 
 	p_node.global_position = p_pos
 	# 3. GESTIONE UI (L'HUD DEVE ESISTERE)
-	if not ui_manager.hud_node:
-		ui_manager.create_ui()  # Crea l'HUD se è sparito
+	if not managers["ui"].hud_node:
+		managers["ui"].create_ui()  # Crea l'HUD se è sparito
 	else:
 		# Se l'HUD esiste, forziamo il refresh dei dati
 		p_node._sync_ui()
 
 		# RICOLLEGA LA MINIMAPPA
 		# Spesso la minimappa perde il riferimento al mondo quando cambi livello
-		var svp_minimap = ui_manager.hud_node.find_child("SVPMinimap", true, false)
+		var svp_minimap = managers["ui"].hud_node.find_child("SVPMinimap", true, false)
 		if svp_minimap:
 			svp_minimap.world_2d = get_world_2d()
 	# 4. ORDINE DI DISEGNO (Z-INDEX)
@@ -186,33 +148,33 @@ func spawn_game_elements():
 
 	# Setup EnemySpawner
 	var nav_map = get_world_2d().get_navigation_map()
-	enemy_spawner.set_player(p_node)
-	enemy_spawner.set_level_data(level_manager.active_level, level_manager.current_level_index)
-	enemy_spawner.set_navigation_map(nav_map)
+	managers["enemy"].set_player(p_node)
+	managers["enemy"].set_level_data(managers["level"].active_level, managers["level"].current_level_index)
+	managers["enemy"].set_navigation_map(nav_map)
 
 	# Spawn enemies
-	var spawned = await enemy_spawner.spawn_enemies()
+	var spawned = await managers["enemy"].spawn_enemies()
 
-	if spawned < level_manager.active_level.enemy_count:
+	if spawned < managers["level"].active_level.enemy_count:
 		Log.info("Not valid map (spawn failed). Regenerating map...")
 		for enemy in get_tree().get_nodes_in_group("enemies"):
 			enemy.queue_free()
 
-		world_generator.noise.seed = randi()
-		init_world.call_deferred(level_manager.active_level)
+		managers["world"].noise.seed = randi()
+		init_world.call_deferred(managers["level"].active_level)
 		return
 
-	ui_manager.update_enemies_number(spawned)
+	managers["ui"].update_enemies_number(spawned)
 
 	# Copy debug paths for drawing
-	debug_paths = enemy_spawner.debug_paths.duplicate()
+	debug_paths = managers["enemy"].debug_paths.duplicate()
 
 	Log.info(
 		(
 			"Spawned OK: "
 			+ str(spawned)
 			+ ", enemies after "
-			+ str(enemy_spawner.last_spawn_attempts)
+			+ str(managers["enemy"].last_spawn_attempts)
 			+ " attempts"
 		)
 	)
@@ -327,15 +289,15 @@ func _draw():
 	draw_rect(Rect2(map_size, map_size + g_dist, margin, margin), black)
 
 	# Poligoni (combinati in un unico loop)
-	for poly in world_generator.poly_polygons:
+	for poly in managers["world"].poly_polygons:
 		if poly.size() > 2:
 			draw_colored_polygon(poly, Color(0.13, 0.0, 0.27, 0.6))
 
-	for outline in world_generator.poly_outlines:
+	for outline in managers["world"].poly_outlines:
 		draw_polyline(outline["points"], outline["color"], outline["width"])
 
 	# Curve world
-	for p in world_generator.curve_polygons:
+	for p in managers["world"].curve_polygons:
 		if p.size() >= 3:
 			var indices = Geometry2D.triangulate_polygon(p)
 			if indices.size() > 0:
@@ -343,23 +305,23 @@ func _draw():
 			else:
 				draw_polyline(p, wall_color, 1.0)
 
-	for s in world_generator.curve_segments:
+	for s in managers["world"].curve_segments:
 		draw_line(s[0], s[1], Color.CYAN, 3.0)
 
 
 func update_loading_bar(val: float):
-	ui_manager.update_loading_bar(val)
+	managers["ui"].update_loading_bar(val)
 
 
 func get_noise_val(x, y):
-	return world_generator.get_noise_val(x, y)
+	return managers["world"].get_noise_val(x, y)
 
 
 func find_safe_spawn(must_be_reachable: bool = false) -> Vector2:
 	var center = Vector2(map_size / 2, map_size / 2)
 	for i in range(500):
 		var test_pos = Vector2(randf() * map_size, randf() * map_size)
-		if get_noise_val(test_pos.x, test_pos.y) < level_manager.active_level.noise_threshold - 0.1:
+		if get_noise_val(test_pos.x, test_pos.y) < managers["level"].active_level.noise_threshold - 0.1:
 			if not must_be_reachable:
 				return test_pos
 
@@ -373,7 +335,7 @@ func find_safe_spawn(must_be_reachable: bool = false) -> Vector2:
 
 
 func enemy_died():
-	await level_manager.on_enemy_died()
+	await managers["level"].on_enemy_died()
 
 
 func _on_enemy_spawned(_enemy: Node):
@@ -387,70 +349,29 @@ func _on_spawn_complete(_count: int):
 
 
 func _update_enemies_ui(count: int):
-	ui_manager.update_enemies_number(count)
+	managers["ui"].update_enemies_number(count)
 
 
 func update_ui(hp: float, shd: float, data_money: int):
-	ui_manager.update_ui(hp, shd, data_money)
+	managers["ui"].update_ui(hp, shd, data_money)
 
 
 func handle_death():
-	level_manager.game_over()
+	managers["level"].game_over()
 
 
 func game_over():
-	level_manager.game_over()
+	managers["level"].game_over()
 
 
 func victory():
-	level_manager.victory()
-
-
-func load_enemies_dynamically():
-	enemyes_scene.clear()  # Svuota i caricamenti precedenti
-	var path = "res://scenes/enemy/"
-	var dir = DirAccess.open(path)
-
-	if dir:
-		dir.list_dir_begin()
-		var file_name = dir.get_next()
-		Log.info(file_name)
-		var temp_list: Array = []
-
-		while file_name != "":
-			# Filtriamo: deve essere un .tscn e NON deve iniziare con enemy_base
-			if (
-				!dir.current_is_dir() and file_name.ends_with(".tscn.remap")
-				or file_name.ends_with(".tscn")
-			):
-				if !file_name.begins_with("enemy_base"):
-					var full_path = ""
-					if file_name.ends_with(".tscn.remap"):
-						# Puliamo il nome del file per rimuovere il .remap se presente
-						full_path = path + file_name.replace(".remap", "")
-					else:
-						full_path = path + file_name
-					Log.debug("Enemy type loaded: ", full_path)
-					temp_list.append(full_path)
-
-			file_name = dir.get_next()
-
-		# Ordiniamo alfabeticamente per mantenere la progressione di difficoltà
-		# basata sul nome del file (es. enemy_01, enemy_02...)
-		temp_list.sort()
-
-		for p in temp_list:
-			enemyes_scene.append(load(p))
-
-		Log.debug("Number of different enemy types: ", enemyes_scene.size())
-	else:
-		Log.error("Impossible to load enemies")
+	managers["level"].victory()
 
 
 func _physics_process(_delta):
 	# Se il giocatore esiste e l'HUD è pronto, muoviamo la telecamera del radar
-	if p_node and ui_manager.hud_node:
-		var map_cam = ui_manager.hud_node.find_child("CameraMiniMap", true, false)
+	if p_node and managers["ui"].hud_node:
+		var map_cam = managers["ui"].hud_node.find_child("CameraMiniMap", true, false)
 		if map_cam:
 			# Forza la telecamera della minimappa a seguire il giocatore
 			map_cam.global_position = p_node.global_position
