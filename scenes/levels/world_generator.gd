@@ -12,6 +12,7 @@ var curve_polygons: Array = []
 var poly_polygons: Array[PackedVector2Array] = []
 var poly_outlines: Array = []
 var poly_polygon_colors: Array = []  # Colori per i poligoni (opzionale)
+var world_uniform_color: Color = Color.WHITE  # Colore uniforme del mondo
 
 var noise_cache: Dictionary = {}
 var noise_cache_size: int = 0
@@ -22,6 +23,31 @@ var static_body: StaticBody2D
 var nav_region: NavigationRegion2D
 
 signal generation_complete
+
+# Costante per il fallback dei colori neon
+const DEFAULT_NEON_COLORS = [
+	Color(1, 0, 0, 1),  # Rosso
+	Color(1, 0.6, 0, 1),  # Arancio
+	Color(0, 1, 0, 1),  # Verde
+	Color(0, 1, 1, 1),  # Ciano
+	Color(0, 0.4, 1, 1),  # Blu
+	Color(1, 0, 1, 1),  # Magenta
+]
+
+# Cache per le shape config
+var shape_configs = {}
+
+
+func _ready():
+	# Precalcola le configurazioni delle shape per evitare match ripetuti
+	shape_configs = {
+		LevelData.WorldShapeType.SQUARE:
+		{"side_len_mult": sqrt(2), "rotation": 45.0, "sides": 4, "offset": false},
+		LevelData.WorldShapeType.HEX:
+		{"spacing_x": 0, "spacing_y": 0, "rotation": -90.0, "sides": 6, "offset": true},
+		LevelData.WorldShapeType.DIAMONDS:
+		{"side_len_mult": sqrt(2), "rotation": 0.0, "sides": 4, "offset": false}
+	}
 
 
 func initialize(p_map_size: float, p_nav_region: NavigationRegion2D, p_static_body: StaticBody2D):
@@ -71,75 +97,106 @@ func get_noise_val(x: float, y: float) -> float:
 	return val
 
 
+func _get_neon_colors() -> PackedColorArray:
+	"""Ottiene i colori neon da ProjectSettings con fallback"""
+	var colors = ProjectSettings.get_setting("color_scheme/neon_colors", PackedColorArray())
+	if colors.is_empty():
+		colors = PackedColorArray(DEFAULT_NEON_COLORS)
+	return colors
+
+
+func _get_shape_params(shape_type: int, size: float) -> Dictionary:
+	"""Calcola i parametri di spacing e rotazione per una shape"""
+	var params = {
+		"spacing_x": 0.0, "spacing_y": 0.0, "rotation_offset": 0.0, "use_offset": false, "sides": 4
+	}
+
+	if shape_type == LevelData.WorldShapeType.SQUARE:
+		var side_len = size * sqrt(2)
+		params["spacing_x"] = side_len
+		params["spacing_y"] = side_len
+		params["rotation_offset"] = 45.0
+	elif shape_type == LevelData.WorldShapeType.HEX:
+		params["spacing_x"] = size * sqrt(3)
+		params["spacing_y"] = size * 1.5
+		params["rotation_offset"] = -90.0
+		params["use_offset"] = true
+		params["sides"] = 6
+	elif shape_type == LevelData.WorldShapeType.DIAMONDS:
+		var side_len = size * sqrt(2)
+		params["spacing_x"] = side_len
+		params["spacing_y"] = side_len
+		params["rotation_offset"] = 0.0
+
+	return params
+
+
+func _get_poly_colors(shape_type: int, uniform_color: Color) -> Dictionary:
+	"""Calcola i colori fill e outline per un poligono basato sul tipo di shape"""
+	var result = {"fill": uniform_color, "outline": uniform_color}
+
+	if shape_type == LevelData.WorldShapeType.SQUARE:
+		var alpha = ProjectSettings.get_setting("color_scheme/square_interior_alpha", 0.85)
+		result["fill"].a = alpha
+		result["outline"] = ProjectSettings.get_setting(
+			"color_scheme/square_outline_color", Color(1, 1, 1, 1)
+		)
+	else:
+		var alpha = ProjectSettings.get_setting("color_scheme/hex_diamonds_interior_alpha", 0.25)
+		result["fill"].a = alpha
+		var outline_alpha = ProjectSettings.get_setting(
+			"color_scheme/hex_diamonds_outline_alpha", 0.9
+		)
+		result["outline"].a = outline_alpha
+
+	return result
+
+
 func generate_poly_world(shape_type, size: float, active_level):
 	poly_polygons.clear()
 	poly_outlines.clear()
 	poly_polygon_colors.clear()
 
-	var created_points = {}  # Mantieni questo tra tutti i poligoni
-	
-	# Sistema di colori da ProjectSettings
-	var neon_colors = ProjectSettings.get_setting("color_scheme/neon_colors", PackedColorArray())
-	if neon_colors.is_empty():
-		# Fallback se non trovato
-		neon_colors = PackedColorArray([
-			Color(1, 0, 0, 1),      # Rosso
-			Color(1, 0.6, 0, 1),    # Arancio
-			Color(0, 1, 0, 1),      # Verde
-			Color(0, 1, 1, 1),      # Ciano
-			Color(0, 0.4, 1, 1),    # Blu
-			Color(1, 0, 1, 1),      # Magenta
-		])
-	
-	# Tutti i mondi usano colori neon casuali dalla palette
+	var created_points = {}
+	var neon_colors = _get_neon_colors()
 	var uniform_color: Color = neon_colors[randi() % neon_colors.size()]
+	world_uniform_color = uniform_color  # Salva il colore uniforme
+	var params = _get_shape_params(shape_type, size)
 
-	var spacing_x: float
-	var spacing_y: float
-	var rotation_offset: float = 0.0
-	var use_offset: bool = false
-	var sides: int = 4
-
-	match shape_type:
-		LevelData.WorldShapeType.SQUARE:
-			var side_len = size * sqrt(2)
-			spacing_x = side_len
-			spacing_y = side_len
-			rotation_offset = 45.0
-			sides = 4
-		LevelData.WorldShapeType.HEX:
-			spacing_x = size * sqrt(3)
-			spacing_y = size * 1.5
-			rotation_offset = -90.0
-			use_offset = true
-			sides = 6
-		LevelData.WorldShapeType.DIAMONDS:
-			var side_len = size * sqrt(2)
-			spacing_x = side_len
-			spacing_y = side_len
-			rotation_offset = 0.0
-			sides = 4
-		_:
-			return
-
-	var cols = int(map_size / spacing_x) + 1
-	var rows = int(map_size / spacing_y) + 1
+	var cols = int(map_size / params["spacing_x"]) + 1
+	var rows = int(map_size / params["spacing_y"]) + 1
 
 	for r in range(rows):
 		for c in range(cols):
-			var cx = c * spacing_x + ((r % 2) * (spacing_x / 2.0) if use_offset else 0.0)
-			var cy = r * spacing_y
+			var cx = (
+				c * params["spacing_x"]
+				+ ((r % 2) * (params["spacing_x"] / 2.0) if params["use_offset"] else 0.0)
+			)
+			var cy = r * params["spacing_y"]
 
 			if get_noise_val(cx, cy) > active_level.noise_threshold:
 				var points = PackedVector2Array()
-				for i in range(sides):
-					var a = deg_to_rad(i * (360.0 / sides) + rotation_offset)
+				for i in range(params["sides"]):
+					var a = deg_to_rad(i * (360.0 / params["sides"]) + params["rotation_offset"])
 					points.append(Vector2(cx, cy) + Vector2(cos(a), sin(a)) * size)
 
-				_process_poly_data(points, cx, cy, spacing_x, created_points, active_level, uniform_color, shape_type)
+				_process_poly_data(
+					points,
+					cx,
+					cy,
+					params["spacing_x"],
+					created_points,
+					active_level,
+					uniform_color,
+					shape_type
+				)
 
 
 func generate_curve_world(active_level):
+	# Usa il colore passato da game_scene (world_fill_color.darkened(0.8))
+	# Se non è disponibile, usa white
+	var neon_colors = _get_neon_colors()
+	world_uniform_color = neon_colors[randi() % neon_colors.size()].darkened(0.8)
 	for x in range(0, map_size, CURVE_RES):
 		for y in range(0, map_size, CURVE_RES):
 			var v0 = get_noise_val(x, y)
@@ -170,18 +227,9 @@ func _process_poly_data(
 	shape_type: int = 0
 ):
 	poly_polygons.append(points)
-	
-	# Aggiungi il colore con trasparenza diversa in base al tipo di mondo
-	var poly_fill_color = uniform_color
-	if shape_type == LevelData.WorldShapeType.SQUARE:
-		# SQUARE: leggi alpha da ProjectSettings
-		var alpha = ProjectSettings.get_setting("color_scheme/square_interior_alpha", 0.85)
-		poly_fill_color.a = alpha
-	else:
-		# HEX e DIAMONDS: leggi alpha da ProjectSettings
-		var alpha = ProjectSettings.get_setting("color_scheme/hex_diamonds_interior_alpha", 0.25)
-		poly_fill_color.a = alpha
-	poly_polygon_colors.append(poly_fill_color)
+
+	var colors = _get_poly_colors(shape_type, uniform_color)
+	poly_polygon_colors.append(colors["fill"])
 
 	var is_boundary = false
 	for n in [Vector2(sp, 0), Vector2(-sp, 0), Vector2(0, sp), Vector2(0, -sp)]:
@@ -191,17 +239,9 @@ func _process_poly_data(
 
 	var outline = PackedVector2Array(points)
 	outline.append(points[0])
-
-	# Colore del bordo: per SQUARE leggi da ProjectSettings, per altri usa il colore base
-	var outline_color = uniform_color
-	if shape_type == LevelData.WorldShapeType.SQUARE:
-		# SQUARE: bordo da ProjectSettings
-		outline_color = ProjectSettings.get_setting("color_scheme/square_outline_color", Color(1, 1, 1, 1))
-	else:
-		# HEX e DIAMONDS: bordo del colore base ma con alpha da ProjectSettings
-		var alpha = ProjectSettings.get_setting("color_scheme/hex_diamonds_outline_alpha", 0.9)
-		outline_color.a = alpha
-	poly_outlines.append({"points": outline, "color": outline_color, "width": 2.5 if is_boundary else 1.0})
+	poly_outlines.append(
+		{"points": outline, "color": colors["outline"], "width": 2.5 if is_boundary else 1.0}
+	)
 
 	if is_boundary:
 		for p in points:
@@ -328,153 +368,135 @@ func bake_navigation(world_mode: LevelData.WorldShapeType):
 
 
 func generate_voronoi_world(active_level):
-	# Usa Worley Noise per generare pattern Voronoi
 	poly_polygons.clear()
 	poly_outlines.clear()
 	poly_polygon_colors.clear()
-	
-	var cell_size = 80.0  # Dimensione delle celle per i seed
+
+	var cell_size = 80.0
+	var cell_res = 20.0
+	var neon_colors = _get_neon_colors()
+	var world_use_varied_colors = randf() < 0.1
+	var uniform_color = (
+		neon_colors[randi() % neon_colors.size()] if not world_use_varied_colors else neon_colors[5]
+	)
+	world_uniform_color = uniform_color  # Salva il colore uniforme
+
+	# Genera seed points casuali nella griglia
+	var seed_points = PackedVector2Array()
 	var grid_cols = int(map_size / cell_size) + 2
 	var grid_rows = int(map_size / cell_size) + 2
-	
-	# Genera seed points casuali nella griglia
-	var seed_points = []
+
 	for gy in range(grid_rows):
 		for gx in range(grid_cols):
 			var grid_x = gx * cell_size
 			var grid_y = gy * cell_size
-			# Aggiungi randomità entro ogni cella della griglia
-			var seed_x = grid_x + randf_range(0, cell_size)
-			var seed_y = grid_y + randf_range(0, cell_size)
-			seed_points.append(Vector2(seed_x, seed_y))
-	
-	# Per ogni cella della mappa, determina il seed più vicino (Worley)
-	var cell_res = 20.0  # Risoluzione della griglia di calcolo
-	var voronoi_cells = {}  # Mappa seed_index -> array di pixel
-	
+			seed_points.append(
+				Vector2(grid_x + randf_range(0, cell_size), grid_y + randf_range(0, cell_size))
+			)
+
+	# Classifica i pixel in celle Voronoi
+	var voronoi_cells = {}
 	for y in range(0, int(map_size), int(cell_res)):
 		for x in range(0, int(map_size), int(cell_res)):
 			if get_noise_val(float(x), float(y)) > active_level.noise_threshold:
-				# Trova il seed più vicino
-				var closest_seed_idx = 0
-				var min_dist = INF
-				for i in range(seed_points.size()):
-					var dist = seed_points[i].distance_to(Vector2(x, y))
-					if dist < min_dist:
-						min_dist = dist
-						closest_seed_idx = i
-				
-				if closest_seed_idx not in voronoi_cells:
-					voronoi_cells[closest_seed_idx] = []
-				voronoi_cells[closest_seed_idx].append(Vector2(x, y))
-	
-	# Genera poligoni dalle celle Voronoi raggruppate
+				var pos = Vector2(x, y)
+				var closest_idx = _find_closest_seed(pos, seed_points)
+				if closest_idx not in voronoi_cells:
+					voronoi_cells[closest_idx] = []
+				voronoi_cells[closest_idx].append(pos)
+
+	# Genera poligoni dalle celle Voronoi
 	var created_polys = {}
-	
-	# Decidi UNA VOLTA se questo mondo usa colori variati (10%) o uniforme (90%)
-	var world_use_varied_colors = randf() < 0.1
-	var neon_colors = ProjectSettings.get_setting("color_scheme/neon_colors", PackedColorArray())
-	if neon_colors.is_empty():
-		# Fallback se non trovato
-		neon_colors = PackedColorArray([
-			Color(1, 0, 0, 1),      # Rosso
-			Color(1, 0.6, 0, 1),    # Arancio
-			Color(0, 1, 0, 1),      # Verde
-			Color(0, 1, 1, 1),      # Ciano
-			Color(0, 0.4, 1, 1),    # Blu
-			Color(1, 0, 1, 1),      # Magenta
-		])
-	
-	# Se uniforme (90%), scegli UN colore casuale per tutto il mondo
-	# Se variato (10%), ogni poligono avrà colore diverso
-	var uniform_color: Color
-	if not world_use_varied_colors:
-		# Scegli un colore casuale dalla palette per l'intero mondo
-		uniform_color = neon_colors[randi() % neon_colors.size()]
-	else:
-		uniform_color = neon_colors[5]  # Magenta come default
-	
 	for seed_idx in voronoi_cells.keys():
 		var pixels = voronoi_cells[seed_idx]
 		if pixels.size() < 4:
 			continue
-		
-		# Calcola il convex hull dei pixel
+
 		var hull = _compute_convex_hull(pixels)
-		if hull.size() < 3:
+		if hull.size() < 3 or (str(seed_idx) in created_polys):
 			continue
-		
-		var hull_key = str(seed_idx)
-		if hull_key in created_polys:
-			continue
-		created_polys[hull_key] = true
-		
-		# Colore del poligono: varia in base al seed se il mondo ha colori variati
-		var base_color: Color
-		if world_use_varied_colors:
-			var color_idx = seed_idx % 6
-			base_color = neon_colors[color_idx]
-		else:
-			base_color = uniform_color
-		
-		# Interno: stesso colore ma più trasparente
-		var poly_fill_color = base_color
-		poly_fill_color.a = 0.25  # Interno semi-trasparente
-		
-		poly_polygons.append(hull)
-		poly_polygon_colors.append(poly_fill_color)
-		
-		# Determina se è boundary
-		var is_boundary = false
-		var center = Vector2.ZERO
-		for p in hull:
-			center += p
-		center /= hull.size()
-		
-		for n in [Vector2(cell_res, 0), Vector2(-cell_res, 0), Vector2(0, cell_res), Vector2(0, -cell_res)]:
-			if get_noise_val(center.x + n.x, center.y + n.y) <= active_level.noise_threshold:
-				is_boundary = true
-				break
-		
-		# Crea l'outline
-		var outline = PackedVector2Array(hull)
-		outline.append(hull[0])
-		
-		# Bordo: stesso colore ma più luminoso e opaco
-		var outline_color = base_color
-		outline_color.a = 0.9  # Bordo luminoso e opaco
-		poly_outlines.append({"points": outline, "color": outline_color, "width": 2.5 if is_boundary else 1.0})
-		
-		# Crea collision polygon per l'intero poligono
-		if is_instance_valid(static_body):
-			var col_poly = CollisionPolygon2D.new()
-			col_poly.polygon = hull
-			static_body.add_child(col_poly)
+
+		created_polys[str(seed_idx)] = true
+		var base_color = neon_colors[seed_idx % 6] if world_use_varied_colors else uniform_color
+
+		_add_voronoi_polygon(hull, base_color, cell_res, active_level)
+
+
+func _find_closest_seed(pos: Vector2, seed_points: PackedVector2Array) -> int:
+	"""Trova il seed più vicino a una posizione"""
+	var closest_idx = 0
+	var min_dist = INF
+	for i in range(seed_points.size()):
+		var dist = seed_points[i].distance_to(pos)
+		if dist < min_dist:
+			min_dist = dist
+			closest_idx = i
+	return closest_idx
+
+
+func _add_voronoi_polygon(
+	hull: PackedVector2Array, base_color: Color, cell_res: float, active_level
+) -> void:
+	"""Aggiunge un poligono Voronoi alla mappa"""
+	var poly_fill_color = base_color
+	poly_fill_color.a = 0.25
+	poly_polygons.append(hull)
+	poly_polygon_colors.append(poly_fill_color)
+
+	# Determina se è boundary
+	var center = Vector2.ZERO
+	for p in hull:
+		center += p
+	center /= hull.size()
+
+	var is_boundary = false
+	for n in [
+		Vector2(cell_res, 0), Vector2(-cell_res, 0), Vector2(0, cell_res), Vector2(0, -cell_res)
+	]:
+		if get_noise_val(center.x + n.x, center.y + n.y) <= active_level.noise_threshold:
+			is_boundary = true
+			break
+
+	# Crea outline
+	var outline = PackedVector2Array(hull)
+	outline.append(hull[0])
+	var outline_color = base_color
+	outline_color.a = 0.9
+	poly_outlines.append(
+		{"points": outline, "color": outline_color, "width": 2.5 if is_boundary else 1.0}
+	)
+
+	# Crea collision polygon
+	if is_instance_valid(static_body):
+		var col_poly = CollisionPolygon2D.new()
+		col_poly.polygon = hull
+		static_body.add_child(col_poly)
 
 
 func _compute_convex_hull(points: Array) -> PackedVector2Array:
 	# Graham scan per il convex hull
 	if points.size() < 3:
 		return PackedVector2Array(points)
-	
+
 	# Trova il punto più in basso a sinistra
 	var start = points[0]
 	for p in points:
 		if p.y > start.y or (p.y == start.y and p.x < start.x):
 			start = p
-	
+
 	# Ordina i punti per angolo rispetto a start
 	var sorted_points = points.duplicate()
-	sorted_points.sort_custom(func(a, b):
-		if a == start:
-			return true
-		if b == start:
-			return false
-		var angle_a = atan2(a.y - start.y, a.x - start.x)
-		var angle_b = atan2(b.y - start.y, b.x - start.x)
-		return angle_a < angle_b
+	sorted_points.sort_custom(
+		func(a, b):
+			if a == start:
+				return true
+			if b == start:
+				return false
+			var angle_a = atan2(a.y - start.y, a.x - start.x)
+			var angle_b = atan2(b.y - start.y, b.x - start.x)
+			return angle_a < angle_b
 	)
-	
+
 	# Costruisci il hull
 	var hull = []
 	for p in sorted_points:
@@ -488,5 +510,5 @@ func _compute_convex_hull(points: Array) -> PackedVector2Array:
 			else:
 				break
 		hull.append(p)
-	
+
 	return PackedVector2Array(hull)

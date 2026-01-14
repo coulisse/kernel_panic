@@ -38,9 +38,10 @@ func _ready():
 	# Initialize managers via bootstrapper
 	var bootstrapper = GameBootstrapper.new()
 	managers = bootstrapper.initialize(self, map_size)
-	
+
 	managers["level"].generate_levels_from_settings()
 	await managers["level"].load_level(0)
+
 
 func apply_elastic_impact(impact_pos: Vector2, impact_force: float):
 	if managers["shader"]:
@@ -49,22 +50,24 @@ func apply_elastic_impact(impact_pos: Vector2, impact_force: float):
 
 func _load_level_impl(p_level: LevelData, index: int):
 	update_loading_bar(0.1)
-	
+
 	# Inizializza lo schema colori per questo livello
 	current_color_scheme = ColorScheme.new()
 	current_color_scheme.initialize(index)
-	
+
 	# Scegli un colore casuale dalla palette neon per CURVES e SQUARE
 	var neon_colors = ProjectSettings.get_setting("color_scheme/neon_colors", PackedColorArray())
 	if neon_colors.is_empty():
-		neon_colors = PackedColorArray([
-			Color(1, 0, 0, 1),      # Rosso
-			Color(1, 0.6, 0, 1),    # Arancio
-			Color(0, 1, 0, 1),      # Verde
-			Color(0, 1, 1, 1),      # Ciano
-			Color(0, 0.4, 1, 1),    # Blu
-			Color(1, 0, 1, 1),      # Magenta
-		])
+		neon_colors = PackedColorArray(
+			[
+				Color(1, 0, 0, 1),  # Rosso
+				Color(1, 0.6, 0, 1),  # Arancio
+				Color(0, 1, 0, 1),  # Verde
+				Color(0, 1, 1, 1),  # Ciano
+				Color(0, 0.4, 1, 1),  # Blu
+				Color(1, 0, 1, 1),  # Magenta
+			]
+		)
 	world_fill_color = neon_colors[randi() % neon_colors.size()]
 
 	var _trans_layer = await managers["ui"].play_transition_animation(p_level.level_name)
@@ -121,17 +124,15 @@ func init_world(p_level: LevelData):
 		if force_enum != null:
 			world_mode = force_enum
 			Log.debug("DEBUG: Forcing world mode to %s" % debug_force)
-	
+
 	# Memorizza il world mode corrente per il rendering
 	current_world_mode = world_mode
-	
+
 	match world_mode:
 		LevelData.WorldShapeType.CURVES:
 			managers["world"].generate_curve_world(p_level)
 		LevelData.WorldShapeType.SQUARE, LevelData.WorldShapeType.HEX, LevelData.WorldShapeType.DIAMONDS:
-			managers["world"].generate_poly_world(
-				world_mode, randf_range(20.0, 30.0), p_level
-			)
+			managers["world"].generate_poly_world(world_mode, randf_range(20.0, 30.0), p_level)
 		LevelData.WorldShapeType.VORONOI:
 			managers["world"].generate_voronoi_world(p_level)
 
@@ -190,7 +191,9 @@ func spawn_game_elements():
 	# Setup EnemySpawner
 	var nav_map = get_world_2d().get_navigation_map()
 	managers["enemy"].set_player(p_node)
-	managers["enemy"].set_level_data(managers["level"].active_level, managers["level"].current_level_index)
+	managers["enemy"].set_level_data(
+		managers["level"].active_level, managers["level"].current_level_index
+	)
 	managers["enemy"].set_navigation_map(nav_map)
 
 	# Spawn enemies
@@ -225,50 +228,30 @@ func spawn_game_elements():
 func _draw():
 	if not current_color_scheme:
 		return  # Se non è impostato lo schema colori, non disegnare
-	
-	var wall_color = current_color_scheme.get_wall_color()
-	var shadow_color = current_color_scheme.get_shadow_color()
+
 	var accent_color = current_color_scheme.get_accent_color()
-	var black = current_color_scheme.get_black()
 
-	var view_size = get_viewport_rect().size
-	var screen_max = max(view_size.x, view_size.y)
+	# Colore dei poligoni della mappa per la sfumatura dei bordi
+	#var border_color = current_color_scheme.get_polygon_color()
 
-	var g_dist: float = 700.0
-	var margin: float = screen_max * 2.0
+	#var view_size = get_viewport_rect().size
+	#var screen_max = max(view_size.x, view_size.y)
 
-	# Disegna i bordi sfumati
-	_draw_edge(Vector2(0, -g_dist), Vector2(map_size, 0), black, world_fill_color, true)  # Top
-	_draw_edge(Vector2(0, map_size), Vector2(map_size, map_size + g_dist), world_fill_color, black, false)  # Bottom
-	_draw_edge(Vector2(-g_dist, 0), Vector2(0, map_size), black, world_fill_color, true)  # Left
-	_draw_edge(Vector2(map_size, 0), Vector2(map_size + g_dist, map_size), world_fill_color, black, false)  # Right
-	
-	# Disegna le ombre esterne
-	draw_rect(Rect2(0, -margin, map_size, margin - g_dist), shadow_color)
-	draw_rect(Rect2(0, map_size + g_dist, map_size, margin), shadow_color)
-	draw_rect(Rect2(-margin, 0, margin - g_dist, map_size), shadow_color)
-	draw_rect(Rect2(map_size + g_dist, 0, margin, map_size), shadow_color)
-	
-	# Disegna i 4 angoli
-	_draw_corner(Vector2(-g_dist, -g_dist), Vector2(0, 0), black, world_fill_color, 0)  # Top-left
-	_draw_corner(Vector2(map_size, -g_dist), Vector2(map_size + g_dist, 0), black, world_fill_color, 1)  # Top-right
-	_draw_corner(Vector2(-g_dist, map_size), Vector2(0, map_size + g_dist), black, world_fill_color, 2)  # Bottom-left
-	_draw_corner(Vector2(map_size, map_size), Vector2(map_size + g_dist, map_size + g_dist), black, world_fill_color, 3)  # Bottom-right
-	
-	# Ombre degli angoli
-	draw_rect(Rect2(-margin, -margin, margin, margin - g_dist), shadow_color)
-	draw_rect(Rect2(map_size + g_dist, -margin, margin, margin), shadow_color)
-	draw_rect(Rect2(-margin, map_size + g_dist, margin, margin), shadow_color)
-	draw_rect(Rect2(map_size, map_size + g_dist, margin, margin), shadow_color)
+	#var g_dist: float = 700.0
+	#var overlap: float = 400.0  # Quanto i bordi si sovrappongono alla mappa
 
 	# Poligoni della mappa
 	var poly_color = current_color_scheme.get_polygon_color()
-	var outline_color = current_color_scheme.get_outline_color()
+	#var outline_color = current_color_scheme.get_outline_color()
 	for i in range(managers["world"].poly_polygons.size()):
 		var poly = managers["world"].poly_polygons[i]
 		if poly.size() > 2:
 			# Se esiste un colore personalizzato usa quello, altrimenti usa poly_color
-			var color = managers["world"].poly_polygon_colors[i] if i < managers["world"].poly_polygon_colors.size() else poly_color
+			var color = (
+				managers["world"].poly_polygon_colors[i]
+				if i < managers["world"].poly_polygon_colors.size()
+				else poly_color
+			)
 			draw_colored_polygon(poly, color)
 
 	for outline in managers["world"].poly_outlines:
@@ -287,43 +270,152 @@ func _draw():
 	for s in managers["world"].curve_segments:
 		draw_line(s[0], s[1], accent_color, 3.0)
 
+	# --- 8 RETTANGOLI NERI AI BORDI DELLA MAPPA (4 lati + 4 angoli) CON SFOCATURA ---
+	var viewport_size = get_viewport_rect().size
+	var half_res_x = viewport_size.x / 2.0
+	var half_res_y = viewport_size.y / 2.0
+	var border_overlap = 50.0  # Sovrapposizione sulla mappa
+	var blur_width = 30.0  # Larghezza della sfocatura
 
-func _draw_edge(p1: Vector2, p2: Vector2, color1: Color, color2: Color, vertical: bool):
-	"""Helper per disegnare bordi sfumati"""
-	if vertical:
-		draw_primitive(
-			PackedVector2Array([p1, Vector2(p2.x, p1.y), p2, Vector2(p1.x, p2.y)]),
-			PackedColorArray([color1, color1, color2, color2]),
-			PackedVector2Array()
+	# TOP
+	var top_rect = PackedVector2Array(
+		[
+			Vector2(0, -half_res_y),
+			Vector2(map_size, -half_res_y),
+			Vector2(map_size, border_overlap),
+			Vector2(0, border_overlap)
+		]
+	)
+	draw_colored_polygon(top_rect, Color.BLACK)
+	# Sfocatura TOP
+	for blur_step in range(1, int(blur_width)):
+		var alpha = 1.0 - (float(blur_step) / blur_width)
+		var offset_y = float(blur_step)
+		var blurred_top = PackedVector2Array(
+			[
+				Vector2(0, border_overlap + offset_y),
+				Vector2(map_size, border_overlap + offset_y),
+				Vector2(map_size, border_overlap + offset_y + 1),
+				Vector2(0, border_overlap + offset_y + 1)
+			]
 		)
-	else:
-		draw_primitive(
-			PackedVector2Array([p1, p2, Vector2(p2.x, p1.y), Vector2(p1.x, p1.y)]),
-			PackedColorArray([color1, color1, color2, color2]),
-			PackedVector2Array()
+		draw_colored_polygon(blurred_top, Color(0, 0, 0, alpha))
+
+	# BOTTOM
+	var bottom_rect = PackedVector2Array(
+		[
+			Vector2(0, map_size - border_overlap),
+			Vector2(map_size, map_size - border_overlap),
+			Vector2(map_size, map_size + half_res_y),
+			Vector2(0, map_size + half_res_y)
+		]
+	)
+	draw_colored_polygon(bottom_rect, Color.BLACK)
+	# Sfocatura BOTTOM
+	for blur_step in range(1, int(blur_width)):
+		var alpha = 1.0 - (float(blur_step) / blur_width)
+		var offset_y = float(blur_step)
+		var blurred_bottom = PackedVector2Array(
+			[
+				Vector2(0, map_size - border_overlap - offset_y - 1),
+				Vector2(map_size, map_size - border_overlap - offset_y - 1),
+				Vector2(map_size, map_size - border_overlap - offset_y),
+				Vector2(0, map_size - border_overlap - offset_y)
+			]
 		)
+		draw_colored_polygon(blurred_bottom, Color(0, 0, 0, alpha))
 
+	# LEFT
+	var left_rect = PackedVector2Array(
+		[
+			Vector2(-half_res_x, 0),
+			Vector2(border_overlap, 0),
+			Vector2(border_overlap, map_size),
+			Vector2(-half_res_x, map_size)
+		]
+	)
+	draw_colored_polygon(left_rect, Color.BLACK)
+	# Sfocatura LEFT
+	for blur_step in range(1, int(blur_width)):
+		var alpha = 1.0 - (float(blur_step) / blur_width)
+		var offset_x = float(blur_step)
+		var blurred_left = PackedVector2Array(
+			[
+				Vector2(border_overlap + offset_x, 0),
+				Vector2(border_overlap + offset_x + 1, 0),
+				Vector2(border_overlap + offset_x + 1, map_size),
+				Vector2(border_overlap + offset_x, map_size)
+			]
+		)
+		draw_colored_polygon(blurred_left, Color(0, 0, 0, alpha))
 
-func _draw_corner(p1: Vector2, p2: Vector2, color1: Color, color2: Color, corner_type: int):
-	"""Helper per disegnare angoli con colori variabili"""
-	var colors: PackedColorArray
-	var points: PackedVector2Array
-	
-	match corner_type:
-		0:  # Top-left
-			points = PackedVector2Array([p1, Vector2(p2.x, p1.y), p2, Vector2(p1.x, p2.y)])
-			colors = PackedColorArray([color1, color1, color2, color1])
-		1:  # Top-right
-			points = PackedVector2Array([p1, Vector2(p2.x, p1.y), p2, Vector2(p1.x, p2.y)])
-			colors = PackedColorArray([color1, color1, color1, color2])
-		2:  # Bottom-left
-			points = PackedVector2Array([p1, Vector2(p2.x, p1.y), p2, Vector2(p1.x, p2.y)])
-			colors = PackedColorArray([color1, color2, color1, color1])
-		3:  # Bottom-right
-			points = PackedVector2Array([p1, Vector2(p2.x, p1.y), p2, Vector2(p1.x, p2.y)])
-			colors = PackedColorArray([color2, color1, color1, color1])
-	
-	draw_primitive(points, colors, PackedVector2Array())
+	# RIGHT
+	var right_rect = PackedVector2Array(
+		[
+			Vector2(map_size - border_overlap, 0),
+			Vector2(map_size + half_res_x, 0),
+			Vector2(map_size + half_res_x, map_size),
+			Vector2(map_size - border_overlap, map_size)
+		]
+	)
+	draw_colored_polygon(right_rect, Color.BLACK)
+	# Sfocatura RIGHT
+	for blur_step in range(1, int(blur_width)):
+		var alpha = 1.0 - (float(blur_step) / blur_width)
+		var offset_x = float(blur_step)
+		var blurred_right = PackedVector2Array(
+			[
+				Vector2(map_size - border_overlap - offset_x - 1, 0),
+				Vector2(map_size - border_overlap - offset_x, 0),
+				Vector2(map_size - border_overlap - offset_x, map_size),
+				Vector2(map_size - border_overlap - offset_x - 1, map_size)
+			]
+		)
+		draw_colored_polygon(blurred_right, Color(0, 0, 0, alpha))
+
+	# TOP-LEFT CORNER
+	var topleft_rect = PackedVector2Array(
+		[
+			Vector2(-half_res_x, -half_res_y),
+			Vector2(border_overlap, -half_res_y),
+			Vector2(border_overlap, border_overlap),
+			Vector2(-half_res_x, border_overlap)
+		]
+	)
+	draw_colored_polygon(topleft_rect, Color.BLACK)
+
+	# TOP-RIGHT CORNER
+	var topright_rect = PackedVector2Array(
+		[
+			Vector2(map_size - border_overlap, -half_res_y),
+			Vector2(map_size + half_res_x, -half_res_y),
+			Vector2(map_size + half_res_x, border_overlap),
+			Vector2(map_size - border_overlap, border_overlap)
+		]
+	)
+	draw_colored_polygon(topright_rect, Color.BLACK)
+
+	# BOTTOM-LEFT CORNER
+	var botleft_rect = PackedVector2Array(
+		[
+			Vector2(-half_res_x, map_size - border_overlap),
+			Vector2(border_overlap, map_size - border_overlap),
+			Vector2(border_overlap, map_size + half_res_y),
+			Vector2(-half_res_x, map_size + half_res_y)
+		]
+	)
+	draw_colored_polygon(botleft_rect, Color.BLACK)
+
+	# BOTTOM-RIGHT CORNER
+	var botright_rect = PackedVector2Array(
+		[
+			Vector2(map_size - border_overlap, map_size - border_overlap),
+			Vector2(map_size + half_res_x, map_size - border_overlap),
+			Vector2(map_size + half_res_x, map_size + half_res_y),
+			Vector2(map_size - border_overlap, map_size + half_res_y)
+		]
+	)
+	draw_colored_polygon(botright_rect, Color.BLACK)
 
 
 func update_loading_bar(val: float):
@@ -338,7 +430,10 @@ func find_safe_spawn(must_be_reachable: bool = false) -> Vector2:
 	var center = Vector2(map_size / 2, map_size / 2)
 	for i in range(500):
 		var test_pos = Vector2(randf() * map_size, randf() * map_size)
-		if get_noise_val(test_pos.x, test_pos.y) < managers["level"].active_level.noise_threshold - 0.1:
+		if (
+			get_noise_val(test_pos.x, test_pos.y)
+			< managers["level"].active_level.noise_threshold - 0.1
+		):
 			if not must_be_reachable:
 				return test_pos
 
@@ -386,6 +481,20 @@ func victory():
 
 
 func _physics_process(_delta):
+	# Constraint della camera ai bordi della mappa (opzionale)
+	var clamp_camera = ProjectSettings.get_setting("global/camera/clamp_at_map_borders", true)
+	var camera = get_viewport().get_camera_2d()
+	if camera and p_node and clamp_camera:
+		var viewport_size = get_viewport().get_visible_rect().size
+		var cam_half_width = viewport_size.x / 2.0
+		var cam_half_height = viewport_size.y / 2.0
+
+		# La camera segue il giocatore, ma non va oltre i bordi della mappa
+		var target_pos = p_node.global_position
+		target_pos.x = clamp(target_pos.x, cam_half_width, map_size - cam_half_width)
+		target_pos.y = clamp(target_pos.y, cam_half_height, map_size - cam_half_height)
+		camera.global_position = target_pos
+
 	# Se il giocatore esiste e l'HUD è pronto, muoviamo la telecamera del radar
 	if p_node and managers["ui"].hud_node:
 		var map_cam = managers["ui"].hud_node.find_child("CameraMiniMap", true, false)

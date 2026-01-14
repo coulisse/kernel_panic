@@ -4,6 +4,7 @@ var parent_scene: Node2D
 var map_size: float
 var managers: Dictionary
 
+
 func initialize(p_scene: Node2D, p_map_size: float) -> Dictionary:
 	"""
 	Inizializza tutti i manager e ritorna il dictionary.
@@ -19,41 +20,47 @@ func initialize(p_scene: Node2D, p_map_size: float) -> Dictionary:
 		"world": null,
 		"enemy": null,
 	}
-	
+
 	_setup_level_manager()
 	_setup_ui_manager()
 	_setup_audio_manager()
 	_setup_shader_manager()
 	_setup_world_and_enemy_managers()
-	
+
 	return managers
+
 
 func _setup_level_manager():
 	managers["level"] = LevelManager.new(parent_scene)
 
+
 func _setup_ui_manager():
 	managers["ui"] = UIManager.new(parent_scene)
 
+
 func _setup_audio_manager():
 	managers["audio"] = AudioManager.new(parent_scene)
+
 
 func _setup_shader_manager():
 	var world_material = parent_scene.material as ShaderMaterial
 	managers["shader"] = ShaderEffects.new(world_material, parent_scene)
 
+
 func _setup_world_and_enemy_managers():
 	# Load enemies first
 	var enemyes_scene = _load_enemies_dynamically()
-	
+
 	# World generator
 	managers["world"] = WorldGenerator.new()
-	
+
 	# Enemy spawner
 	var enemy_spawner_script = load("res://scenes/levels/enemy_spawner.gd")
 	managers["enemy"] = enemy_spawner_script.new()
 	managers["enemy"].initialize(map_size, enemyes_scene, parent_scene)
 	managers["enemy"].enemy_spawned.connect(parent_scene._on_enemy_spawned)
 	managers["enemy"].spawn_complete.connect(parent_scene._on_spawn_complete)
+
 
 func _load_enemies_dynamically() -> Array:
 	"""Estrae la logica di caricamento nemici."""
@@ -95,5 +102,5 @@ func _load_enemies_dynamically() -> Array:
 		Log.debug("Number of different enemy types: ", enemyes_scene.size())
 	else:
 		Log.error("Impossible to load enemies")
-	
+
 	return enemyes_scene

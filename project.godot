@@ -21,6 +21,11 @@ boot_splash/image="uid://c1ng67fgm3xyt"
 config/icon="res://icon.svg"
 boot_splash/minimum_display_time=2
 
+[audio]
+
+bus_layout="res://default_bus_layout.tres"
+audio/general/max_audio_channels=32
+
 [autoload]
 
 Log="*res://scripts/log.gd"
@@ -60,7 +65,7 @@ color_scheme/polygon_alpha_min=0.5
 color_scheme/polygon_alpha_max=0.75
 color_scheme/outline_brightness_min=0.8
 color_scheme/outline_brightness_max=1.0
-debug/force_world_mode="VORONOI"
+debug/force_world_mode=""
 debug/invincible=false
 debug/enemy_freezed=false
 color_scheme/square_color=Color(0.04, 0.04, 0.15, 1)
@@ -68,6 +73,13 @@ color_scheme/square_outline_color=Color(1, 1, 1, 1)
 color_scheme/square_interior_alpha=0.85
 color_scheme/hex_diamonds_interior_alpha=0.25
 color_scheme/hex_diamonds_outline_alpha=0.9
+color_scheme/neon_brightness_min=0.7
+color_scheme/neon_brightness_max=1.0
+color_scheme/accent_brightness_min=0.6
+color_scheme/accent_brightness_max=1.0
+color_scheme/accent_multiplier_min=0.9
+color_scheme/accent_multiplier_max=1.0
+camera/clamp_at_map_borders=false
 
 [gui]
 
@@ -92,8 +104,25 @@ ui_fire={
 ]
 }
 
+[navigation]
+
+navigation/2d/use_edge_connections=true
+
+[physics]
+
+physics/2d/bp_hash_table_size=12
+physics/2d/default_linear_damp=0.0
+physics/2d/default_angular_damp=0.0
+physics/2d/solver/solver_iterations=8
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_s3tc_bptc=true
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0, 0, 0, 1)
+shader_compiler/shader_cache_size_mb=128
+2d/use_particle_lights=false
+2d/snap_2d_to_pixels=true
+2d/snap_2d_transforms_to_pixels=true
