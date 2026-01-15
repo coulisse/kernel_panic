@@ -352,6 +352,9 @@ func bake_navigation(world_mode: LevelData.WorldShapeType):
 		# Per VORONOI, i poligoni sono ostacoli (da evitare)
 		# Usa gli stessi como obstruction, non traversable
 		source_polys = poly_polygons
+	elif world_mode == LevelData.WorldShapeType.BUBBLE:
+		# Le bolle sono ostacoli (come VORONOI)
+		source_polys = poly_polygons
 	else:
 		source_polys = poly_polygons
 
@@ -420,6 +423,103 @@ func generate_voronoi_world(active_level):
 		var base_color = neon_colors[seed_idx % 6] if world_use_varied_colors else uniform_color
 
 		_add_voronoi_polygon(hull, base_color, cell_res, active_level)
+
+
+func generate_bubble_world(active_level):
+	"""Mondo con bolle (Voronoi con confini circolari morbidi)"""
+	poly_polygons.clear()
+	poly_outlines.clear()
+	poly_polygon_colors.clear()
+
+	var cell_size = 70.0
+	var cell_res = 18.0
+	var neon_colors = _get_neon_colors()
+	# Un colore uniforme puro per tutte le bolle
+	var uniform_color = neon_colors[randi() % neon_colors.size()]
+	world_uniform_color = uniform_color
+
+	# Genera seed points (centri delle bolle)
+	var seed_points = PackedVector2Array()
+	var grid_cols = int(map_size / cell_size) + 2
+	var grid_rows = int(map_size / cell_size) + 2
+
+	for gy in range(grid_rows):
+		for gx in range(grid_cols):
+			var grid_x = gx * cell_size
+			var grid_y = gy * cell_size
+			seed_points.append(
+				Vector2(grid_x + randf_range(0, cell_size), grid_y + randf_range(0, cell_size))
+			)
+
+	# Classifica i pixel in celle Voronoi
+	var voronoi_cells = {}
+	for y in range(0, int(map_size), int(cell_res)):
+		for x in range(0, int(map_size), int(cell_res)):
+			if get_noise_val(float(x), float(y)) > active_level.noise_threshold:
+				var pos = Vector2(x, y)
+				var closest_idx = _find_closest_seed(pos, seed_points)
+				if closest_idx not in voronoi_cells:
+					voronoi_cells[closest_idx] = []
+				voronoi_cells[closest_idx].append(pos)
+
+	# Genera bolle circolari
+	var created_bubbles = {}
+	for seed_idx in voronoi_cells.keys():
+		var pixels = voronoi_cells[seed_idx]
+		if pixels.size() < 4:
+			continue
+
+		var seed_point = seed_points[seed_idx]
+		
+		# Calcola il raggio medio delle bolle
+		var max_dist = 0.0
+		for pixel in pixels:
+			var dist = seed_point.distance_to(pixel)
+			if dist > max_dist:
+				max_dist = dist
+		
+		if max_dist < 20.0:
+			continue
+
+		created_bubbles[str(seed_idx)] = true
+		# Tutte le bolle usano lo stesso colore uniforme puro
+		var base_color = uniform_color
+		
+		# Crea una bolla circolare
+		_add_bubble_polygon(seed_point, max_dist * 1.2, base_color, active_level, seed_idx)
+
+
+func _add_bubble_polygon(center: Vector2, radius: float, base_color: Color, active_level, seed_idx: int) -> void:
+	"""Crea un poligono circolare (bolla) con bordo evidente"""
+	var segments = 32  # Numero di vertici per il cerchio
+	var bubble_poly = PackedVector2Array()
+	
+	for i in range(segments):
+		var angle = (i / float(segments)) * TAU
+		var point = center + Vector2(cos(angle), sin(angle)) * radius
+		bubble_poly.append(point)
+	
+	# Aggiungi il poligono della bolla
+	poly_polygons.append(bubble_poly)
+	
+	var fill_color = base_color
+	fill_color.a = 0.25  # Semi-trasparente per effetto bolla
+	poly_polygon_colors.append(fill_color)
+	
+	# Outline della bolla - bordi più spessi e luminosi
+	var outline = PackedVector2Array(bubble_poly)
+	outline.append(bubble_poly[0])
+	var outline_color = base_color.lightened(0.3)  # Più chiaro
+	outline_color.a = 0.9  # Più opaco
+	poly_outlines.append(
+		{"points": outline, "color": outline_color, "width": 3.5, "is_boundary": false}
+	)
+	
+	# Aggiungi collisioni ai bordi
+	if is_instance_valid(static_body):
+		var col_poly = CollisionPolygon2D.new()
+		col_poly.polygon = bubble_poly
+		static_body.add_child(col_poly)
 
 
 func _find_closest_seed(pos: Vector2, seed_points: PackedVector2Array) -> int:

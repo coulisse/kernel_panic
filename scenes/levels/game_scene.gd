@@ -132,9 +132,11 @@ func init_world(p_level: LevelData):
 		LevelData.WorldShapeType.CURVES:
 			managers["world"].generate_curve_world(p_level)
 		LevelData.WorldShapeType.SQUARE, LevelData.WorldShapeType.HEX, LevelData.WorldShapeType.DIAMONDS:
-			managers["world"].generate_poly_world(world_mode, randf_range(25.0, 35.0), p_level)
+			managers["world"].generate_poly_world(world_mode, randf_range(20.0, 30.0), p_level)
 		LevelData.WorldShapeType.VORONOI:
 			managers["world"].generate_voronoi_world(p_level)
+		LevelData.WorldShapeType.BUBBLE:
+			managers["world"].generate_bubble_world(p_level)
 
 	update_loading_bar(30)
 	await get_tree().process_frame
@@ -254,9 +256,18 @@ func _draw():
 			)
 			draw_colored_polygon(poly, color)
 
+	# Aggiungi shine alle bolle nel BUBBLE world
+	if current_world_mode == LevelData.WorldShapeType.BUBBLE:
+		_draw_bubble_shine()
+
 	for outline in managers["world"].poly_outlines:
 		# Per SQUARE, disegnare solo i boundary outlines
-		if outline.get("is_boundary", true):
+		# Per BUBBLE, disegnare tutti gli outline
+		var should_draw = true
+		if current_world_mode == LevelData.WorldShapeType.SQUARE:
+			should_draw = outline.get("is_boundary", true)
+		
+		if should_draw:
 			draw_polyline(outline["points"], outline["color"], outline["width"])
 
 	# Curve world - colori molto scuri
@@ -503,3 +514,40 @@ func _physics_process(_delta):
 		if map_cam:
 			# Forza la telecamera della minimappa a seguire il giocatore
 			map_cam.global_position = p_node.global_position
+
+
+func _draw_bubble_shine() -> void:
+	"""Disegna gli effetti shine (bagnato) sulle bolle"""
+	# Per ogni bolla (poligono nel BUBBLE world)
+	for i in range(managers["world"].poly_polygons.size()):
+		var poly = managers["world"].poly_polygons[i]
+		
+		if poly.size() < 3:
+			continue
+		
+		# Calcola il centro della bolla (media di tutti i vertici)
+		var center = Vector2.ZERO
+		for v in poly:
+			center += v
+		center /= poly.size()
+		
+		# Calcola il raggio medio (distanza dal centro al primo vertice)
+		var radius = center.distance_to(poly[0])
+		
+		# Posizione dello shine (offset dal centro)
+		var shine_offset = Vector2(-radius * 0.3, -radius * 0.3)
+		var shine_pos = center + shine_offset
+		var shine_radius = radius * 0.45  # Più grande
+		
+		# Disegna il cerchio di shine bianco (effetto bagnato)
+		var shine_color = Color.WHITE
+		shine_color.a = 0.15  # Più trasparente
+		
+		# Crea un piccolo cerchio per lo shine
+		var shine_circle = PackedVector2Array()
+		for j in range(16):
+			var angle = (j / 16.0) * TAU
+			shine_circle.append(shine_pos + Vector2(cos(angle), sin(angle)) * shine_radius)
+		
+		if shine_circle.size() >= 3:
+			draw_colored_polygon(shine_circle, shine_color)
