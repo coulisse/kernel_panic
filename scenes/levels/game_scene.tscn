@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://c2lpvsbi0hyvp"]
+[gd_scene load_steps=20 format=3 uid="uid://c2lpvsbi0hyvp"]
 
 [ext_resource type="Shader" uid="uid://cydhdcwh114e6" path="res://shaders/elastic_world.gdshader" id="1_dsjjn"]
 [ext_resource type="Script" uid="uid://dwbvhtkg2d4um" path="res://scenes/levels/game_scene.gd" id="2_euv8e"]
@@ -11,12 +11,20 @@
 [ext_resource type="Shader" uid="uid://btpaq2sl3bv88" path="res://scenes/levels/game_over.gdshader" id="9_65pr2"]
 [ext_resource type="PackedScene" uid="uid://chdjp7g1bfv0n" path="res://scenes/ui/joystick.tscn" id="10_r5ukb"]
 [ext_resource type="Texture2D" uid="uid://o3kpbbmgjr78" path="res://assets/sprites/knob.png" id="11_6x6cd"]
+[ext_resource type="Shader" uid="uid://dnnh1at5vmr1w" path="res://shaders/cga_palette1.gdshader" id="12_euv8e"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_5p25d"]
 shader = ExtResource("1_dsjjn")
 shader_parameter/hit_pos = Vector2(0, 0)
 shader_parameter/force = 0.0
 shader_parameter/radius = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5fmco"]
+shader = ExtResource("12_euv8e")
+shader_parameter/pixel_size = 4.0
+shader_parameter/scanline_intensity = 0.5
+shader_parameter/scanline_spacing = 2.0
+shader_parameter/phosphor_glow = 0.4
 
 [sub_resource type="LabelSettings" id="LabelSettings_80jls"]
 font = ExtResource("5_4t5r3")
@@ -38,6 +46,16 @@ radius = 250.0
 [node name="GameScene" type="Node2D"]
 material = SubResource("ShaderMaterial_5p25d")
 script = ExtResource("2_euv8e")
+
+[node name="CGA_PAL_1" type="CanvasLayer" parent="."]
+
+[node name="ColorRect" type="ColorRect" parent="CGA_PAL_1"]
+material = SubResource("ShaderMaterial_5fmco")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Parallax2D" type="Parallax2D" parent="."]
 visibility_layer = 2

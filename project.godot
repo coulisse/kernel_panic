@@ -47,6 +47,7 @@ window/per_pixel_transparency/allowed=true
 
 [editor]
 
+movie_writer/movie_file="/home/corrado/Downloads/kp.avi"
 version_control/autoload_on_startup=true
 
 [global]
