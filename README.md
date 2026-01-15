@@ -1,4 +1,4 @@
-# Kernel Panic
+pre# Kernel Panic
 
 **Kernel Panic** is a fast-paced arcade action game developed in **Godot Engine** featuring procedurally generated worlds, dynamic enemy spawning, and responsive player mechanics. The game is open-source and designed for PC platforms.
 
@@ -70,31 +70,31 @@ Kernel Panic follows a **Manager-based architecture** where `GameBootstrapper` i
 │                    (Main Game Loop - _ready, _draw,              │
 │                     _physics_process, _input)                   │
 └────────────────────┬──────────────────────────────────────────────┘
-                     │
-                     ▼
-         ┌───────────────────────────┐
-         │  GameBootstrapper         │
-         │  (Initialization)         │
-         └────────┬──────────────────┘
-                  │
-        ┌─────────┼─────────┬──────────┬──────────┬──────────┐
-        │         │         │          │          │          │
-        ▼         ▼         ▼          ▼          ▼          ▼
-    ┌────────┐ ┌──────┐ ┌──────────┐ ┌────┐ ┌────────┐ ┌───────┐
-    │ Level  │ │UIManager│ Audio   │Shader│ World  │ Enemy  │
-    │Manager │ │        │Manager   │Effects│Manager │Spawner │
-    └────────┘ └──────┘ └──────────┘ └────┘ └────────┘ └───────┘
-        │         │         │          │        │         │
-        │         │         │          │        ▼         │
-        │         │         │          │   ┌──────────────┘
-        │         │         │          │   │
-        ▼         ▼         ▼          ▼   ▼
-    LevelData  ColorScheme AudioBus  Shader  WorldGenerator
-                           Manager         │
-                                           ▼
-                                    (World generation:
-                                     Polygons, curves,
-                                     navigation data)
+					 │
+					 ▼
+		 ┌───────────────────────────┐
+		 │  GameBootstrapper         │
+		 │  (Initialization)         │
+		 └────────┬──────────────────┘
+				  │
+		┌─────────┼─────────┬──────────┬──────────┬──────────┐
+		│         │         │          │          │          │
+		▼         ▼         ▼          ▼          ▼          ▼
+	┌────────┐ ┌──────┐ ┌──────────┐ ┌────┐ ┌────────┐ ┌───────┐
+	│ Level  │ │UIManager│ Audio   │Shader│ World  │ Enemy  │
+	│Manager │ │        │Manager   │Effects│Manager │Spawner │
+	└────────┘ └──────┘ └──────────┘ └────┘ └────────┘ └───────┘
+		│         │         │          │        │         │
+		│         │         │          │        ▼         │
+		│         │         │          │   ┌──────────────┘
+		│         │         │          │   │
+		▼         ▼         ▼          ▼   ▼
+	LevelData  ColorScheme AudioBus  Shader  WorldGenerator
+						   Manager         │
+										   ▼
+									(World generation:
+									 Polygons, curves,
+									 navigation data)
 ```
 
 ### Core Scripts & Responsibilities
@@ -140,20 +140,20 @@ Kernel Panic follows a **Manager-based architecture** where `GameBootstrapper` i
 
 ```
 User Input (_input)
-       │
-       ▼
+	   │
+	   ▼
 game_scene → managers["level"] → LevelManager → LevelData
-       │
-       ├─→ managers["ui"] → UIManager → UI Updates
-       │
-       ├─→ managers["audio"] → AudioManager → AudioBus
-       │
-       ├─→ managers["shader"] → ShaderEffects → Shader Material
-       │
-       ├─→ managers["enemy"] → EnemySpawner → Enemy Spawning
-       │
-       └─→ _draw() → WorldGenerator → Visual Rendering
-            └─→ Border rectangles, vignette effects
+	   │
+	   ├─→ managers["ui"] → UIManager → UI Updates
+	   │
+	   ├─→ managers["audio"] → AudioManager → AudioBus
+	   │
+	   ├─→ managers["shader"] → ShaderEffects → Shader Material
+	   │
+	   ├─→ managers["enemy"] → EnemySpawner → Enemy Spawning
+	   │
+	   └─→ _draw() → WorldGenerator → Visual Rendering
+			└─→ Border rectangles, vignette effects
 ```
 
 ---

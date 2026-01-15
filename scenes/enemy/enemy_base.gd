@@ -42,6 +42,9 @@ func _ready():
 	add_to_group("enemies")
 	collision_layer = 1
 	collision_mask = 1
+	
+	# Aggiungi un offset casuale al timer di sparo per evitare sincronizzazione
+	time_since_last_shot = randf() * 3
 
 
 func _physics_process(delta):
