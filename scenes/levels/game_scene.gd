@@ -132,7 +132,7 @@ func init_world(p_level: LevelData):
 		LevelData.WorldShapeType.CURVES:
 			managers["world"].generate_curve_world(p_level)
 		LevelData.WorldShapeType.SQUARE, LevelData.WorldShapeType.HEX, LevelData.WorldShapeType.DIAMONDS:
-			managers["world"].generate_poly_world(world_mode, randf_range(20.0, 30.0), p_level)
+			managers["world"].generate_poly_world(world_mode, randf_range(25.0, 35.0), p_level)
 		LevelData.WorldShapeType.VORONOI:
 			managers["world"].generate_voronoi_world(p_level)
 		LevelData.WorldShapeType.BUBBLE:
@@ -537,11 +537,11 @@ func _draw_bubble_shine() -> void:
 		# Posizione dello shine (offset dal centro)
 		var shine_offset = Vector2(-radius * 0.3, -radius * 0.3)
 		var shine_pos = center + shine_offset
-		var shine_radius = radius * 0.45  # Più grande
+		var shine_radius = radius * 0.45
 		
 		# Disegna il cerchio di shine bianco (effetto bagnato)
 		var shine_color = Color.WHITE
-		shine_color.a = 0.15  # Più trasparente
+		shine_color.a = 0.15
 		
 		# Crea un piccolo cerchio per lo shine
 		var shine_circle = PackedVector2Array()

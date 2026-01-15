@@ -431,7 +431,7 @@ func generate_bubble_world(active_level):
 	poly_outlines.clear()
 	poly_polygon_colors.clear()
 
-	var cell_size = 70.0
+	var cell_size = 50.0
 	var cell_res = 18.0
 	var neon_colors = _get_neon_colors()
 	# Un colore uniforme puro per tutte le bolle
