@@ -132,7 +132,7 @@ func init_world(p_level: LevelData):
 		LevelData.WorldShapeType.CURVES:
 			managers["world"].generate_curve_world(p_level)
 		LevelData.WorldShapeType.SQUARE, LevelData.WorldShapeType.HEX, LevelData.WorldShapeType.DIAMONDS:
-			managers["world"].generate_poly_world(world_mode, randf_range(20.0, 30.0), p_level)
+			managers["world"].generate_poly_world(world_mode, randf_range(25.0, 35.0), p_level)
 		LevelData.WorldShapeType.VORONOI:
 			managers["world"].generate_voronoi_world(p_level)
 
@@ -255,7 +255,9 @@ func _draw():
 			draw_colored_polygon(poly, color)
 
 	for outline in managers["world"].poly_outlines:
-		draw_polyline(outline["points"], outline["color"], outline["width"])
+		# Per SQUARE, disegnare solo i boundary outlines
+		if outline.get("is_boundary", true):
+			draw_polyline(outline["points"], outline["color"], outline["width"])
 
 	# Curve world - colori molto scuri
 	var curves_color = world_fill_color.darkened(0.8)

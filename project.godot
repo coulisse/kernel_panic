@@ -32,6 +32,7 @@ Log="*res://scripts/log.gd"
 
 [debug]
 
+settings/stdout/print_fps=true
 file_logging/enable_file_logging=true
 file_logging/log_path="user://logs/kernel_panic_godot.log"
 
@@ -51,7 +52,7 @@ version_control/autoload_on_startup=true
 [global]
 
 map_size=3000.0
-initial_enemyes_number=100
+initial_enemyes_number=3
 max_levels=7
 color_scheme/neon_colors=PackedColorArray(1, 0, 0, 1, 1, 0.6, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0.4, 1, 1, 1, 0, 1, 1)
 color_scheme/dark_bg_colors=PackedColorArray(0.05, 0, 0.15, 1, 0.15, 0.03, 0.1, 1, 0.05, 0.1, 0.08, 1, 0.08, 0.12, 0.15, 1, 0.1, 0.05, 0.15, 1, 0.15, 0.08, 0.05, 1)
@@ -65,9 +66,9 @@ color_scheme/polygon_alpha_min=0.5
 color_scheme/polygon_alpha_max=0.75
 color_scheme/outline_brightness_min=0.8
 color_scheme/outline_brightness_max=1.0
-debug/force_world_mode=""
-debug/invincible=true
-debug/enemy_freezed=true
+debug/force_world_mode="SQUARE"
+debug/invincible=false
+debug/enemy_freezed=false
 color_scheme/square_color=Color(0.04, 0.04, 0.15, 1)
 color_scheme/square_outline_color=Color(1, 1, 1, 1)
 color_scheme/square_interior_alpha=0.85
@@ -107,6 +108,9 @@ ui_fire={
 [navigation]
 
 navigation/2d/use_edge_connections=true
+navigation/2d/cell_size=16.0
+navigation/2d/edge_connection_margin=5.0
+navigation/2d/warnings/navmesh_edge_merge_errors=false
 
 [physics]
 

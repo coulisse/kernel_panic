@@ -17,7 +17,7 @@ var world_uniform_color: Color = Color.WHITE  # Colore uniforme del mondo
 var noise_cache: Dictionary = {}
 var noise_cache_size: int = 0
 const MAX_NOISE_CACHE: int = 5000
-const CURVE_RES: int = 45
+const CURVE_RES: int = 50
 
 var static_body: StaticBody2D
 var nav_region: NavigationRegion2D
@@ -240,7 +240,7 @@ func _process_poly_data(
 	var outline = PackedVector2Array(points)
 	outline.append(points[0])
 	poly_outlines.append(
-		{"points": outline, "color": colors["outline"], "width": 2.5 if is_boundary else 1.0}
+		{"points": outline, "color": colors["outline"], "width": 2.5 if is_boundary else 1.0, "is_boundary": is_boundary}
 	)
 
 	if is_boundary:
