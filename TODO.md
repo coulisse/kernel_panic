@@ -34,10 +34,9 @@
 - [ ] nemici: gestire traiettorie di ricerca diverse in base alla tipologia di nemico
 - [ ] nemici: non devono sparare contro un muro quando sono a ridosso del muro stesso
 - [ ] evitare che i nemici sembrino scemi quando sono vicini ai muri... se sta incastrato fargli prendere altra direzione
-- [ ] non visualizzare l'area di gioco  mentre si sta facendo lo spawn dei nemici: occorre continuare a mostrare la barra di
-		caricamento
-- [ ] i nemici sparano tutti assieme. Devono essere random
-- [ ] il return su settings da menu principale, non torna al menu principale
+- [X] non visualizzare l'area di gioco  mentre si sta facendo lo spawn dei nemici: - [ ] quando si fa lo spawn continuare a mostrare la barra di caricamento
+- [X] i nemici sparano tutti assieme. Devono essere random
+- [X] il return su settings da menu principale, non torna al menu principale
 
 ## 🟢 PRIORITÀ BASSA (Polishing)
 - [ ] variare musica di sottofondo
@@ -58,3 +57,5 @@
 - [ ] introdurre boss ogni 10 livelli (con scheramata a sé stante)
 - [ ] Implementare un sistema di punteggio
 - [ ] aumentare sensazione di pericolo quando s è colpiti
+- [ ] introdurre portali che si aprono quando si arriva ad una percentuale tra il 65% e 85% dei nemici distrutti
+- [ ] generare gli sfondi proceduralmente?

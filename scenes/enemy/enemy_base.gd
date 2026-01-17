@@ -34,6 +34,8 @@ var next_decision_time = 0.0
 var idle_direction = Vector2.ZERO
 var acceleration_power = 1200.0
 var drag = 600.0
+var dodge_direction = Vector2.ZERO  # Direzione di schivata quando bloccato
+var dodge_timer = 0.0  # Durata della schivata
 
 
 func _ready():
@@ -69,8 +71,18 @@ func _physics_process(delta):
 
 	match state:
 		"CHASE":
-			move_direction = (player.global_position - global_position).normalized()
-			look_at(player.global_position)
+			var direction_to_player = (player.global_position - global_position).normalized()
+
+			# Se in schivata, continua per un po' prima di ritornare
+			if dodge_timer > 0.0:
+				dodge_timer -= delta
+				move_direction = dodge_direction
+				# Ruota verso la direzione di schivata
+				look_at(global_position + dodge_direction)
+			else:
+				move_direction = direction_to_player
+				# Ruota verso il giocatore
+				look_at(player.global_position)
 
 			if bullet_type != BulletType.NONE and time_since_last_shot >= fire_rate:
 				fire_bullet()
@@ -94,11 +106,34 @@ func _physics_process(delta):
 	else:
 		move_and_slide()
 
+	# Rileva collisioni e applica steering perpendicolare
 	for i in get_slide_collision_count():
 		var collision = get_slide_collision(i)
 		var collider = collision.get_collider()
-		if collider.is_in_group("player") and collider.has_method("take_damage"):
-			collider.take_damage(damage_amount)
+
+		if collider.is_in_group("player"):
+			if collider.has_method("take_damage"):
+				collider.take_damage(damage_amount)
+		elif collider.is_in_group("enemies"):
+			# Non fare nulla quando tocca altri nemici (no rimbalzo)
+			pass
+		else:
+			# È un ostacolo, attiva la schivata solo se collisione frontale
+			if state == "CHASE" and dodge_timer <= 0.0 and velocity.length() > 0:
+				var normal = collision.get_normal()
+				var velocity_direction = velocity.normalized()
+				# Controlla se la collisione è frontale (dot product negativo = andare contro)
+				var dot_product = velocity_direction.dot(-normal)
+
+				if dot_product > 0.1:  # Solo collisioni abbastanza frontali
+					# Calcola una direzione perpendicolare alla normale con angolo casuale (70-110 gradi)
+					var random_angle = randf_range(deg_to_rad(70), deg_to_rad(110))
+					if randf() > 0.5:
+						random_angle = -random_angle
+					var perp = normal.rotated(random_angle)
+					dodge_direction = perp.normalized()
+					# Durata della schivata variabile (0.3 - 0.6 secondi)
+					dodge_timer = randf_range(0.3, 0.6)
 
 
 # --- FUNZIONI DI SPARO AGGIORNATE ---
