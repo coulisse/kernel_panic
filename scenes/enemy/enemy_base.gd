@@ -42,7 +42,7 @@ func _ready():
 	add_to_group("enemies")
 	collision_layer = 1
 	collision_mask = 1
-	
+
 	# Aggiungi un offset casuale al timer di sparo per evitare sincronizzazione
 	time_since_last_shot = randf() * 3
 
@@ -137,12 +137,21 @@ func fire_bullet():
 		BulletType.SPIRAL:
 			# Esegue una raffica di 10 proiettili uno dopo l'altro
 			for i in range(10):
+				# Controlla se il nemico è ancora valido
+				if not is_instance_valid(self) or not is_node_ready():
+					return
+
 				# L'angolo cambia leggermente per ogni proiettile della raffica
 				var angle = spiral_offset + (i * 0.2)
 				_spawn_bullet(b_scene, angle)
 
 				# Aspettiamo un tempo brevissimo tra un proiettile e l'altro
-				await get_tree().create_timer(0.05).timeout
+				if not is_node_ready():
+					return
+				var tree = get_tree()
+				if not tree:
+					return
+				await tree.create_timer(0.05).timeout
 
 		_:
 			_spawn_bullet(b_scene, rotation)
@@ -183,11 +192,15 @@ func take_damage():
 
 
 func die():
-	var main = get_tree().current_scene
+	var main = get_tree()
+	if not main:
+		queue_free()
+		return
+	var current_scene = main.current_scene
 	spawn_explosion()
 	spawn_data_reward()
-	if main.has_method("enemy_died"):
-		main.enemy_died()
+	if is_instance_valid(current_scene) and current_scene.has_method("enemy_died"):
+		current_scene.enemy_died()
 	queue_free()
 
 

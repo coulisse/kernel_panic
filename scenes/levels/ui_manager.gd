@@ -28,9 +28,14 @@ func update_ui(hp: float, shd: float, data_money: int):
 
 
 func update_loading_bar(val: float):
+	# Controlla che loading_layer sia ancora valido
+	if not loading_layer or not is_instance_valid(loading_layer):
+		Log.warn("update_loading_bar: loading_layer not valid")
+		return
 	var bar = loading_layer.get_node("VBoxContainer/LoadingBar")
 	if bar:
 		bar.value = val
+		Log.debug("Loading bar updated to: %.0f%%" % val)
 
 
 func play_transition_animation(level_name: String):

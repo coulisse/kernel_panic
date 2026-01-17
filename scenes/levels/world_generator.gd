@@ -240,7 +240,12 @@ func _process_poly_data(
 	var outline = PackedVector2Array(points)
 	outline.append(points[0])
 	poly_outlines.append(
-		{"points": outline, "color": colors["outline"], "width": 2.5 if is_boundary else 1.0, "is_boundary": is_boundary}
+		{
+			"points": outline,
+			"color": colors["outline"],
+			"width": 2.5 if is_boundary else 1.0,
+			"is_boundary": is_boundary
+		}
 	)
 
 	if is_boundary:
@@ -335,7 +340,7 @@ func _process_marching_square_lerp(
 
 func bake_navigation(world_mode: LevelData.WorldShapeType):
 	var new_nav_poly = NavigationPolygon.new()
-	new_nav_poly.cell_size = 30.0
+	new_nav_poly.cell_size = 30.0     #più è piccola migliore è il pathfinding/verifica dei boundaries, ma minori performances
 	new_nav_poly.agent_radius = 80.0
 
 	var bounding_outline = PackedVector2Array(
@@ -470,42 +475,44 @@ func generate_bubble_world(active_level):
 			continue
 
 		var seed_point = seed_points[seed_idx]
-		
+
 		# Calcola il raggio medio delle bolle
 		var max_dist = 0.0
 		for pixel in pixels:
 			var dist = seed_point.distance_to(pixel)
 			if dist > max_dist:
 				max_dist = dist
-		
+
 		if max_dist < 20.0:
 			continue
 
 		created_bubbles[str(seed_idx)] = true
 		# Tutte le bolle usano lo stesso colore uniforme puro
 		var base_color = uniform_color
-		
+
 		# Crea una bolla circolare
 		_add_bubble_polygon(seed_point, max_dist * 1.2, base_color, active_level, seed_idx)
 
 
-func _add_bubble_polygon(center: Vector2, radius: float, base_color: Color, active_level, seed_idx: int) -> void:
+func _add_bubble_polygon(
+	center: Vector2, radius: float, base_color: Color, _active_level, _seed_idx: int
+) -> void:
 	"""Crea un poligono circolare (bolla) con bordo evidente"""
 	var segments = 32  # Numero di vertici per il cerchio
 	var bubble_poly = PackedVector2Array()
-	
+
 	for i in range(segments):
 		var angle = (i / float(segments)) * TAU
 		var point = center + Vector2(cos(angle), sin(angle)) * radius
 		bubble_poly.append(point)
-	
+
 	# Aggiungi il poligono della bolla
 	poly_polygons.append(bubble_poly)
-	
+
 	var fill_color = base_color
 	fill_color.a = 0.25  # Semi-trasparente per effetto bolla
 	poly_polygon_colors.append(fill_color)
-	
+
 	# Outline della bolla - bordi più spessi e luminosi
 	var outline = PackedVector2Array(bubble_poly)
 	outline.append(bubble_poly[0])
@@ -514,7 +521,7 @@ func _add_bubble_polygon(center: Vector2, radius: float, base_color: Color, acti
 	poly_outlines.append(
 		{"points": outline, "color": outline_color, "width": 3.5, "is_boundary": false}
 	)
-	
+
 	# Aggiungi shine (effetto bagnato) alla bolla
 	var shine_radius = radius * 0.45
 	var shine_offset = Vector2(-radius * 0.3, -radius * 0.3)
@@ -523,14 +530,14 @@ func _add_bubble_polygon(center: Vector2, radius: float, base_color: Color, acti
 	for j in range(16):
 		var angle = (j / 16.0) * TAU
 		shine_circle.append(shine_pos + Vector2(cos(angle), sin(angle)) * shine_radius)
-	
+
 	if shine_circle.size() >= 3:
 		# Aggiungi il cerchio shine come poligono riempito (non come outline)
 		poly_polygons.append(shine_circle)
 		var shine_color = Color.WHITE
 		shine_color.a = 0.15
 		poly_polygon_colors.append(shine_color)
-	
+
 	# Aggiungi collisioni ai bordi
 	if is_instance_valid(static_body):
 		var col_poly = CollisionPolygon2D.new()

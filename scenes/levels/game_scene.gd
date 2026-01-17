@@ -89,67 +89,6 @@ func _load_level_impl(p_level: LevelData, index: int):
 	await managers["ui"].play_fade_in()
 
 
-func init_world(p_level: LevelData):
-	if is_instance_valid(static_body):
-		static_body.get_parent().remove_child(static_body)
-		static_body.queue_free()
-
-	for enemy in get_tree().get_nodes_in_group("enemies"):
-		enemy.queue_free()
-
-	for money in get_tree().get_nodes_in_group("money"):
-		money.queue_free()
-
-	debug_paths.clear()
-
-	var nav_reg = $NavigationRegion2D
-	nav_reg.navigation_polygon = null
-
-	static_body = StaticBody2D.new()
-	static_body.add_to_group("walls")
-	static_body.collision_layer = 1
-	add_child(static_body)
-
-	# Clear and setup world generator
-	managers["world"].initialize(map_size, nav_reg, static_body)
-	managers["world"].clear_world()
-	managers["world"].setup_noise(p_level)
-
-	# Generate world
-	# Debug: check if we should force a specific world mode
-	var world_mode = p_level.world_mode
-	var debug_force = ProjectSettings.get_setting("global/debug/force_world_mode", "")
-	if debug_force != "":
-		var force_enum = LevelData.WorldShapeType.get(debug_force.to_upper())
-		if force_enum != null:
-			world_mode = force_enum
-			Log.debug("DEBUG: Forcing world mode to %s" % debug_force)
-
-	# Memorizza il world mode corrente per il rendering
-	current_world_mode = world_mode
-
-	match world_mode:
-		LevelData.WorldShapeType.CURVES:
-			managers["world"].generate_curve_world(p_level)
-		LevelData.WorldShapeType.SQUARE, LevelData.WorldShapeType.HEX, LevelData.WorldShapeType.DIAMONDS:
-			managers["world"].generate_poly_world(world_mode, randf_range(25.0, 35.0), p_level)
-		LevelData.WorldShapeType.VORONOI:
-			managers["world"].generate_voronoi_world(p_level)
-		LevelData.WorldShapeType.BUBBLE:
-			managers["world"].generate_bubble_world(p_level)
-
-	update_loading_bar(30)
-	await get_tree().process_frame
-
-	# Bake navigation mesh
-	managers["world"].bake_navigation(world_mode)
-	await get_tree().process_frame
-
-	update_loading_bar(70)
-	await spawn_game_elements()
-	update_loading_bar(100)
-
-
 func spawn_game_elements():
 	# 1. POSIZIONAMENTO
 	Log.info("Spawning elements...")
@@ -205,10 +144,7 @@ func spawn_game_elements():
 		Log.info("Not valid map (spawn failed). Regenerating map...")
 		for enemy in get_tree().get_nodes_in_group("enemies"):
 			enemy.queue_free()
-
-		managers["world"].noise.seed = randi()
-		init_world.call_deferred(managers["level"].active_level)
-		return
+		return false
 
 	managers["ui"].update_enemies_number(spawned)
 
@@ -224,7 +160,9 @@ func spawn_game_elements():
 			+ " attempts"
 		)
 	)
+	Log.debug("Spawn completed successfully, world ready for play")
 	queue_redraw()
+	return true
 
 
 func _draw():
@@ -256,14 +194,13 @@ func _draw():
 			)
 			draw_colored_polygon(poly, color)
 
-
 	for outline in managers["world"].poly_outlines:
 		# Per SQUARE, disegnare solo i boundary outlines
 		# Per BUBBLE, disegnare tutti gli outline
 		var should_draw = true
 		if current_world_mode == LevelData.WorldShapeType.SQUARE:
 			should_draw = outline.get("is_boundary", true)
-		
+
 		if should_draw:
 			draw_polyline(outline["points"], outline["color"], outline["width"])
 
@@ -287,39 +224,47 @@ func _draw():
 	var border_overlap = 50.0  # Sovrapposizione sulla mappa
 
 	# TOP
-	var top_rect = PackedVector2Array([
-		Vector2(0, -half_res_y),
-		Vector2(map_size, -half_res_y),
-		Vector2(map_size, border_overlap),
-		Vector2(0, border_overlap)
-	])
+	var top_rect = PackedVector2Array(
+		[
+			Vector2(0, -half_res_y),
+			Vector2(map_size, -half_res_y),
+			Vector2(map_size, border_overlap),
+			Vector2(0, border_overlap)
+		]
+	)
 	draw_colored_polygon(top_rect, Color.BLACK)
 
 	# BOTTOM
-	var bottom_rect = PackedVector2Array([
-		Vector2(0, map_size - border_overlap),
-		Vector2(map_size, map_size - border_overlap),
-		Vector2(map_size, map_size + half_res_y),
-		Vector2(0, map_size + half_res_y)
-	])
+	var bottom_rect = PackedVector2Array(
+		[
+			Vector2(0, map_size - border_overlap),
+			Vector2(map_size, map_size - border_overlap),
+			Vector2(map_size, map_size + half_res_y),
+			Vector2(0, map_size + half_res_y)
+		]
+	)
 	draw_colored_polygon(bottom_rect, Color.BLACK)
 
 	# LEFT
-	var left_rect = PackedVector2Array([
-		Vector2(-half_res_x, 0),
-		Vector2(border_overlap, 0),
-		Vector2(border_overlap, map_size),
-		Vector2(-half_res_x, map_size)
-	])
+	var left_rect = PackedVector2Array(
+		[
+			Vector2(-half_res_x, 0),
+			Vector2(border_overlap, 0),
+			Vector2(border_overlap, map_size),
+			Vector2(-half_res_x, map_size)
+		]
+	)
 	draw_colored_polygon(left_rect, Color.BLACK)
 
 	# RIGHT
-	var right_rect = PackedVector2Array([
-		Vector2(map_size - border_overlap, 0),
-		Vector2(map_size + half_res_x, 0),
-		Vector2(map_size + half_res_x, map_size),
-		Vector2(map_size - border_overlap, map_size)
-	])
+	var right_rect = PackedVector2Array(
+		[
+			Vector2(map_size - border_overlap, 0),
+			Vector2(map_size + half_res_x, 0),
+			Vector2(map_size + half_res_x, map_size),
+			Vector2(map_size - border_overlap, map_size)
+		]
+	)
 	draw_colored_polygon(right_rect, Color.BLACK)
 
 	# TOP-LEFT CORNER
@@ -417,36 +362,101 @@ func update_ui(hp: float, shd: float, data_money: int):
 	managers["ui"].update_ui(hp, shd, data_money)
 
 
-func handle_death():
-	managers["level"].game_over()
-
-
 func game_over():
-	managers["level"].game_over()
+	if managers.has("level"):
+		managers["level"].game_over()
 
 
-func victory():
-	managers["level"].victory()
+func init_world(p_level: LevelData, is_retry: bool = false):
+	# Nascondi il mondo, lascia visibile la loading
+	visible = false
+	if managers.has("ui"):
+		if managers["ui"].hud_node:
+			managers["ui"].hud_node.visible = false
+		# Controlla che loading_layer sia valido prima di modificarlo
+		if managers["ui"].loading_layer and is_instance_valid(managers["ui"].loading_layer):
+			managers["ui"].loading_layer.visible = true
 
+	if is_instance_valid(static_body):
+		static_body.get_parent().remove_child(static_body)
+		static_body.queue_free()
 
-func _physics_process(_delta):
-	# Constraint della camera ai bordi della mappa (opzionale)
-	var clamp_camera = ProjectSettings.get_setting("global/camera/clamp_at_map_borders", true)
-	var camera = get_viewport().get_camera_2d()
-	if camera and p_node and clamp_camera:
-		var viewport_size = get_viewport().get_visible_rect().size
-		var cam_half_width = viewport_size.x / 2.0
-		var cam_half_height = viewport_size.y / 2.0
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		enemy.queue_free()
 
-		# La camera segue il giocatore, ma non va oltre i bordi della mappa
-		var target_pos = p_node.global_position
-		target_pos.x = clamp(target_pos.x, cam_half_width, map_size - cam_half_width)
-		target_pos.y = clamp(target_pos.y, cam_half_height, map_size - cam_half_height)
-		camera.global_position = target_pos
+	for money in get_tree().get_nodes_in_group("money"):
+		money.queue_free()
 
-	# Se il giocatore esiste e l'HUD è pronto, muoviamo la telecamera del radar
-	if p_node and managers["ui"].hud_node:
-		var map_cam = managers["ui"].hud_node.find_child("CameraMiniMap", true, false)
-		if map_cam:
-			# Forza la telecamera della minimappa a seguire il giocatore
-			map_cam.global_position = p_node.global_position
+	debug_paths.clear()
+
+	var nav_reg = $NavigationRegion2D
+	nav_reg.navigation_polygon = null
+
+	static_body = StaticBody2D.new()
+	static_body.add_to_group("walls")
+	static_body.collision_layer = 1
+	static_body.collision_mask = 0
+	add_child(static_body)
+
+	# Clear and setup world generator
+	managers["world"].initialize(map_size, nav_reg, static_body)
+	managers["world"].clear_world()
+	managers["world"].setup_noise(p_level)
+
+	# Generate world
+	var world_mode = p_level.world_mode
+	var debug_force = ProjectSettings.get_setting("global/debug/force_world_mode", "")
+	if debug_force != "":
+		var force_enum = LevelData.WorldShapeType.get(debug_force.to_upper())
+		if force_enum != null:
+			world_mode = force_enum
+			Log.debug("DEBUG: Forcing world mode to %s" % debug_force)
+
+	current_world_mode = world_mode
+
+	match world_mode:
+		LevelData.WorldShapeType.CURVES:
+			managers["world"].generate_curve_world(p_level)
+		LevelData.WorldShapeType.SQUARE, LevelData.WorldShapeType.HEX, LevelData.WorldShapeType.DIAMONDS:
+			managers["world"].generate_poly_world(world_mode, randf_range(25.0, 35.0), p_level)
+		LevelData.WorldShapeType.VORONOI:
+			managers["world"].generate_voronoi_world(p_level)
+		LevelData.WorldShapeType.BUBBLE:
+			managers["world"].generate_bubble_world(p_level)
+
+	# Solo al primo tentativo (non retry) aggiorna la barra da 0 a 30
+	if not is_retry:
+		update_loading_bar(30)
+
+	await get_tree().process_frame
+
+	managers["world"].bake_navigation(world_mode)
+	await get_tree().process_frame
+
+	# Solo al primo tentativo aggiorna la barra da 30 a 70
+	if not is_retry:
+		update_loading_bar(70)
+	else:
+		Log.debug("Retry attempt - keeping bar at 70%")
+
+	Log.debug("Waiting for spawn attempt...")
+	var success = await spawn_game_elements()
+	if not success:
+		Log.debug("Spawn failed, reseeding noise and restarting init_world (bar stays at 70%)")
+		managers["world"].noise.seed = randi()
+		init_world.call_deferred(p_level, true)  # ← Passa true per indicare retry
+		return
+
+	Log.debug("Spawn succeeded! Now completing loading...")
+	update_loading_bar(100)
+	Log.debug("Loading bar reached 100%")
+
+	visible = true
+	Log.debug("World became visible")
+	if managers.has("ui"):
+		if managers["ui"].hud_node:
+			managers["ui"].hud_node.visible = true
+		# Controlla che loading_layer sia valido prima di modificarlo
+		if managers["ui"].loading_layer and is_instance_valid(managers["ui"].loading_layer):
+			managers["ui"].loading_layer.visible = false
+	Log.debug("Loading complete, HUD visible, loading layer hidden")

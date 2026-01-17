@@ -52,12 +52,12 @@ func load_level(index: int) -> bool:
 func on_enemy_died():
 	if not is_instance_valid(parent_node):
 		return
-		
+
 	await parent_node.get_tree().process_frame
-	
+
 	if not is_instance_valid(parent_node):
 		return
-		
+
 	var enemies_number = parent_node.get_tree().get_nodes_in_group("enemies").size()
 
 	if parent_node.has_method("_update_enemies_ui"):
