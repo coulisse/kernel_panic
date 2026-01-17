@@ -138,9 +138,7 @@ func _get_poly_colors(shape_type: int, uniform_color: Color) -> Dictionary:
 	if shape_type == LevelData.WorldShapeType.SQUARE:
 		var alpha = ProjectSettings.get_setting("custom/color_scheme/square_interior_alpha")
 		result["fill"].a = alpha
-		result["outline"] = ProjectSettings.get_setting(
-			"custom/color_scheme/square_outline_color"
-		)
+		result["outline"] = ProjectSettings.get_setting("custom/color_scheme/square_outline_color")
 	else:
 		var alpha = ProjectSettings.get_setting("custom/color_scheme/hex_diamonds_interior_alpha")
 		result["fill"].a = alpha

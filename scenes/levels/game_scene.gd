@@ -217,99 +217,7 @@ func _draw():
 	for s in managers["world"].curve_segments:
 		draw_line(s[0], s[1], accent_color, 3.0)
 
-	# --- 8 RETTANGOLI NERI AI BORDI DELLA MAPPA (4 lati + 4 angoli) CON SFOCATURA ---
-	var viewport_size = get_viewport_rect().size
-	var half_res_x = viewport_size.x / 2.0
-	var half_res_y = viewport_size.y / 2.0
-	var border_overlap = 50.0  # Sovrapposizione sulla mappa
-
-	# TOP
-	var top_rect = PackedVector2Array(
-		[
-			Vector2(0, -half_res_y),
-			Vector2(map_size, -half_res_y),
-			Vector2(map_size, border_overlap),
-			Vector2(0, border_overlap)
-		]
-	)
-	draw_colored_polygon(top_rect, Color.BLACK)
-
-	# BOTTOM
-	var bottom_rect = PackedVector2Array(
-		[
-			Vector2(0, map_size - border_overlap),
-			Vector2(map_size, map_size - border_overlap),
-			Vector2(map_size, map_size + half_res_y),
-			Vector2(0, map_size + half_res_y)
-		]
-	)
-	draw_colored_polygon(bottom_rect, Color.BLACK)
-
-	# LEFT
-	var left_rect = PackedVector2Array(
-		[
-			Vector2(-half_res_x, 0),
-			Vector2(border_overlap, 0),
-			Vector2(border_overlap, map_size),
-			Vector2(-half_res_x, map_size)
-		]
-	)
-	draw_colored_polygon(left_rect, Color.BLACK)
-
-	# RIGHT
-	var right_rect = PackedVector2Array(
-		[
-			Vector2(map_size - border_overlap, 0),
-			Vector2(map_size + half_res_x, 0),
-			Vector2(map_size + half_res_x, map_size),
-			Vector2(map_size - border_overlap, map_size)
-		]
-	)
-	draw_colored_polygon(right_rect, Color.BLACK)
-
-	# TOP-LEFT CORNER
-	var topleft_rect = PackedVector2Array(
-		[
-			Vector2(-half_res_x, -half_res_y),
-			Vector2(border_overlap, -half_res_y),
-			Vector2(border_overlap, border_overlap),
-			Vector2(-half_res_x, border_overlap)
-		]
-	)
-	draw_colored_polygon(topleft_rect, Color.BLACK)
-
-	# TOP-RIGHT CORNER
-	var topright_rect = PackedVector2Array(
-		[
-			Vector2(map_size - border_overlap, -half_res_y),
-			Vector2(map_size + half_res_x, -half_res_y),
-			Vector2(map_size + half_res_x, border_overlap),
-			Vector2(map_size - border_overlap, border_overlap)
-		]
-	)
-	draw_colored_polygon(topright_rect, Color.BLACK)
-
-	# BOTTOM-LEFT CORNER
-	var botleft_rect = PackedVector2Array(
-		[
-			Vector2(-half_res_x, map_size - border_overlap),
-			Vector2(border_overlap, map_size - border_overlap),
-			Vector2(border_overlap, map_size + half_res_y),
-			Vector2(-half_res_x, map_size + half_res_y)
-		]
-	)
-	draw_colored_polygon(botleft_rect, Color.BLACK)
-
-	# BOTTOM-RIGHT CORNER
-	var botright_rect = PackedVector2Array(
-		[
-			Vector2(map_size - border_overlap, map_size - border_overlap),
-			Vector2(map_size + half_res_x, map_size - border_overlap),
-			Vector2(map_size + half_res_x, map_size + half_res_y),
-			Vector2(map_size - border_overlap, map_size + half_res_y)
-		]
-	)
-	draw_colored_polygon(botright_rect, Color.BLACK)
+	create_8_borders()
 
 
 func update_loading_bar(val: float):
@@ -488,3 +396,85 @@ func init_world(p_level: LevelData, is_retry: bool = false):
 		if managers["ui"].loading_layer and is_instance_valid(managers["ui"].loading_layer):
 			managers["ui"].loading_layer.visible = false
 	Log.debug("Loading complete, HUD visible, loading layer hidden")
+
+
+func create_8_borders() -> void:
+	var border_overlap: float = 20.0
+
+	var viewport_size = get_viewport_rect().size
+	var half_res_x = viewport_size.x / 2.0
+	var half_res_y = viewport_size.y / 2.0
+
+	# Definizione dei dati: [Nome, Posizione, Dimensione]
+	var borders = [
+		# LATI (Sfumano verso l'interno)
+		["Top", Vector2(0, -half_res_y), Vector2(map_size, half_res_y + border_overlap)],
+		[
+			"Bottom",
+			Vector2(0, map_size - border_overlap),
+			Vector2(map_size, half_res_y + border_overlap)
+		],
+		["Left", Vector2(-half_res_x, 0), Vector2(half_res_x + border_overlap, map_size)],
+		[
+			"Right",
+			Vector2(map_size - border_overlap, 0),
+			Vector2(half_res_x + border_overlap, map_size)
+		],
+		# ANGOLI (Esempio: TopLeft sfuma in diagonale verso il centro)
+		[
+			"TopLeft",
+			Vector2(-half_res_x, -half_res_y),
+			Vector2(half_res_x + border_overlap, half_res_y + border_overlap)
+		],
+		[
+			"TopRight",
+			Vector2(map_size - border_overlap, -half_res_y),
+			Vector2(half_res_x + border_overlap, half_res_y + border_overlap)
+		],
+		[
+			"BottomLeft",
+			Vector2(-half_res_x, map_size - border_overlap),
+			Vector2(half_res_x + border_overlap, half_res_y + border_overlap)
+		],
+		[
+			"BottomRight",
+			Vector2(map_size - border_overlap, map_size - border_overlap),
+			Vector2(half_res_x + border_overlap, half_res_y + border_overlap)
+		]
+	]
+
+	var shader_res = load("res://scenes/levels/border_fading.gdshader")
+	var mat = ShaderMaterial.new()
+	mat.shader = shader_res
+
+	# Mappatura nome bordo -> border_type per lo shader
+	var border_type_map = {
+		"Top": 0,
+		"Bottom": 1,
+		"Left": 2,
+		"Right": 3,
+		"TopLeft": 4,
+		"TopRight": 5,
+		"BottomLeft": 6,
+		"BottomRight": 7
+	}
+
+	for data in borders:
+		var cr = ColorRect.new()
+		cr.name = "Border_" + data[0]
+		cr.position = data[1]
+		cr.size = data[2]
+
+		# Creiamo un materiale unico per ogni bordo con il giusto border_type
+		var border_mat = ShaderMaterial.new()
+		border_mat.shader = shader_res
+		border_mat.set_shader_parameter("border_type", border_type_map[data[0]])
+		border_mat.set_shader_parameter("exponent", 0.25)
+
+		cr.material = border_mat
+		add_child(cr)
+
+
+# Funzione helper per creare Vector2 nel codice
+func vec2(x: float, y: float) -> Vector2:
+	return Vector2(x, y)

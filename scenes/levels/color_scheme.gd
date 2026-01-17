@@ -20,29 +20,15 @@ func initialize(level_index: int):
 	"""
 	# Carica le palette da ProjectSettings
 	neon_colors = ProjectSettings.get_setting("custom/color_scheme/neon_colors")
-	dark_bg_colors = ProjectSettings.get_setting(
-		"custom/color_scheme/dark_bg_colors"
-	)
+	dark_bg_colors = ProjectSettings.get_setting("custom/color_scheme/dark_bg_colors")
 
 	# Carica i moltiplicatori da ProjectSettings
-	var primary_mult_min = ProjectSettings.get_setting(
-		"custom/color_scheme/primary_multiplier_min"
-	)
-	var primary_mult_max = ProjectSettings.get_setting(
-		"custom/color_scheme/primary_multiplier_max"
-	)
-	var shadow_mult_min = ProjectSettings.get_setting(
-		"custom/color_scheme/shadow_multiplier_min"
-	)
-	var shadow_mult_max = ProjectSettings.get_setting(
-		"custom/color_scheme/shadow_multiplier_max"
-	)
-	var poly_mult_min = ProjectSettings.get_setting(
-		"custom/color_scheme/polygon_multiplier_min"
-	)
-	var poly_mult_max = ProjectSettings.get_setting(
-		"custom/color_scheme/polygon_multiplier_max"
-	)
+	var primary_mult_min = ProjectSettings.get_setting("custom/color_scheme/primary_multiplier_min")
+	var primary_mult_max = ProjectSettings.get_setting("custom/color_scheme/primary_multiplier_max")
+	var shadow_mult_min = ProjectSettings.get_setting("custom/color_scheme/shadow_multiplier_min")
+	var shadow_mult_max = ProjectSettings.get_setting("custom/color_scheme/shadow_multiplier_max")
+	var poly_mult_min = ProjectSettings.get_setting("custom/color_scheme/polygon_multiplier_min")
+	var poly_mult_max = ProjectSettings.get_setting("custom/color_scheme/polygon_multiplier_max")
 	var poly_alpha_min = ProjectSettings.get_setting("custom/color_scheme/polygon_alpha_min")
 	var poly_alpha_max = ProjectSettings.get_setting("custom/color_scheme/polygon_alpha_max")
 	var outline_bright_min = ProjectSettings.get_setting(
@@ -51,24 +37,12 @@ func initialize(level_index: int):
 	var outline_bright_max = ProjectSettings.get_setting(
 		"custom/color_scheme/outline_brightness_max"
 	)
-	var neon_bright_min = ProjectSettings.get_setting(
-		"custom/color_scheme/neon_brightness_min"
-	)
-	var neon_bright_max = ProjectSettings.get_setting(
-		"custom/color_scheme/neon_brightness_max"
-	)
-	var accent_bright_min = ProjectSettings.get_setting(
-		"custom/color_scheme/accent_brightness_min"
-	)
-	var accent_bright_max = ProjectSettings.get_setting(
-		"custom/color_scheme/accent_brightness_max"
-	)
-	var accent_mult_min = ProjectSettings.get_setting(
-		"custom/color_scheme/accent_multiplier_min"
-	)
-	var accent_mult_max = ProjectSettings.get_setting(
-		"custom/color_scheme/accent_multiplier_max"
-	)
+	var neon_bright_min = ProjectSettings.get_setting("custom/color_scheme/neon_brightness_min")
+	var neon_bright_max = ProjectSettings.get_setting("custom/color_scheme/neon_brightness_max")
+	var accent_bright_min = ProjectSettings.get_setting("custom/color_scheme/accent_brightness_min")
+	var accent_bright_max = ProjectSettings.get_setting("custom/color_scheme/accent_brightness_max")
+	var accent_mult_min = ProjectSettings.get_setting("custom/color_scheme/accent_multiplier_min")
+	var accent_mult_max = ProjectSettings.get_setting("custom/color_scheme/accent_multiplier_max")
 
 	# Fallback se le palette non sono caricate
 	if neon_colors.is_empty():
