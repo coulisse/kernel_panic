@@ -50,7 +50,14 @@ func load_level(index: int) -> bool:
 
 
 func on_enemy_died():
+	if not is_instance_valid(parent_node):
+		return
+		
 	await parent_node.get_tree().process_frame
+	
+	if not is_instance_valid(parent_node):
+		return
+		
 	var enemies_number = parent_node.get_tree().get_nodes_in_group("enemies").size()
 
 	if parent_node.has_method("_update_enemies_ui"):
@@ -59,6 +66,8 @@ func on_enemy_died():
 	if enemies_number == 0:
 		# Aspetta 3 secondi prima di procedere
 		await parent_node.get_tree().create_timer(3.0).timeout
+		if not is_instance_valid(parent_node):
+			return
 		current_level_index += 1
 		load_level(current_level_index)
 

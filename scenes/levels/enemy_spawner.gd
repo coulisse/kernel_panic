@@ -71,23 +71,57 @@ func spawn_enemies() -> int:
 	debug_paths.clear()
 	spawned_count = 0
 	var attempts = 0
+	var noise_valid_count = 0
+	var path_valid_count = 0
+	var distance_valid_count = 0
+	var player_pos = p_node.global_position
+	var noise_reject_count = 0
+	var path_reject_count = 0
+	var distance_reject_count = 0
+	var proximity_reject_count = 0
+	var bounds_reject_count = 0
+
+	Log.debug("Spawn_enemies: Starting, need %d enemies, limit %d attempts | Player at: %.1f,%.1f | Noise threshold: %.2f" % [active_level.enemy_count, active_level.enemy_count * 100, player_pos.x, player_pos.y, active_level.noise_threshold])
 
 	while spawned_count < active_level.enemy_count and attempts < active_level.enemy_count * 100:
 		attempts += 1
 		var max_enemy_index = clampi(current_level_index, 0, enemy_scenes.size() - 1)
 		var test_pos = Vector2(randf() * map_size, randf() * map_size)
 
-		if get_noise_val(test_pos.x, test_pos.y) >= active_level.noise_threshold - 0.1:
+		var noise_val = get_noise_val(test_pos.x, test_pos.y)
+		if noise_val > active_level.noise_threshold - 0.1:
+			noise_reject_count += 1
 			continue
 
-		var path = NavigationServer2D.map_get_path(nav_map, test_pos, p_node.global_position, true)
+		noise_valid_count += 1
+		var path = NavigationServer2D.map_get_path(nav_map, test_pos, player_pos, true)
 
 		if path.size() >= 2:
+			path_valid_count += 1
 			var last_point = path[path.size() - 1]
 			var actual_nav_start = path[0]
+			var distance_to_player = last_point.distance_to(player_pos)
+			
+			# Controlla che il punto di spawn non sia stato riaggiustato dal NavigationServer
+			# Se actual_nav_start è molto diverso da test_pos, significa test_pos era in uno spazio invalido
+			var nav_adjustment = actual_nav_start.distance_to(test_pos)
+			if nav_adjustment > 10.0:
+				# NavigationServer ha dovuto spostare il punto, significa era dentro un obstacle
+				path_reject_count += 1
+				continue
 
-			if last_point.distance_to(p_node.global_position) < 50.0:
-				if test_pos.distance_to(p_node.global_position) < map_size * 0.15:
+			if distance_to_player < 50.0:
+				distance_valid_count += 1
+				var spawn_distance = test_pos.distance_to(player_pos)
+				var min_spawn_distance = map_size * 0.15
+				
+				if spawn_distance < min_spawn_distance:
+					proximity_reject_count += 1
+					continue
+
+				# Validazione finale: il punto di spawn (actual_nav_start) deve essere dentro i limiti della mappa
+				if actual_nav_start.x < 0 or actual_nav_start.x > map_size or actual_nav_start.y < 0 or actual_nav_start.y > map_size:
+					bounds_reject_count += 1
 					continue
 
 				debug_paths.append(path)
@@ -101,9 +135,15 @@ func spawn_enemies() -> int:
 					e.global_position = actual_nav_start
 					spawned_count += 1
 					enemy_spawned.emit(e)
+			else:
+				distance_reject_count += 1
+		else:
+			path_reject_count += 1
 
 		if attempts % 50 == 0:
 			await parent_scene.get_tree().process_frame
+
+	Log.debug("Spawn_enemies COMPLETE: spawned=%d, attempts=%d | PASSED: noise=%d, path=%d, distance=%d | REJECTED: noise=%d, path=%d, distance=%d, proximity=%d, bounds=%d" % [spawned_count, attempts, noise_valid_count, path_valid_count, distance_valid_count, noise_reject_count, path_reject_count, distance_reject_count, proximity_reject_count, bounds_reject_count])
 
 	spawn_complete.emit(spawned_count)
 	last_spawn_attempts = attempts
