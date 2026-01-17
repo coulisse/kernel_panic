@@ -89,7 +89,7 @@ func _physics_process(delta):
 
 	if state == "PATROL" and velocity.length() > 10:
 		rotation = velocity.angle()
-	if ProjectSettings.get_setting("global/debug/enemy_freezed"):
+	if ProjectSettings.get_setting("custom/debug/enemy_freezed"):
 		pass
 	else:
 		move_and_slide()

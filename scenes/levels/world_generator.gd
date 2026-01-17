@@ -99,7 +99,7 @@ func get_noise_val(x: float, y: float) -> float:
 
 func _get_neon_colors() -> PackedColorArray:
 	"""Ottiene i colori neon da ProjectSettings con fallback"""
-	var colors = ProjectSettings.get_setting("color_scheme/neon_colors", PackedColorArray())
+	var colors = ProjectSettings.get_setting("custom/color_scheme/neon_colors")
 	if colors.is_empty():
 		colors = PackedColorArray(DEFAULT_NEON_COLORS)
 	return colors
@@ -136,16 +136,16 @@ func _get_poly_colors(shape_type: int, uniform_color: Color) -> Dictionary:
 	var result = {"fill": uniform_color, "outline": uniform_color}
 
 	if shape_type == LevelData.WorldShapeType.SQUARE:
-		var alpha = ProjectSettings.get_setting("color_scheme/square_interior_alpha", 0.85)
+		var alpha = ProjectSettings.get_setting("custom/color_scheme/square_interior_alpha")
 		result["fill"].a = alpha
 		result["outline"] = ProjectSettings.get_setting(
-			"color_scheme/square_outline_color", Color(1, 1, 1, 1)
+			"custom/color_scheme/square_outline_color"
 		)
 	else:
-		var alpha = ProjectSettings.get_setting("color_scheme/hex_diamonds_interior_alpha", 0.25)
+		var alpha = ProjectSettings.get_setting("custom/color_scheme/hex_diamonds_interior_alpha")
 		result["fill"].a = alpha
 		var outline_alpha = ProjectSettings.get_setting(
-			"color_scheme/hex_diamonds_outline_alpha", 0.9
+			"custom/color_scheme/hex_diamonds_outline_alpha"
 		)
 		result["outline"].a = outline_alpha
 

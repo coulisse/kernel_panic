@@ -25,11 +25,11 @@ var current_world_mode: int = 0
 func _ready():
 	# DisplayServer.is_touchscreen_available() restituisce true se l'emulazione è attiva
 	if OS.get_name() == "Android" or DisplayServer.is_touchscreen_available():
-		map_size = ProjectSettings.get_setting("global/map_size", 3000.0) * 0.7
+		map_size = ProjectSettings.get_setting("custom/general/map_size") * 0.7
 		touch_controls.show()
 		Log.info("Touch control enabled")
 	else:
-		map_size = ProjectSettings.get_setting("global/map_size", 3000.0)
+		map_size = ProjectSettings.get_setting("custom/general/map_size")
 		touch_controls.hide()
 		Log.info("Touch control disabled")
 
@@ -56,7 +56,7 @@ func _load_level_impl(p_level: LevelData, index: int):
 	current_color_scheme.initialize(index)
 
 	# Scegli un colore casuale dalla palette neon per CURVES e SQUARE
-	var neon_colors = ProjectSettings.get_setting("color_scheme/neon_colors", PackedColorArray())
+	var neon_colors = ProjectSettings.get_setting("custom/color_scheme/neon_colors")
 	if neon_colors.is_empty():
 		neon_colors = PackedColorArray(
 			[
@@ -374,7 +374,7 @@ func victory():
 
 func _physics_process(_delta):
 	# Constraint della camera ai bordi della mappa (opzionale)
-	var clamp_camera = ProjectSettings.get_setting("global/camera/clamp_at_map_borders", true)
+	var clamp_camera = ProjectSettings.get_setting("custom/camera/clamp_at_map_borders")
 	var camera = get_viewport().get_camera_2d()
 	if camera and p_node and clamp_camera:
 		var viewport_size = get_viewport().get_visible_rect().size
@@ -433,7 +433,7 @@ func init_world(p_level: LevelData, is_retry: bool = false):
 
 	# Generate world
 	var world_mode = p_level.world_mode
-	var debug_force = ProjectSettings.get_setting("global/debug/force_world_mode", "")
+	var debug_force = ProjectSettings.get_setting("custom/debug/force_world_mode")
 	if debug_force != "":
 		var force_enum = LevelData.WorldShapeType.get(debug_force.to_upper())
 		if force_enum != null:

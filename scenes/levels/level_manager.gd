@@ -12,9 +12,9 @@ func _init(p_parent: Node):
 
 
 func generate_levels_from_settings():
-	var max_levels = ProjectSettings.get_setting("global/max_levels", 3)
+	var max_levels = ProjectSettings.get_setting("custom/general/max_levels")
 	levels.clear()
-	var initial_enemyes_number = ProjectSettings.get_setting("global/initial_enemyes_number", 5)
+	var initial_enemyes_number = ProjectSettings.get_setting("custom/general/initial_enemies_number")
 	for i in range(max_levels):
 		var ld = LevelData.new()
 		ld.level_name = "Level " + str(i + 1)

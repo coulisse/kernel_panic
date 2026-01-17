@@ -2,6 +2,11 @@
 extends Node2D
 
 
+func _ready():
+	# Abilita/disabilita la visibilità in base al setting
+	visible = ProjectSettings.get_setting("custom/debug/show_debug_path")
+
+
 func _process(_delta):
 	queue_redraw()
 
