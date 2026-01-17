@@ -367,6 +367,34 @@ func game_over():
 		managers["level"].game_over()
 
 
+func victory():
+	if managers.has("level"):
+		managers["level"].victory()
+
+
+func _physics_process(_delta):
+	# Constraint della camera ai bordi della mappa (opzionale)
+	var clamp_camera = ProjectSettings.get_setting("global/camera/clamp_at_map_borders", true)
+	var camera = get_viewport().get_camera_2d()
+	if camera and p_node and clamp_camera:
+		var viewport_size = get_viewport().get_visible_rect().size
+		var cam_half_width = viewport_size.x / 2.0
+		var cam_half_height = viewport_size.y / 2.0
+
+		# La camera segue il giocatore, ma non va oltre i bordi della mappa
+		var target_pos = p_node.global_position
+		target_pos.x = clamp(target_pos.x, cam_half_width, map_size - cam_half_width)
+		target_pos.y = clamp(target_pos.y, cam_half_height, map_size - cam_half_height)
+		camera.global_position = target_pos
+
+	# Se il giocatore esiste e l'HUD è pronto, muoviamo la telecamera del radar
+	if p_node and managers["ui"].hud_node:
+		var map_cam = managers["ui"].hud_node.find_child("CameraMiniMap", true, false)
+		if map_cam:
+			# Forza la telecamera della minimappa a seguire il giocatore
+			map_cam.global_position = p_node.global_position
+
+
 func init_world(p_level: LevelData, is_retry: bool = false):
 	# Nascondi il mondo, lascia visibile la loading
 	visible = false

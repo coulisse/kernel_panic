@@ -340,7 +340,7 @@ func _process_marching_square_lerp(
 
 func bake_navigation(world_mode: LevelData.WorldShapeType):
 	var new_nav_poly = NavigationPolygon.new()
-	new_nav_poly.cell_size = 30.0     #più è piccola migliore è il pathfinding/verifica dei boundaries, ma minori performances
+	new_nav_poly.cell_size = 30.0  #più è piccola migliore è il pathfinding/verifica dei boundaries, ma minori performances
 	new_nav_poly.agent_radius = 80.0
 
 	var bounding_outline = PackedVector2Array(

@@ -150,11 +150,13 @@ func spawn_enemies() -> int:
 				var has_nearby_enemy = false
 				for existing_enemy in enemies_in_world:
 					if is_instance_valid(existing_enemy):
-						var distance_to_enemy = actual_nav_start.distance_to(existing_enemy.global_position)
+						var distance_to_enemy = actual_nav_start.distance_to(
+							existing_enemy.global_position
+						)
 						if distance_to_enemy < min_spawn_distance_between_enemies:
 							has_nearby_enemy = true
 							break
-				
+
 				if has_nearby_enemy:
 					enemy_overlap_reject_count += 1
 					continue
