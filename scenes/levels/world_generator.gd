@@ -335,7 +335,7 @@ func _process_marching_square_lerp(
 
 func bake_navigation(world_mode: LevelData.WorldShapeType):
 	var new_nav_poly = NavigationPolygon.new()
-	new_nav_poly.cell_size = 16.0
+	new_nav_poly.cell_size = 30.0
 	new_nav_poly.agent_radius = 80.0
 
 	var bounding_outline = PackedVector2Array(
@@ -514,6 +514,22 @@ func _add_bubble_polygon(center: Vector2, radius: float, base_color: Color, acti
 	poly_outlines.append(
 		{"points": outline, "color": outline_color, "width": 3.5, "is_boundary": false}
 	)
+	
+	# Aggiungi shine (effetto bagnato) alla bolla
+	var shine_radius = radius * 0.45
+	var shine_offset = Vector2(-radius * 0.3, -radius * 0.3)
+	var shine_pos = center + shine_offset
+	var shine_circle = PackedVector2Array()
+	for j in range(16):
+		var angle = (j / 16.0) * TAU
+		shine_circle.append(shine_pos + Vector2(cos(angle), sin(angle)) * shine_radius)
+	
+	if shine_circle.size() >= 3:
+		# Aggiungi il cerchio shine come poligono riempito (non come outline)
+		poly_polygons.append(shine_circle)
+		var shine_color = Color.WHITE
+		shine_color.a = 0.15
+		poly_polygon_colors.append(shine_color)
 	
 	# Aggiungi collisioni ai bordi
 	if is_instance_valid(static_body):

@@ -48,6 +48,7 @@ material = SubResource("ShaderMaterial_5p25d")
 script = ExtResource("2_euv8e")
 
 [node name="CGA_PAL_1" type="CanvasLayer" parent="."]
+visible = false
 
 [node name="ColorRect" type="ColorRect" parent="CGA_PAL_1"]
 material = SubResource("ShaderMaterial_5fmco")

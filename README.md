@@ -113,7 +113,7 @@ Kernel Panic follows a **Manager-based architecture** where `GameBootstrapper` i
 | **LevelManager** | Level loading, progression, level-based events | `scenes/levels/` |
 | **UIManager** | Health display, score tracking, UI updates | `scenes/levels/` |
 | **AudioManager** | Sound effects, music playback, spatial audio | `scenes/levels/` |
-| **ShaderEffects** | Elastic world deformation, visual effects | `scenes/levels/` |
+| **BouncingShaderEffects** | Elastic world deformation, visual effects | `scenes/levels/` |
 | **EnemySpawner** | Enemy wave management and spawning logic | `scenes/levels/` |
 
 #### **World Generation & Data**
@@ -148,7 +148,7 @@ game_scene → managers["level"] → LevelManager → LevelData
 	   │
 	   ├─→ managers["audio"] → AudioManager → AudioBus
 	   │
-	   ├─→ managers["shader"] → ShaderEffects → Shader Material
+	   ├─→ managers["shader"] → BouncingShaderEffects → Shader Material
 	   │
 	   ├─→ managers["enemy"] → EnemySpawner → Enemy Spawning
 	   │
@@ -172,7 +172,7 @@ kernel_panic/
 │   │   ├── color_scheme.gd         # Color management
 │   │   ├── ui_manager.gd           # UI coordination
 │   │   ├── audio_manager.gd        # Audio system
-│   │   ├── shader_effects.gd       # Visual effects
+│   │   ├── bouncing_shader_effects.gd       # Visual effects
 │   │   ├── enemy_spawner.gd        # Enemy management
 │   │   └── game_bootstrapper.gd    # Bootstrap system
 │   ├── player/                     # Player scene & scripts

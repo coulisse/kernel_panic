@@ -44,7 +44,7 @@ func _setup_audio_manager():
 
 func _setup_shader_manager():
 	var world_material = parent_scene.material as ShaderMaterial
-	managers["shader"] = ShaderEffects.new(world_material, parent_scene)
+	managers["shader"] = BouncingShaderEffects.new(world_material, parent_scene)
 
 
 func _setup_world_and_enemy_managers():

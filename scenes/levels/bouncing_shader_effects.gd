@@ -1,4 +1,4 @@
-class_name ShaderEffects
+class_name BouncingShaderEffects
 
 var world_material: ShaderMaterial
 var tween_manager: Node  # Riferimento per creare tween

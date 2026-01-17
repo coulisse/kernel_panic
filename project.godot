@@ -52,7 +52,7 @@ version_control/autoload_on_startup=true
 
 [global]
 
-map_size=3000.0
+map_size=1000.0
 initial_enemyes_number=3
 max_levels=7
 color_scheme/neon_colors=PackedColorArray(1, 0, 0, 1, 1, 0.6, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0.4, 1, 1, 1, 0, 1, 1)

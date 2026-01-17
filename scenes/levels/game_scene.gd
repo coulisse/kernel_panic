@@ -256,9 +256,6 @@ func _draw():
 			)
 			draw_colored_polygon(poly, color)
 
-	# Aggiungi shine alle bolle nel BUBBLE world
-	if current_world_mode == LevelData.WorldShapeType.BUBBLE:
-		_draw_bubble_shine()
 
 	for outline in managers["world"].poly_outlines:
 		# Per SQUARE, disegnare solo i boundary outlines
@@ -288,103 +285,42 @@ func _draw():
 	var half_res_x = viewport_size.x / 2.0
 	var half_res_y = viewport_size.y / 2.0
 	var border_overlap = 50.0  # Sovrapposizione sulla mappa
-	var blur_width = 30.0  # Larghezza della sfocatura
 
 	# TOP
-	var top_rect = PackedVector2Array(
-		[
-			Vector2(0, -half_res_y),
-			Vector2(map_size, -half_res_y),
-			Vector2(map_size, border_overlap),
-			Vector2(0, border_overlap)
-		]
-	)
+	var top_rect = PackedVector2Array([
+		Vector2(0, -half_res_y),
+		Vector2(map_size, -half_res_y),
+		Vector2(map_size, border_overlap),
+		Vector2(0, border_overlap)
+	])
 	draw_colored_polygon(top_rect, Color.BLACK)
-	# Sfocatura TOP
-	for blur_step in range(1, int(blur_width)):
-		var alpha = 1.0 - (float(blur_step) / blur_width)
-		var offset_y = float(blur_step)
-		var blurred_top = PackedVector2Array(
-			[
-				Vector2(0, border_overlap + offset_y),
-				Vector2(map_size, border_overlap + offset_y),
-				Vector2(map_size, border_overlap + offset_y + 1),
-				Vector2(0, border_overlap + offset_y + 1)
-			]
-		)
-		draw_colored_polygon(blurred_top, Color(0, 0, 0, alpha))
 
 	# BOTTOM
-	var bottom_rect = PackedVector2Array(
-		[
-			Vector2(0, map_size - border_overlap),
-			Vector2(map_size, map_size - border_overlap),
-			Vector2(map_size, map_size + half_res_y),
-			Vector2(0, map_size + half_res_y)
-		]
-	)
+	var bottom_rect = PackedVector2Array([
+		Vector2(0, map_size - border_overlap),
+		Vector2(map_size, map_size - border_overlap),
+		Vector2(map_size, map_size + half_res_y),
+		Vector2(0, map_size + half_res_y)
+	])
 	draw_colored_polygon(bottom_rect, Color.BLACK)
-	# Sfocatura BOTTOM
-	for blur_step in range(1, int(blur_width)):
-		var alpha = 1.0 - (float(blur_step) / blur_width)
-		var offset_y = float(blur_step)
-		var blurred_bottom = PackedVector2Array(
-			[
-				Vector2(0, map_size - border_overlap - offset_y - 1),
-				Vector2(map_size, map_size - border_overlap - offset_y - 1),
-				Vector2(map_size, map_size - border_overlap - offset_y),
-				Vector2(0, map_size - border_overlap - offset_y)
-			]
-		)
-		draw_colored_polygon(blurred_bottom, Color(0, 0, 0, alpha))
 
 	# LEFT
-	var left_rect = PackedVector2Array(
-		[
-			Vector2(-half_res_x, 0),
-			Vector2(border_overlap, 0),
-			Vector2(border_overlap, map_size),
-			Vector2(-half_res_x, map_size)
-		]
-	)
+	var left_rect = PackedVector2Array([
+		Vector2(-half_res_x, 0),
+		Vector2(border_overlap, 0),
+		Vector2(border_overlap, map_size),
+		Vector2(-half_res_x, map_size)
+	])
 	draw_colored_polygon(left_rect, Color.BLACK)
-	# Sfocatura LEFT
-	for blur_step in range(1, int(blur_width)):
-		var alpha = 1.0 - (float(blur_step) / blur_width)
-		var offset_x = float(blur_step)
-		var blurred_left = PackedVector2Array(
-			[
-				Vector2(border_overlap + offset_x, 0),
-				Vector2(border_overlap + offset_x + 1, 0),
-				Vector2(border_overlap + offset_x + 1, map_size),
-				Vector2(border_overlap + offset_x, map_size)
-			]
-		)
-		draw_colored_polygon(blurred_left, Color(0, 0, 0, alpha))
 
 	# RIGHT
-	var right_rect = PackedVector2Array(
-		[
-			Vector2(map_size - border_overlap, 0),
-			Vector2(map_size + half_res_x, 0),
-			Vector2(map_size + half_res_x, map_size),
-			Vector2(map_size - border_overlap, map_size)
-		]
-	)
+	var right_rect = PackedVector2Array([
+		Vector2(map_size - border_overlap, 0),
+		Vector2(map_size + half_res_x, 0),
+		Vector2(map_size + half_res_x, map_size),
+		Vector2(map_size - border_overlap, map_size)
+	])
 	draw_colored_polygon(right_rect, Color.BLACK)
-	# Sfocatura RIGHT
-	for blur_step in range(1, int(blur_width)):
-		var alpha = 1.0 - (float(blur_step) / blur_width)
-		var offset_x = float(blur_step)
-		var blurred_right = PackedVector2Array(
-			[
-				Vector2(map_size - border_overlap - offset_x - 1, 0),
-				Vector2(map_size - border_overlap - offset_x, 0),
-				Vector2(map_size - border_overlap - offset_x, map_size),
-				Vector2(map_size - border_overlap - offset_x - 1, map_size)
-			]
-		)
-		draw_colored_polygon(blurred_right, Color(0, 0, 0, alpha))
 
 	# TOP-LEFT CORNER
 	var topleft_rect = PackedVector2Array(
@@ -514,40 +450,3 @@ func _physics_process(_delta):
 		if map_cam:
 			# Forza la telecamera della minimappa a seguire il giocatore
 			map_cam.global_position = p_node.global_position
-
-
-func _draw_bubble_shine() -> void:
-	"""Disegna gli effetti shine (bagnato) sulle bolle"""
-	# Per ogni bolla (poligono nel BUBBLE world)
-	for i in range(managers["world"].poly_polygons.size()):
-		var poly = managers["world"].poly_polygons[i]
-		
-		if poly.size() < 3:
-			continue
-		
-		# Calcola il centro della bolla (media di tutti i vertici)
-		var center = Vector2.ZERO
-		for v in poly:
-			center += v
-		center /= poly.size()
-		
-		# Calcola il raggio medio (distanza dal centro al primo vertice)
-		var radius = center.distance_to(poly[0])
-		
-		# Posizione dello shine (offset dal centro)
-		var shine_offset = Vector2(-radius * 0.3, -radius * 0.3)
-		var shine_pos = center + shine_offset
-		var shine_radius = radius * 0.45
-		
-		# Disegna il cerchio di shine bianco (effetto bagnato)
-		var shine_color = Color.WHITE
-		shine_color.a = 0.15
-		
-		# Crea un piccolo cerchio per lo shine
-		var shine_circle = PackedVector2Array()
-		for j in range(16):
-			var angle = (j / 16.0) * TAU
-			shine_circle.append(shine_pos + Vector2(cos(angle), sin(angle)) * shine_radius)
-		
-		if shine_circle.size() >= 3:
-			draw_colored_polygon(shine_circle, shine_color)
