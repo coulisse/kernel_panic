@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDataWeapon" load_steps=3 format=3 uid="uid://boxolsqw3ioqg"]
+
+[ext_resource type="Script" uid="uid://cjde0b8f3qr7d" path="res://scenes/items/buyable/item_data_weapon.gd" id="1_ynlj2"]
+[ext_resource type="Texture2D" uid="uid://b5ng6rnakpy5q" path="res://assets/sprites/01.png" id="2_1f0nd"]
+
+[resource]
+script = ExtResource("1_ynlj2")
+name = "Normal Shot"
+sprite = ExtResource("2_1f0nd")
+description = "Normal shot"
+price = 10
+metadata/_custom_type_script = "uid://cjde0b8f3qr7d"

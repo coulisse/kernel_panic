@@ -27,3 +27,5 @@ grafica_appoggio/
 
 sonar-project.properties
 .vscode/
+.aider*
+.aider.model.settings.yml

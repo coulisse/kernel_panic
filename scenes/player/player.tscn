@@ -1,7 +1,7 @@
 [gd_scene load_steps=9 format=3 uid="uid://fmubl8i62o0v"]
 
 [ext_resource type="Script" uid="uid://b5qi82je0jrug" path="res://scenes/player/player.gd" id="1_dovo2"]
-[ext_resource type="Texture2D" uid="uid://bpnhqj5a5o0ky" path="res://assets/sprites/player_03.png" id="2_lvxji"]
+[ext_resource type="Texture2D" uid="uid://bpnhqj5a5o0ky" path="res://assets/sprites/player.png" id="2_lvxji"]
 [ext_resource type="AudioStream" uid="uid://bdg5spcmv1tjw" path="res://assets/sound/HIT_METAL_WRENCH_HEAVIEST_02.wav" id="3_gmlin"]
 [ext_resource type="Shader" uid="uid://dunp81hu22pm5" path="res://scenes/player/player_on_minimap.gdshader" id="4_lvxji"]
 [ext_resource type="AudioStream" uid="uid://bnmu72ue88hju" path="res://assets/sound/2_Coins.ogg" id="5_p47bc"]
