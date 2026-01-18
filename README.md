@@ -25,6 +25,7 @@ pre# Kernel Panic
 - **Dynamic Enemy AI:** Wave-based spawning with pattern-based bullet formations
 - **Visual Effects:** Shader-based elastic world deformation, vignette borders, color schemes
 - **Player-Centric Gameplay:** Responsive controls, item-based progression, scoring system
+- **Data Credit System:** Collect data from destroyed enemies to earn in-game currency (see [how to view your credit](docs/COME_VEDERE_CREDITO.md))
 - **Platform Support:** Desktop (Windows/Linux/macOS) and mobile (Android) with adaptive controls
 
 ---
