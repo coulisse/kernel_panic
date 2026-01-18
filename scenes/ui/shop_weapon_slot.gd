@@ -6,6 +6,7 @@ signal upgrade_fire_rate_requested(slot_index: int)
 signal upgrade_damage_requested(slot_index: int)
 signal weapon_equipped(weapon_data: ItemDataWeapon, slot_index: int)
 signal weapon_removed(slot_index: int)
+signal slot_clicked(weapon_data: ItemDataWeapon, slot_index: int)
 
 @export var mount_point: ItemDataWeapon.Mount = ItemDataWeapon.Mount.FRONT
 @export var slot_index: int = 0
@@ -29,6 +30,9 @@ func _ready():
 
 	# Setup drag and drop
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	
+	# Connect click detection
+	gui_input.connect(_on_slot_gui_input)
 
 	# Ensure the indicator material is unique per slot (avoid shared params)
 	if availability_indicator.material:
@@ -110,6 +114,11 @@ func _on_fire_rate_button_pressed():
 
 func _on_damage_button_pressed():
 	upgrade_damage_requested.emit(slot_index)
+
+func _on_slot_gui_input(event: InputEvent):
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if equipped_weapon:
+			slot_clicked.emit(equipped_weapon, slot_index)
 
 
 # Drag and drop support

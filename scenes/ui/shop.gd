@@ -104,6 +104,7 @@ func setup_ui():
 		var slot = weapon_slots[i]
 		slot.upgrade_fire_rate_requested.connect(_on_upgrade_fire_rate)
 		slot.upgrade_damage_requested.connect(_on_upgrade_damage)
+		slot.slot_clicked.connect(_on_weapon_slot_clicked)
 		# weapon_equipped and weapon_removed signals could be connected here if needed
 
 	# Setup inventory - use TextureRect instead of TextureButton for proper drag&drop
@@ -139,7 +140,7 @@ func update_credits_display():
 
 
 func _set_default_description():
-	description_label.text = "Seleziona un'arma dall'inventario per vedere i dettagli."
+	description_label.text = "Select an item to see details."
 
 
 func _update_description_for_item(item: ItemData):
@@ -709,15 +710,9 @@ func _on_inventory_item_clicked(event: InputEvent, item: ItemData):
 			_update_slots_indicator_for_item(item, true)
 			_update_description_for_item(item)
 
-
-#func _log_inventory_layout():
-#	if not is_instance_valid(inventory_container):
-#		return
-#	Log.debug("INV layout cols:", inventory_container.columns, "children:", inventory_container.get_child_count())
-#	for i in range(inventory_container.get_child_count()):
-#		var c = inventory_container.get_child(i)
-#		if c is Control:
-#			Log.debug("INV item", i, c, "pos:", c.position, "size:", c.size)
+func _on_weapon_slot_clicked(weapon_data: ItemDataWeapon, slot_index: int):
+	# Update description when clicking on a weapon slot
+	_update_description_for_item(weapon_data)
 
 
 func _on_return_pressed():
