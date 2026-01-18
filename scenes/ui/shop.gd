@@ -10,13 +10,16 @@ const SHOP_ITEM_SCENE = preload("res://scenes/ui/shop_item.tscn")
 var available_items: Array[ItemData] = []
 var player_credits: int = 1000  # Starting credits for testing
 var equipped_weapons: Array = []  # Will hold weapon data for each slot
-var inventory_items: Array[ItemData] = []  # Items available for purchase
+var inventory_items: Array[ItemData] = []  # All items loaded (legacy)
+var weapon_items: Array[ItemDataWeapon] = []  # Buyable weapons for right panel
+var core_items: Array[ItemDataCore] = []  # Core upgrades for left panel
 var weapon_upgrades: Array = []  # Will hold upgrade data for each slot: {"fire_rate_level": int, "damage_level": int, "energy_used": int}
 var max_energy_per_weapon: int = 10  # Maximum energy capacity per weapon
 var core_upgrades: Dictionary = {
 	"speed": {"level": 0, "max_level": 5},
 	"shield": {"level": 0, "max_level": 5},
-	"map": {"level": 0, "max_level": 1}  # Map is one-time purchase
+	"map": {"level": 0, "max_level": 1},  # Map is one-time purchase
+	"sensor": {"level": 0, "max_level": 3}
 }
 
 # UI References
@@ -62,24 +65,6 @@ func _ready():
 	confirmation_dialog.confirmed.connect(_on_confirmation_confirmed)
 	confirmation_dialog.canceled.connect(_on_confirmation_canceled)
 
-	# Connect core upgrade buttons
-	(
-		$CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/SpeedUpgrade/SpeedButton
-		. pressed
-		. connect(_on_upgrade_speed)
-	)
-	(
-		$CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/ShieldUpgrade/ShieldButton
-		. pressed
-		. connect(_on_upgrade_shield)
-	)
-	(
-		$CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/MapUpgrade/MapButton
-		. pressed
-		. connect(_on_upgrade_map)
-	)
-
-
 func load_available_items():
 	# Load all .tres files from res://scenes/items/buyable/
 	var dir = DirAccess.open("res://scenes/items/buyable/")
@@ -93,7 +78,15 @@ func load_available_items():
 				if item:
 					available_items.append(item)
 					inventory_items.append(item)
+					# Classify into weapons vs core
+					if item.category == ItemData.Category.WEAPON and item is ItemDataWeapon:
+						weapon_items.append(item as ItemDataWeapon)
+					elif item.category == ItemData.Category.CORE and item is ItemDataCore:
+						core_items.append(item as ItemDataCore)
 			file_name = dir.get_next()
+
+	# Sync core max levels from loaded core items
+	_sync_core_max_levels_from_items()
 
 	Log.debug("Loaded ", available_items.size(), " items")
 
@@ -107,9 +100,10 @@ func setup_ui():
 		slot.slot_clicked.connect(_on_weapon_slot_clicked)
 		# weapon_equipped and weapon_removed signals could be connected here if needed
 
-	# Setup inventory - use TextureRect instead of TextureButton for proper drag&drop
-	for idx in range(inventory_items.size()):
-		var item = inventory_items[idx]
+	# Setup inventory (right panel) with WEAPON items only
+	# Use TextureRect instead of TextureButton for proper drag&drop
+	for idx in range(weapon_items.size()):
+		var item: ItemDataWeapon = weapon_items[idx]
 		var item_node = SHOP_ITEM_SCENE.instantiate()
 		item_node.mouse_filter = Control.MOUSE_FILTER_PASS  # Allow drag & drop to work
 		item_node.add_to_group("inventory_item")  # Group for identification
@@ -134,6 +128,9 @@ func setup_ui():
 	# Default description
 	_set_default_description()
 
+	# Populate core items (left panel) dynamically with upgrade buttons
+	_populate_core_items_ui()
+
 
 func update_credits_display():
 	credits_label.text = str(player_credits) + " kb"
@@ -148,21 +145,44 @@ func _update_description_for_item(item: ItemData):
 		_set_default_description()
 		return
 	var text := ""
-	text += item.name + "\n"
-	text += item.description + "\n"
-	text += "Prezzo: " + str(item.price) + " kb\n"
+	
+	# Base Info properties (exclude category and sprite)
+	var base_props = ["name", "description"]
+	for prop in base_props:
+		text += _format_property_name(prop) + ": " + str(item.get(prop)) + "\n"
+	
+	# Economy properties
+	var economy_props = ["price", "is_sellable", "upgrade_cost_base"]
+	for prop in economy_props:
+		text += _format_property_name(prop) + ": " + str(item.get(prop)) + "\n"
+	
+	# Limits properties
+	var limit_props = ["max_upgrade_levels"]
+	for prop in limit_props:
+		text += _format_property_name(prop) + ": " + str(item.get(prop)) + "\n"
+	
+	# Type-specific attributes
 	if item is ItemDataWeapon:
 		var w := item as ItemDataWeapon
-		var mount_names := ["FRONT", "RIGHT", "REAR", "LEFT", "BOTH_SIDES"]
-		var dir_names := ["N", "NE", "E", "SE", "S", "SW", "W", "NW", "SPREAD3", "CIRCLE"]
-		var mount = mount_names[int(w.mount_point)]
-		var dir = dir_names[int(w.fire_direction)]
-		text += "Mount: " + mount + "\n"
-		text += "Direzione: " + dir + "\n"
-		text += "Danno base: " + str(w.base_damage) + "\n"
-		text += "Rateo base: " + str(w.base_fire_rate) + "\n"
-		text += "Colpi paralleli: " + str(w.parallel_shot_number) + "\n"
+		text += "\n"
+		var weapon_props = ["parallel_shot_number", "base_damage", "base_fire_rate", "mount_point", "fire_direction"]
+		for prop in weapon_props:
+			text += _format_property_name(prop) + ": " + str(w.get(prop)) + "\n"
+	elif item is ItemDataCore:
+		var c := item as ItemDataCore
+		text += "\n"
+		var core_props = ["core_type", "bonus_value", "is_stackable", "max_level"]
+		for prop in core_props:
+			text += _format_property_name(prop) + ": " + str(c.get(prop)) + "\n"
+	
 	description_label.text = text
+
+
+func _format_property_name(prop_name: String) -> String:
+	var formatted = prop_name.replace("_", " ")
+	if formatted.length() > 0:
+		formatted = formatted[0].to_upper() + formatted.substr(1)
+	return formatted
 
 
 func _build_drag_preview(texture: Texture2D, grab_pos: Vector2) -> Control:
@@ -647,20 +667,103 @@ func upgrade_core(type: String):
 
 func update_core_display():
 	# Update button texts to show current levels
-	var speed_button = $CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/SpeedUpgrade/SpeedButton
-	var shield_button = $CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/ShieldUpgrade/ShieldButton
-	var map_button = $CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/MapUpgrade/MapButton
+	# Update dynamic core buttons if present
+	var core_container = $CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer
+	for child in core_container.get_children():
+		if child is HBoxContainer:
+			for sub in child.get_children():
+				if sub is Button and sub.has_meta("type_key"):
+					var tk: String = sub.get_meta("type_key")
+					var lvl = core_upgrades[tk]["level"]
+					var max_lvl = core_upgrades[tk]["max_level"]
+					if tk == "map":
+						sub.text = "OWNED" if lvl > 0 else "+"
+					else:
+						sub.text = "+" + str(lvl) + "/" + str(max_lvl)
 
-	speed_button.text = (
-		"+" + str(core_upgrades["speed"]["level"]) + "/" + str(core_upgrades["speed"]["max_level"])
-	)
-	shield_button.text = (
-		"+"
-		+ str(core_upgrades["shield"]["level"])
-		+ "/"
-		+ str(core_upgrades["shield"]["max_level"])
-	)
-	map_button.text = "OWNED" if core_upgrades["map"]["level"] > 0 else "+"
+
+func _core_type_key(t: ItemDataCore.CoreType) -> String:
+	match t:
+		ItemDataCore.CoreType.SPEED:
+			return "speed"
+		ItemDataCore.CoreType.SHIELD:
+			return "shield"
+		ItemDataCore.CoreType.MAP:
+			return "map"
+		ItemDataCore.CoreType.SENSOR:
+			return "sensor"
+		_:
+			return "unknown"
+
+func _get_core_upgrade_cost(type_key: String, current_level: int) -> int:
+	match type_key:
+		"speed":
+			return 50 * (current_level + 1)
+		"shield":
+			return 75 * (current_level + 1)
+		"map":
+			return 200
+		"sensor":
+			return 60 * (current_level + 1)
+		_:
+			return 0
+
+# Ensure core_upgrades max levels reflect values from buyable core items
+func _sync_core_max_levels_from_items():
+	for core_item in core_items:
+		var tk = _core_type_key(core_item.core_type)
+		if core_upgrades.has(tk):
+			core_upgrades[tk]["max_level"] = core_item.max_level
+
+# Build dynamic core items list with labels and upgrade buttons
+func _populate_core_items_ui():
+	var container = $CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer
+	# Clear existing dynamic rows but keep static header/separators if any
+	for child in container.get_children():
+		if child is HBoxContainer:
+			child.queue_free()
+
+	for core_item in core_items:
+		var row = HBoxContainer.new()
+		var name_label = Label.new()
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.text = core_item.name if core_item.name != "" else _core_type_key(core_item.core_type).capitalize()
+		name_label.tooltip_text = core_item.description + "\nPrice: " + str(core_item.price) + " kb"
+		name_label.mouse_filter = Control.MOUSE_FILTER_STOP
+		name_label.gui_input.connect(_on_core_item_label_clicked.bind(core_item))
+
+		var btn = Button.new()
+		btn.custom_minimum_size = Vector2(60, 0)
+		var tk = _core_type_key(core_item.core_type)
+		# Skip unknown or unsupported types
+		if tk == "unknown" or not core_upgrades.has(tk):
+			continue
+		btn.set_meta("type_key", tk)
+		var lvl = core_upgrades[tk]["level"]
+		var max_lvl = core_upgrades[tk]["max_level"]
+		btn.text = "OWNED" if tk == "map" and lvl > 0 else "+" + str(lvl) + "/" + str(max_lvl)
+		btn.pressed.connect(_on_dynamic_core_upgrade_pressed.bind(tk, core_item.name))
+
+		row.add_child(name_label)
+		row.add_child(btn)
+		container.add_child(row)
+
+func _on_dynamic_core_upgrade_pressed(type_key: String, display_name: String):
+	var current_level = core_upgrades[type_key]["level"]
+	var max_level = core_upgrades[type_key]["max_level"]
+	if current_level < max_level:
+		var upgrade_cost = _get_core_upgrade_cost(type_key, current_level)
+		show_confirmation(
+			"Upgrade " + display_name + " to level " + str(current_level + 1) + " for " + str(upgrade_cost) + " kb?",
+			"upgrade_core",
+			{"type": type_key}
+		)
+	else:
+		Log.debug("Cannot upgrade: max level reached for ", type_key)
+
+func _on_core_item_label_clicked(event: InputEvent, core_item: ItemDataCore):
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_update_description_for_item(core_item)
 
 
 # Update slot availability indicators based on current item and credits

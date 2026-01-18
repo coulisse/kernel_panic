@@ -5,7 +5,9 @@
 [resource]
 script = ExtResource("1_no85e")
 bonus_value = 10.0
+name = "Speed"
 category = 1
 price = 100
+is_sellable = false
 upgrade_cost_base = 50
 metadata/_custom_type_script = "uid://dhaorn45ivilk"

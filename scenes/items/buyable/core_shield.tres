@@ -6,5 +6,9 @@
 script = ExtResource("1_ifepj")
 core_type = 1
 bonus_value = 10.0
+max_level = 4
+name = "Shield"
 category = 1
+price = 10
+is_sellable = false
 metadata/_custom_type_script = "uid://dhaorn45ivilk"

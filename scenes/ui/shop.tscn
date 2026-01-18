@@ -46,6 +46,7 @@ grow_vertical = 2
 script = ExtResource("1_shop")
 
 [node name="Background" type="ColorRect" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -62,7 +63,7 @@ offset_top = 10.0
 offset_bottom = 50.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 32
-text = "WEAPON SHOP"
+text = "SHOP"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -81,7 +82,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 [node name="CreditsLabel" type="Label" parent="CreditsPanel"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "1000 kb"
+text = "1000000 [ kb ]"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -273,7 +274,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_header")
 [node name="Label" type="Label" parent="InventoryPanel/MarginContainer/VBoxContainer/Header"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "AVAILABLE ITEMS"
+text = "AVAILABLE WEAPONS"
 horizontal_alignment = 1
 
 [node name="ScrollContainer" type="ScrollContainer" parent="InventoryPanel/MarginContainer/VBoxContainer"]
@@ -334,48 +335,6 @@ theme_override_constants/separation = 15
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 
-[node name="SpeedUpgrade" type="HBoxContainer" parent="CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer"]
-layout_mode = 2
-
-[node name="SpeedLabel" type="Label" parent="CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/SpeedUpgrade"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 16
-text = "Speed"
-
-[node name="SpeedButton" type="Button" parent="CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/SpeedUpgrade"]
-custom_minimum_size = Vector2(60, 0)
-layout_mode = 2
-text = "+"
-
-[node name="ShieldUpgrade" type="HBoxContainer" parent="CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer"]
-layout_mode = 2
-
-[node name="ShieldLabel" type="Label" parent="CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/ShieldUpgrade"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 16
-text = "Shield"
-
-[node name="ShieldButton" type="Button" parent="CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/ShieldUpgrade"]
-custom_minimum_size = Vector2(60, 0)
-layout_mode = 2
-text = "+"
-
-[node name="MapUpgrade" type="HBoxContainer" parent="CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer"]
-layout_mode = 2
-
-[node name="MapLabel" type="Label" parent="CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/MapUpgrade"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 16
-text = "Map"
-
-[node name="MapButton" type="Button" parent="CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/MapUpgrade"]
-custom_minimum_size = Vector2(60, 0)
-layout_mode = 2
-text = "+"
-
 [node name="ReturnButton" type="Button" parent="."]
 layout_mode = 1
 anchors_preset = 3
@@ -398,9 +357,9 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 8.0
+offset_left = 10.0
 offset_top = -168.0
-offset_right = -12.0
+offset_right = -10.0
 offset_bottom = -64.0
 grow_horizontal = 2
 grow_vertical = 0
