@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://brlb1dovhnoxo"]
+[gd_scene load_steps=2 format=3 uid="uid://brlb1dovhnoxo"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_item_panel"]
 bg_color = Color(0.12, 0.12, 0.15, 0.9)
@@ -14,7 +14,6 @@ corner_radius_bottom_left = 6
 
 [node name="ShopItem" type="Panel"]
 custom_minimum_size = Vector2(72, 72)
-anchors_preset = 0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
@@ -22,16 +21,32 @@ size_flags_vertical = 3
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_item_panel")
 
-[node name="Icon" type="TextureRect" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="."]
+groups = [ "inventory_item" ]
+meta/item = null
+meta/inventory_index = -1
+mouse_filter = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 6.0
+offset_left = 5.0
 offset_top = 6.0
-offset_right = -6.0
-offset_bottom = -6.0
+offset_right = -5.0
+offset_bottom = -5.0
 grow_horizontal = 2
 grow_vertical = 2
-stretch_mode = 5
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Icon" type="TextureRect" parent="MarginContainer"]
+groups = [ "inventory_item" ]
+meta/item = null
+meta/inventory_index = -1
 mouse_filter = 2
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 2
+stretch_mode = 5

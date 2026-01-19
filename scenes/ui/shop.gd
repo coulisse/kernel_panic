@@ -111,7 +111,7 @@ func setup_ui():
 		item_node.set_meta("item", item)
 		item_node.gui_input.connect(_on_inventory_item_clicked.bind(item))
 
-		var icon = item_node.get_node("Icon")
+		var icon = item_node.get_node("MarginContainer/Icon")
 		icon.texture = item.sprite
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.add_to_group("inventory_item")  # So hover on icon still counts
@@ -218,21 +218,34 @@ func _get_drag_data(_at_position: Vector2):
 	var dragged_control = get_viewport().gui_get_hovered_control()
 	Log.debug("_get_drag_data - hovered control:", dragged_control)
 
-	# Check if dragging from inventory (TextureRect)
-	if dragged_control and dragged_control.is_in_group("inventory_item"):
-		if dragged_control.has_meta("item"):
-			dragged_item = dragged_control.get_meta("item")
-			if dragged_item == null:
-				Log.debug("Starting drag from inventory: missing item meta")
-				return null
-			dragged_from_inventory = true
-			dragged_slot_index = -1
+	# Cerca il nodo con gruppo/metadati risalendo la gerarchia
+	var inventory_node = dragged_control
+	while inventory_node and not (inventory_node.is_in_group("inventory_item") and inventory_node.has_meta("item")):
+		inventory_node = inventory_node.get_parent()
 
-			Log.debug("Starting drag from inventory:", dragged_item.name)
-			var preview = _build_drag_preview(dragged_item.sprite, Vector2.ZERO)
-			set_drag_preview(preview)
-			_update_slots_indicator_for_item(dragged_item, true)
-			return {"item": dragged_item, "from_inventory": true}
+	if inventory_node and inventory_node.is_in_group("inventory_item") and inventory_node.has_meta("item"):
+		dragged_item = inventory_node.get_meta("item")
+		if dragged_item == null:
+			Log.debug("Starting drag from inventory: missing item meta")
+			return null
+		dragged_from_inventory = true
+		dragged_slot_index = -1
+
+		Log.debug("Starting drag from inventory:", dragged_item.name)
+		# Usa una copia visuale del nodo ShopItem come drag preview
+		var preview = null
+		if inventory_node:
+			preview = inventory_node.duplicate()
+			# Rimuovi metadati che potrebbero interferire
+			preview.set_meta("item", null)
+			preview.set_meta("inventory_index", -1)
+			# Disabilita interazione
+			preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		else:
+			preview = _build_drag_preview(dragged_item.sprite, Vector2.ZERO)
+		set_drag_preview(preview)
+		_update_slots_indicator_for_item(dragged_item, true)
+		return {"item": dragged_item, "from_inventory": true}
 
 	# Check if dragging from weapon slot
 	for i in range(weapon_slots.size()):
@@ -313,6 +326,10 @@ func _drop_data(_at_position: Vector2, data):
 			Log.debug("Detected drop on inventory")
 
 	# Handle drop
+	# DEBUG: log data dictionary per vendita
+	if not data.get("from_inventory", false) and dropping_to_inventory:
+		Log.debug("DEBUG: drop_data (vendita) data=", data)
+
 	if data.get("from_inventory", false) and drop_slot_index >= 0:
 		var item = data.get("item")
 		if item:

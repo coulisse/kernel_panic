@@ -135,7 +135,7 @@ func _get_drag_data(at_position: Vector2) -> Variant:
 	preview.modulate = Color(1, 1, 1, 0.7)
 	set_drag_preview(preview)
 
-	return {"weapon": equipped_weapon, "from_slot": slot_index}
+	return {"item": equipped_weapon, "slot_index": slot_index}
 
 
 func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
