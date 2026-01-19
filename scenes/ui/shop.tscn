@@ -1,10 +1,18 @@
-[gd_scene load_steps=10 format=3 uid="uid://c2ojdgxvh8lry"]
+[gd_scene load_steps=12 format=3 uid="uid://c2ojdgxvh8lry"]
 
 [ext_resource type="Script" uid="uid://docnpcs776rgu" path="res://scenes/ui/shop.gd" id="1_shop"]
 [ext_resource type="Texture2D" uid="uid://bpnhqj5a5o0ky" path="res://assets/sprites/player.png" id="2_player"]
 [ext_resource type="Shader" uid="uid://kmxu8gnm2ccu" path="res://scenes/ui/player_shadow_shop.gdshader" id="3_shadow_shop"]
 [ext_resource type="Shader" uid="uid://c6gtjh5gnau52" path="res://scenes/ui/player_shine_shop.gdshader" id="4_shine_shop"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shop_weapon_slot.tscn" id="5_shop_weapon_slot"]
+[ext_resource type="Shader" uid="uid://dnnh1at5vmr1w" path="res://shaders/cga_palette1.gdshader" id="6_atewb"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mk32u"]
+shader = ExtResource("6_atewb")
+shader_parameter/pixel_size = 4.0
+shader_parameter/scanline_intensity = 0.5
+shader_parameter/scanline_spacing = 2.0
+shader_parameter/phosphor_glow = 0.4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.12, 0.12, 0.18, 0.92)
@@ -44,6 +52,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_shop")
+
+[node name="CGA_PAL_1" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="CGA_PAL_1"]
+material = SubResource("ShaderMaterial_mk32u")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Background" type="ColorRect" parent="."]
 visible = false
@@ -93,10 +113,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -224.0
+offset_left = -360.0
 offset_top = -272.0
-offset_right = 216.0
-offset_bottom = 168.0
+offset_right = 80.0
+offset_bottom = 280.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -245,10 +265,10 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -248.0
+offset_left = -536.0
 offset_top = -272.0
-offset_right = -8.0
-offset_bottom = 168.0
+offset_right = -268.0
+offset_bottom = 280.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
@@ -298,7 +318,7 @@ anchor_bottom = 0.5
 offset_left = 16.0
 offset_top = -272.0
 offset_right = 256.0
-offset_bottom = 168.0
+offset_bottom = 280.0
 grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -335,32 +355,16 @@ theme_override_constants/separation = 15
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 
-[node name="ReturnButton" type="Button" parent="."]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -140.0
-offset_top = -60.0
-offset_right = -20.0
-offset_bottom = -20.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_font_sizes/font_size = 18
-text = "RETURN"
-
 [node name="DescriptionPanel" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = -168.0
+offset_left = 1032.0
+offset_top = -632.0
 offset_right = -10.0
-offset_bottom = -64.0
+offset_bottom = -80.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -391,7 +395,24 @@ theme_override_font_sizes/font_size = 14
 text = "Select an  item to see details."
 autowrap_mode = 2
 
+[node name="ReturnButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -140.0
+offset_top = -60.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 18
+text = "RETURN"
+
 [node name="ConfirmationDialog" type="ConfirmationDialog" parent="."]
+oversampling_override = 1.0
 title = "Confirm Action"
 size = Vector2i(400, 150)
 popup_window = true
