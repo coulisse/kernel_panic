@@ -37,6 +37,7 @@ var core_upgrades_container = $CoreUpgradesPanel/MarginContainer/VBoxContainer/C
 @onready var return_button = $ReturnButton
 @onready var confirmation_dialog = $ConfirmationDialog
 @onready var description_label = $DescriptionPanel/MarginContainer/VBoxContainer/DescriptionLabel
+@onready var name_label = $DescriptionPanel/MarginContainer/VBoxContainer/Header/Label
 
 # Drag and drop state
 var dragged_item: ItemData = null
@@ -137,7 +138,8 @@ func update_credits_display():
 
 
 func _set_default_description():
-	description_label.text = "Select an item to see details."
+	description_label.text = "ITEM DESCRIPTION"
+	name_label.text = ""
 
 
 func _update_description_for_item(item: ItemData):
@@ -146,35 +148,53 @@ func _update_description_for_item(item: ItemData):
 		return
 	var text := ""
 	
-	# Base Info properties (exclude category and sprite)
-	var base_props = ["name", "description"]
-	for prop in base_props:
-		text += _format_property_name(prop) + ": " + str(item.get(prop)) + "\n"
+	Log.debug("_update_description_for_item called with item:", item, "class:", item.get_class())
 	
-	# Economy properties
-	var economy_props = ["price", "is_sellable", "upgrade_cost_base"]
-	for prop in economy_props:
-		text += _format_property_name(prop) + ": " + str(item.get(prop)) + "\n"
+	name_label.text = item.name
 	
-	# Limits properties
-	var limit_props = ["max_upgrade_levels"]
-	for prop in limit_props:
-		text += _format_property_name(prop) + ": " + str(item.get(prop)) + "\n"
+	# Dynamically extract properties
+	var excluded_props = ["category", "sprite", "name"]
+	var base_props = []
+	var specific_props = []
 	
-	# Type-specific attributes
-	if item is ItemDataWeapon:
-		var w := item as ItemDataWeapon
-		text += "\n"
-		var weapon_props = ["parallel_shot_number", "base_damage", "base_fire_rate", "mount_points", "fire_direction"]
-		for prop in weapon_props:
-			text += _format_property_name(prop) + ": " + str(w.get(prop)) + "\n"
-	elif item is ItemDataCore:
-		var c := item as ItemDataCore
-		text += "\n"
-		var core_props = ["core_type", "bonus_value", "is_stackable", "max_level"]
-		for prop in core_props:
-			text += _format_property_name(prop) + ": " + str(c.get(prop)) + "\n"
+	# Get base properties from ItemData
+	var base_item = ItemData.new()
+	var base_prop_list = base_item.get_property_list()
+	var base_prop_names = []
+	for prop in base_prop_list:
+		if prop["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			base_prop_names.append(prop["name"])
 	
+	var prop_list = item.get_property_list()
+	Log.debug("prop_list size:", prop_list.size())
+	
+	for prop in prop_list:
+		if prop["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not prop["name"] in excluded_props:
+			if prop["name"] in base_prop_names:
+				base_props.append(prop["name"])
+			else:
+				specific_props.append(prop["name"])
+	
+	Log.debug("base_props:", base_props)
+	Log.debug("specific_props:", specific_props)
+	
+	# Display base properties
+	if base_props.size() > 0:
+		for prop in base_props:
+			var value = item.get(prop)
+			if value != null and str(value) != "" and str(value) != "<null>":
+				text += _format_property_name(prop) + ": " + str(value) + "\n"
+	
+	# Display specific properties
+	if specific_props.size() > 0:
+		if base_props.size() > 0:
+			text += "\n"
+		for prop in specific_props:
+			var value = item.get(prop)
+			if value != null and str(value) != "" and str(value) != "<null>":
+				text += _format_property_name(prop) + ": " + str(value) + "\n"
+	
+	Log.debug("final text:", text)
 	description_label.text = text
 
 
@@ -661,16 +681,7 @@ func _on_upgrade_map():
 
 
 func upgrade_core(type: String):
-	var current_level = core_upgrades[type]["level"]
-	var upgrade_cost = 0
-
-	match type:
-		"speed":
-			upgrade_cost = 50 * (current_level + 1)
-		"shield":
-			upgrade_cost = 75 * (current_level + 1)
-		"map":
-			upgrade_cost = 200
+	var upgrade_cost = _get_core_upgrade_cost(type)
 
 	if player_credits >= upgrade_cost:
 		player_credits -= upgrade_cost
@@ -712,18 +723,13 @@ func _core_type_key(t: ItemDataCore.CoreType) -> String:
 		_:
 			return "unknown"
 
-func _get_core_upgrade_cost(type_key: String, current_level: int) -> int:
-	match type_key:
-		"speed":
-			return 50 * (current_level + 1)
-		"shield":
-			return 75 * (current_level + 1)
-		"map":
-			return 200
-		"sensor":
-			return 60 * (current_level + 1)
-		_:
-			return 0
+func _get_core_upgrade_cost(type_key: String) -> int:
+	# Find the corresponding core item
+	for core_item in core_items:
+		var tk = _core_type_key(core_item.core_type)
+		if tk == type_key:
+			return core_item.upgrade_cost_base
+	return 0
 
 # Ensure core_upgrades max levels reflect values from buyable core items
 func _sync_core_max_levels_from_items():
@@ -742,12 +748,12 @@ func _populate_core_items_ui():
 
 	for core_item in core_items:
 		var row = HBoxContainer.new()
-		var name_label = Label.new()
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.text = core_item.name if core_item.name != "" else _core_type_key(core_item.core_type).capitalize()
-		name_label.tooltip_text = core_item.description + "\nPrice: " + str(core_item.price) + " kb"
-		name_label.mouse_filter = Control.MOUSE_FILTER_STOP
-		name_label.gui_input.connect(_on_core_item_label_clicked.bind(core_item))
+		var item_name_label = Label.new()
+		item_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		item_name_label.text = core_item.name if core_item.name != "" else _core_type_key(core_item.core_type).capitalize()
+		item_name_label.tooltip_text = core_item.description + "\nPrice: " + str(core_item.price) + " kb"
+		item_name_label.mouse_filter = Control.MOUSE_FILTER_STOP
+		item_name_label.gui_input.connect(_on_core_item_label_clicked.bind(core_item))
 
 		var btn = Button.new()
 		btn.custom_minimum_size = Vector2(60, 0)
@@ -761,7 +767,7 @@ func _populate_core_items_ui():
 		btn.text = "OWNED" if tk == "map" and lvl > 0 else "+" + str(lvl) + "/" + str(max_lvl)
 		btn.pressed.connect(_on_dynamic_core_upgrade_pressed.bind(tk, core_item.name))
 
-		row.add_child(name_label)
+		row.add_child(item_name_label)
 		row.add_child(btn)
 		container.add_child(row)
 
@@ -769,7 +775,7 @@ func _on_dynamic_core_upgrade_pressed(type_key: String, display_name: String):
 	var current_level = core_upgrades[type_key]["level"]
 	var max_level = core_upgrades[type_key]["max_level"]
 	if current_level < max_level:
-		var upgrade_cost = _get_core_upgrade_cost(type_key, current_level)
+		var upgrade_cost = _get_core_upgrade_cost(type_key)
 		show_confirmation(
 			"Upgrade " + display_name + " to level " + str(current_level + 1) + " for " + str(upgrade_cost) + " kb?",
 			"upgrade_core",
@@ -831,7 +837,7 @@ func _on_inventory_item_clicked(event: InputEvent, item: ItemData):
 			_update_slots_indicator_for_item(item, true)
 			_update_description_for_item(item)
 
-func _on_weapon_slot_clicked(weapon_data: ItemDataWeapon, slot_index: int):
+func _on_weapon_slot_clicked(weapon_data: ItemDataWeapon):
 	# Update description when clicking on a weapon slot
 	_update_description_for_item(weapon_data)
 
