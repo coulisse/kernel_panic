@@ -1,7 +1,4 @@
 extends Panel
-
-# Weapon slot for shop UI - represents a mount point on the spaceship
-
 signal upgrade_fire_rate_requested(slot_index: int)
 signal upgrade_damage_requested(slot_index: int)
 signal weapon_equipped(weapon_data: ItemDataWeapon, slot_index: int)
@@ -64,10 +61,9 @@ func clear_weapon():
 func can_accept_weapon(weapon: ItemDataWeapon) -> bool:
 	if not weapon:
 		return false
-	# Allow BOTH_SIDES weapons to fit LEFT or RIGHT slots
-	if weapon.mount_point == ItemDataWeapon.Mount.BOTH_SIDES:
-		return mount_point == ItemDataWeapon.Mount.LEFT or mount_point == ItemDataWeapon.Mount.RIGHT
-	return weapon.mount_point == mount_point
+	if not weapon.mount_points:
+		return false
+	return mount_point in weapon.mount_points
 
 
 func _set_led_color(c: Color):

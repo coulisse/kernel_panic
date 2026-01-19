@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="ItemDataWeapon" load_steps=3 format=3 uid="uid://cbq27pvh52u6i"]
 
 [ext_resource type="Script" uid="uid://cjde0b8f3qr7d" path="res://scenes/items/buyable/item_data_weapon.gd" id="1_6jvav"]
-[ext_resource type="Texture2D" uid="uid://yavs56hca7a8" path="res://assets/sprites/vulcan.png" id="2_6jvav"]
+[ext_resource type="Texture2D" uid="uid://6wqt08n8x1ra" path="res://assets/sprites/vulcan.png" id="2_6jvav"]
 
 [resource]
 script = ExtResource("1_6jvav")
-mount_point = 4
+mount_points = Array[int]([0, 2])
 name = "Vulcan"
 sprite = ExtResource("2_6jvav")
 price = 1000

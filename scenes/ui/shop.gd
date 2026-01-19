@@ -165,7 +165,7 @@ func _update_description_for_item(item: ItemData):
 	if item is ItemDataWeapon:
 		var w := item as ItemDataWeapon
 		text += "\n"
-		var weapon_props = ["parallel_shot_number", "base_damage", "base_fire_rate", "mount_point", "fire_direction"]
+		var weapon_props = ["parallel_shot_number", "base_damage", "base_fire_rate", "mount_points", "fire_direction"]
 		for prop in weapon_props:
 			text += _format_property_name(prop) + ": " + str(w.get(prop)) + "\n"
 	elif item is ItemDataCore:
@@ -810,6 +810,7 @@ func _can_mount_item_in_slot(item: ItemData, slot_index: int) -> bool:
 
 	var weapon = item as ItemDataWeapon
 	var slot = weapon_slots[slot_index]
+	# La compatibilità ora è gestita da can_accept_weapon che usa mount_points
 	return slot.can_accept_weapon(weapon)
 
 

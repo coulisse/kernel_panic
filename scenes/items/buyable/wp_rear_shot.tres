@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_e2ove")
-mount_point = 2
+mount_points = Array[int]([2])
 fire_direction = 4
 name = "Rear shot"
 sprite = ExtResource("2_doa8c")

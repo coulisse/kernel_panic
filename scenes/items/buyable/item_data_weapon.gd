@@ -1,7 +1,7 @@
 extends ItemData
 class_name ItemDataWeapon
 
-enum Mount { FRONT, RIGHT, REAR, LEFT, BOTH_SIDES }
+enum Mount { FRONT, RIGHT, REAR, LEFT }
 enum Direction { N, NE, E, SE, S, SW, W, NW, SPREAD3, CIRCLE }
 
 @export_group("Base Stats")
@@ -10,5 +10,5 @@ enum Direction { N, NE, E, SE, S, SW, W, NW, SPREAD3, CIRCLE }
 @export_range(0.1, 10.0) var base_fire_rate: float = 1.0  # Userei float per il tempo tra colpi
 
 @export_group("Weapon Config")
-@export var mount_point: Mount = Mount.FRONT
+@export var mount_points: Array[Mount] = [Mount.FRONT]
 @export var fire_direction: Direction = Direction.N

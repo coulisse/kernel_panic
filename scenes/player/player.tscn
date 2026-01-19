@@ -18,6 +18,7 @@ streams_count = 1
 stream_0/stream = ExtResource("5_p47bc")
 
 [node name="Player" type="CharacterBody2D"]
+rotation = -1.5707964
 script = ExtResource("1_dovo2")
 
 [node name="Camera2D" type="Camera2D" parent="."]

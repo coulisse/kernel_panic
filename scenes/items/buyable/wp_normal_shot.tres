@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_ynlj2")
+mount_points = Array[int]([3, 1])
 name = "Normal Shot"
 sprite = ExtResource("2_1f0nd")
 description = "Normal shot"
