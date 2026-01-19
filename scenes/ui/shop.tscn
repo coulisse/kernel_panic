@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://c2ojdgxvh8lry"]
+[gd_scene load_steps=13 format=3 uid="uid://c2ojdgxvh8lry"]
 
 [ext_resource type="Script" uid="uid://docnpcs776rgu" path="res://scenes/ui/shop.gd" id="1_shop"]
 [ext_resource type="Texture2D" uid="uid://bpnhqj5a5o0ky" path="res://assets/sprites/player.png" id="2_player"]
@@ -6,6 +6,7 @@
 [ext_resource type="Shader" uid="uid://c6gtjh5gnau52" path="res://scenes/ui/player_shine_shop.gdshader" id="4_shine_shop"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shop_weapon_slot.tscn" id="5_shop_weapon_slot"]
 [ext_resource type="Shader" uid="uid://dnnh1at5vmr1w" path="res://shaders/cga_palette1.gdshader" id="6_atewb"]
+[ext_resource type="Theme" uid="uid://bxltl42px6gps" path="res://scenes/ui/main_theme.tres" id="7_mk32u"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mk32u"]
 shader = ExtResource("6_atewb")
@@ -415,6 +416,9 @@ text = "RETURN"
 oversampling_override = 1.0
 title = "Confirm Action"
 size = Vector2i(400, 150)
+unresizable = true
+borderless = true
 popup_window = true
+theme = ExtResource("7_mk32u")
 dialog_text = "Are you sure?"
 dialog_autowrap = true

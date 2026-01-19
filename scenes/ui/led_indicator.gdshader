@@ -23,5 +23,13 @@ void fragment() {
 
     vec3 off_color = vec3(0.15, 0.15, 0.15);
     vec3 col = mix(off_color, led_color.rgb, intensity);
+
+    // Draw a small white square (2x2 px in UV space) in the top-left, but shifted 2px down and right
+    // For a 16x16 LED, 2px = 0.125 in UV. Original: [0.08, 0.20], shifted: [0.205, 0.325]
+    // Show white square only if led is not off (not gray)
+    bool led_is_on = length(led_color.rgb - vec3(0.2, 0.2, 0.2)) > 0.05;
+    if (led_is_on && uv.x > 0.205 && uv.x < 0.325 && uv.y > 0.205 && uv.y < 0.325) {
+        col = vec3(1.0, 1.0, 1.0);
+    }
     COLOR = vec4(col, 1.0);
 }

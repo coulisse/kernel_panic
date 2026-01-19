@@ -113,12 +113,12 @@ func _on_damage_button_pressed():
 
 func _on_slot_gui_input(event: InputEvent):
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if equipped_weapon:
-			slot_clicked.emit(equipped_weapon, slot_index)
+			if equipped_weapon:
+				slot_clicked.emit(slot_index)
 
 
 # Drag and drop support
-func _get_drag_data(at_position: Vector2) -> Variant:
+func _get_drag_data(_at_position: Vector2) -> Variant:
 	if not equipped_weapon:
 		return null
 
@@ -134,7 +134,7 @@ func _get_drag_data(at_position: Vector2) -> Variant:
 	return {"item": equipped_weapon, "slot_index": slot_index}
 
 
-func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
+func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	if not data is Dictionary:
 		return false
 
@@ -145,7 +145,7 @@ func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 	return false
 
 
-func _drop_data(at_position: Vector2, data: Variant):
+func _drop_data(_at_position: Vector2, data: Variant):
 	if not data is Dictionary or not "weapon" in data:
 		return
 

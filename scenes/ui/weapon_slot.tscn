@@ -1,6 +1,5 @@
-[gd_scene load_steps=5 format=3 uid="uid://cqb21e2721npk"]
+[gd_scene load_steps=4 format=3 uid="uid://cqb21e2721npk"]
 
-[ext_resource type="Script" path="res://scenes/ui/weapon_slot.gd" id="1_weapon_slot"]
 [ext_resource type="Shader" uid="uid://ck60l15l5sryn" path="res://scenes/ui/led_indicator.gdshader" id="2_led_shader"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot"]
@@ -27,7 +26,6 @@ custom_minimum_size = Vector2(90, 90)
 offset_right = 90.0
 offset_bottom = 90.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
-script = ExtResource("1_weapon_slot")
 
 [node name="AvailabilityIndicator" type="ColorRect" parent="."]
 material = SubResource("ShaderMaterial_led")

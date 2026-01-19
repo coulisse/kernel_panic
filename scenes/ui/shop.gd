@@ -89,7 +89,7 @@ func load_available_items():
 	# Sync core max levels from loaded core items
 	_sync_core_max_levels_from_items()
 
-	Log.debug("Loaded ", available_items.size(), " items")
+
 
 
 func setup_ui():
@@ -119,10 +119,7 @@ func setup_ui():
 		icon.set_meta("inventory_index", idx)
 		icon.set_meta("item", item)
 
-		# Add tooltip on container
-		item_node.tooltip_text = (
-			item.name + "\n" + item.description + "\nPrice: " + str(item.price) + " kb"
-		)
+
 
 		inventory_container.add_child(item_node)
 
@@ -138,8 +135,8 @@ func update_credits_display():
 
 
 func _set_default_description():
-	description_label.text = "ITEM DESCRIPTION"
-	name_label.text = ""
+	description_label.text = "Select an item to see description..."
+	name_label.text = "ITEM DESCRIPTION"
 
 
 func _update_description_for_item(item: ItemData):
@@ -148,15 +145,13 @@ func _update_description_for_item(item: ItemData):
 		return
 	var text := ""
 	
-	Log.debug("_update_description_for_item called with item:", item, "class:", item.get_class())
-	
 	name_label.text = item.name
-	
+
 	# Dynamically extract properties
 	var excluded_props = ["category", "sprite", "name"]
 	var base_props = []
 	var specific_props = []
-	
+
 	# Get base properties from ItemData
 	var base_item = ItemData.new()
 	var base_prop_list = base_item.get_property_list()
@@ -164,37 +159,27 @@ func _update_description_for_item(item: ItemData):
 	for prop in base_prop_list:
 		if prop["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			base_prop_names.append(prop["name"])
-	
+
 	var prop_list = item.get_property_list()
-	Log.debug("prop_list size:", prop_list.size())
-	
 	for prop in prop_list:
 		if prop["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not prop["name"] in excluded_props:
 			if prop["name"] in base_prop_names:
 				base_props.append(prop["name"])
 			else:
 				specific_props.append(prop["name"])
-	
-	Log.debug("base_props:", base_props)
-	Log.debug("specific_props:", specific_props)
-	
+
 	# Display base properties
 	if base_props.size() > 0:
 		for prop in base_props:
-			var value = item.get(prop)
-			if value != null and str(value) != "" and str(value) != "<null>":
-				text += _format_property_name(prop) + ": " + str(value) + "\n"
-	
+			text = _add_property_to_text(text, prop, item)
+
 	# Display specific properties
 	if specific_props.size() > 0:
 		if base_props.size() > 0:
 			text += "\n"
 		for prop in specific_props:
-			var value = item.get(prop)
-			if value != null and str(value) != "" and str(value) != "<null>":
-				text += _format_property_name(prop) + ": " + str(value) + "\n"
-	
-	Log.debug("final text:", text)
+			text = _add_property_to_text(text, prop, item)
+
 	description_label.text = text
 
 
@@ -203,6 +188,13 @@ func _format_property_name(prop_name: String) -> String:
 	if formatted.length() > 0:
 		formatted = formatted[0].to_upper() + formatted.substr(1)
 	return formatted
+
+
+func _add_property_to_text(text: String, prop: String, item: ItemData) -> String:
+	var value = item.get(prop)
+	if value != null and str(value) != "" and str(value) != "<null>":
+		text += _format_property_name(prop) + ": " + str(value) + "\n"
+	return text
 
 
 func _build_drag_preview(texture: Texture2D, grab_pos: Vector2) -> Control:
@@ -228,15 +220,12 @@ func _build_drag_preview(texture: Texture2D, grab_pos: Vector2) -> Control:
 	preview_holder.custom_minimum_size = tex_size
 	preview_holder.size = tex_size
 
-	Log.debug(
-		"DRAG preview size:", tex_size, "grab_pos:", grab_pos, "centered offset:", tex_rect.position
-	)
+
 	return preview_holder
 
 
 func _get_drag_data(_at_position: Vector2):
 	var dragged_control = get_viewport().gui_get_hovered_control()
-	Log.debug("_get_drag_data - hovered control:", dragged_control)
 
 	# Cerca il nodo con gruppo/metadati risalendo la gerarchia
 	var inventory_node = dragged_control
@@ -246,12 +235,10 @@ func _get_drag_data(_at_position: Vector2):
 	if inventory_node and inventory_node.is_in_group("inventory_item") and inventory_node.has_meta("item"):
 		dragged_item = inventory_node.get_meta("item")
 		if dragged_item == null:
-			Log.debug("Starting drag from inventory: missing item meta")
 			return null
 		dragged_from_inventory = true
 		dragged_slot_index = -1
 
-		Log.debug("Starting drag from inventory:", dragged_item.name)
 		# Usa una copia visuale del nodo ShopItem come drag preview
 		var preview = null
 		if inventory_node:
@@ -276,13 +263,11 @@ func _get_drag_data(_at_position: Vector2):
 				dragged_from_inventory = false
 				dragged_slot_index = i
 
-				Log.debug("Starting drag from slot:", i, "item:", dragged_item.name)
 				var preview = _build_drag_preview(dragged_item.sprite, Vector2.ZERO)
 				set_drag_preview(preview)
 				_update_slots_indicator_for_item(dragged_item, false)
 				return {"item": dragged_item, "from_inventory": false, "slot_index": i}
 
-	Log.debug("No valid drag source found")
 	return null
 
 
@@ -291,7 +276,6 @@ func _can_drop_data(_at_position: Vector2, data) -> bool:
 		return false
 
 	var hovered = get_viewport().gui_get_hovered_control()
-	Log.debug("_can_drop_data - hovered:", hovered)
 
 	# Allow drop on weapon slots
 	for slot in weapon_slots:
@@ -299,22 +283,17 @@ func _can_drop_data(_at_position: Vector2, data) -> bool:
 			# Check if we have a dragged item and if it can be mounted here
 			var slot_index = weapon_slots.find(slot)
 			if dragged_item and not _can_mount_item_in_slot(dragged_item, slot_index):
-				Log.debug("Cannot drop: item mount point incompatible with slot")
 				return false
-			Log.debug("Can drop: valid slot")
 			return true
 
 	# Allow drop on inventory container or its children
 	if inventory_container == hovered or (hovered and inventory_container.is_ancestor_of(hovered)):
-		Log.debug("Can drop: inventory area")
 		return true
 
 	# Allow drop anywhere in the Shop control itself
 	if hovered == self or (hovered and is_ancestor_of(hovered)):
-		Log.debug("Can drop: shop area")
 		return true
 
-	Log.debug("Cannot drop here:", hovered)
 	return false
 
 
@@ -333,7 +312,6 @@ func _drop_data(_at_position: Vector2, data):
 		var slot = weapon_slots[i]
 		if slot == hovered or (hovered and slot.is_ancestor_of(hovered)):
 			drop_slot_index = i
-			Log.debug("Detected drop on slot:", i)
 			break
 
 	# Check if hovering over inventory
@@ -343,24 +321,18 @@ func _drop_data(_at_position: Vector2, data):
 			or (hovered and inventory_container.is_ancestor_of(hovered))
 		):
 			dropping_to_inventory = true
-			Log.debug("Detected drop on inventory")
 
 	# Handle drop
 	# DEBUG: log data dictionary per vendita
-	if not data.get("from_inventory", false) and dropping_to_inventory:
-		Log.debug("DEBUG: drop_data (vendita) data=", data)
+	# (empty if block removed)
 
 	if data.get("from_inventory", false) and drop_slot_index >= 0:
 		var item = data.get("item")
 		if item:
 			# Check if item can be mounted in this slot
 			if not _can_mount_item_in_slot(item, drop_slot_index):
-				Log.debug(
-					"Cannot mount ", item.name, " in slot ", drop_slot_index, " - wrong mount point"
-				)
 				return
 
-			Log.debug("Buying item to slot:", drop_slot_index)
 			if equipped_weapons[drop_slot_index] == null:
 				show_confirmation(
 					"Buy " + item.name + " for " + str(item.price) + " kb?",
@@ -378,7 +350,6 @@ func _drop_data(_at_position: Vector2, data):
 		var item = data.get("item")
 		var slot_idx = data.get("slot_index", -1)
 		if item and slot_idx >= 0:
-			Log.debug("Selling item from slot:", slot_idx)
 			var sell_price = calculate_sell_price(item)
 			show_confirmation(
 				"Sell " + item.name + " for " + str(sell_price) + " kb?",
@@ -389,7 +360,6 @@ func _drop_data(_at_position: Vector2, data):
 	elif not data.get("from_inventory", false) and drop_slot_index >= 0:
 		var from_slot = data.get("slot_index", -1)
 		if from_slot >= 0 and from_slot != drop_slot_index:
-			Log.debug("Moving weapon from", from_slot, "to", drop_slot_index)
 			show_confirmation(
 				"Move weapon to this slot?",
 				"move_weapon",
@@ -625,61 +595,6 @@ func upgrade_weapon_damage(slot_index: int):
 		Log.debug("Not enough credits for upgrade!")
 
 
-func _on_upgrade_speed():
-	var current_level = core_upgrades["speed"]["level"]
-	var max_level = core_upgrades["speed"]["max_level"]
-
-	if current_level < max_level:
-		var upgrade_cost = 50 * (current_level + 1)  # Increasing cost
-		show_confirmation(
-			(
-				"Upgrade speed to level "
-				+ str(current_level + 1)
-				+ " for "
-				+ str(upgrade_cost)
-				+ " kb?"
-			),
-			"upgrade_core",
-			{"type": "speed"}
-		)
-	else:
-		Log.debug("Speed already at max level")
-
-
-func _on_upgrade_shield():
-	var current_level = core_upgrades["shield"]["level"]
-	var max_level = core_upgrades["shield"]["max_level"]
-
-	if current_level < max_level:
-		var upgrade_cost = 75 * (current_level + 1)  # Increasing cost
-		show_confirmation(
-			(
-				"Upgrade shield to level "
-				+ str(current_level + 1)
-				+ " for "
-				+ str(upgrade_cost)
-				+ " kb?"
-			),
-			"upgrade_core",
-			{"type": "shield"}
-		)
-	else:
-		Log.debug("Shield already at max level")
-
-
-func _on_upgrade_map():
-	var current_level = core_upgrades["map"]["level"]
-	var max_level = core_upgrades["map"]["max_level"]
-
-	if current_level < max_level:
-		var upgrade_cost = 200  # One-time cost for map
-		show_confirmation(
-			"Purchase map for " + str(upgrade_cost) + " kb?", "upgrade_core", {"type": "map"}
-		)
-	else:
-		Log.debug("Map already purchased")
-
-
 func upgrade_core(type: String):
 	var upgrade_cost = _get_core_upgrade_cost(type)
 
@@ -820,8 +735,6 @@ func _can_mount_item_in_slot(item: ItemData, slot_index: int) -> bool:
 	return slot.can_accept_weapon(weapon)
 
 
-func _restore_inventory_mouse_filters():
-	pass
 
 
 func _on_inventory_item_clicked(event: InputEvent, item: ItemData):
@@ -837,8 +750,9 @@ func _on_inventory_item_clicked(event: InputEvent, item: ItemData):
 			_update_slots_indicator_for_item(item, true)
 			_update_description_for_item(item)
 
-func _on_weapon_slot_clicked(weapon_data: ItemDataWeapon):
+func _on_weapon_slot_clicked(slot_index: int):
 	# Update description when clicking on a weapon slot
+	var weapon_data = equipped_weapons[slot_index]
 	_update_description_for_item(weapon_data)
 
 
