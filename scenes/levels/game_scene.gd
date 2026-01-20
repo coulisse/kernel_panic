@@ -499,7 +499,10 @@ func open_shop() -> void:
 	_shop_instance = _shop_scene.instantiate() as Control
 	_shop_instance.player = p_node 
 	canvas_layer.add_child(_shop_instance)
+	_shop_instance.set_money(p_node.total_data_money)
 	await _shop_instance.shop_closed
+	p_node.total_data_money = _shop_instance.get_money()
+	p_node._sync_ui()
 	_shop_instance.queue_free()
 	_shop_instance = null
 	_shop_is_open = false

@@ -22,6 +22,16 @@ var core_upgrades: Dictionary = {
 }
 
 var player: CharacterBody2D  
+var _current_money: int = 1000  # Monete interne al shop
+
+# Metodo per impostare le monete iniziali
+func set_money(amount: int):
+	_current_money = amount
+	update_credits_display()
+
+# Metodo per ottenere le monete finali
+func get_money() -> int:
+	return _current_money  
 
 # UI References
 @onready var weapon_slots: Array = [
@@ -136,7 +146,7 @@ func setup_ui():
 
 
 func update_credits_display():
-	credits_label.text = str(player.total_data_money) + " kb"
+	credits_label.text = str(_current_money) + " kb"
 
 
 func _set_default_description():
@@ -407,8 +417,8 @@ func _on_confirmation_canceled():
 
 
 func buy_item_to_slot(slot_index: int, item: ItemData):
-	if player.total_data_money >= item.price:
-		player.total_data_money -= item.price
+	if _current_money >= item.price:
+		_current_money -= item.price
 		equipped_weapons[slot_index] = item
 		# Reset upgrades for new weapon
 		weapon_upgrades[slot_index] = {"fire_rate_level": 0, "damage_level": 0, "energy_used": 0}
@@ -427,7 +437,7 @@ func buy_item_to_slot(slot_index: int, item: ItemData):
 
 func sell_weapon_to_inventory(weapon_data: ItemData, slot_index: int):
 	var sell_price = calculate_sell_price(weapon_data)
-	player.total_data_money += sell_price
+	_current_money += sell_price
 	equipped_weapons[slot_index] = null
 	# Reset upgrades when selling
 	weapon_upgrades[slot_index] = {"fire_rate_level": 0, "damage_level": 0, "energy_used": 0}
@@ -563,8 +573,8 @@ func upgrade_weapon_fire_rate(slot_index: int):
 	var current_level = weapon_upgrades[slot_index]["fire_rate_level"]
 	var upgrade_cost = weapon.upgrade_cost_base * (current_level + 1)
 
-	if player.total_data_money >= upgrade_cost:
-		player.total_data_money -= upgrade_cost
+	if _current_money >= upgrade_cost:
+		_current_money -= upgrade_cost
 		weapon_upgrades[slot_index]["fire_rate_level"] += 1
 		weapon_upgrades[slot_index]["energy_used"] += 2
 		update_credits_display()
@@ -584,8 +594,8 @@ func upgrade_weapon_damage(slot_index: int):
 	var current_level = weapon_upgrades[slot_index]["damage_level"]
 	var upgrade_cost = weapon.upgrade_cost_base * (current_level + 1)
 
-	if player.total_data_money >= upgrade_cost:
-		player.total_data_money -= upgrade_cost
+	if _current_money >= upgrade_cost:
+		_current_money -= upgrade_cost
 		weapon_upgrades[slot_index]["damage_level"] += 1
 		weapon_upgrades[slot_index]["energy_used"] += 2
 		update_credits_display()
@@ -603,8 +613,8 @@ func upgrade_weapon_damage(slot_index: int):
 func upgrade_core(type: String):
 	var upgrade_cost = _get_core_upgrade_cost(type)
 
-	if player.total_data_money >= upgrade_cost:
-		player.total_data_money -= upgrade_cost
+	if _current_money >= upgrade_cost:
+		_current_money -= upgrade_cost
 		core_upgrades[type]["level"] += 1
 		update_credits_display()
 		update_core_display()
@@ -721,7 +731,7 @@ func _update_slots_indicator_for_item(item: ItemData, from_inventory: bool):
 		var compatible = slot.can_accept_weapon(weapon)
 		var enough = true
 		if from_inventory:
-			enough = player.total_data_money >= weapon.price
+			enough = _current_money >= weapon.price
 		slot.set_indicator_by_flags(compatible, enough)
 
 
