@@ -42,6 +42,13 @@ func load_level(index: int) -> bool:
 		return false
 
 	current_level_index = index
+	
+	if current_level_index > 0:
+		Log.debug("opening shop...")
+		if parent_node.has_method("open_shop"):
+			await parent_node.open_shop()
+
+	
 	active_level = levels[index]
 
 	# Delega al parent per fare il setup del livello

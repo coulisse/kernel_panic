@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bpnhqj5a5o0ky" path="res://assets/sprites/player.png" id="2_player"]
 [ext_resource type="Shader" uid="uid://kmxu8gnm2ccu" path="res://scenes/ui/player_shadow_shop.gdshader" id="3_shadow_shop"]
 [ext_resource type="Shader" uid="uid://c6gtjh5gnau52" path="res://scenes/ui/player_shine_shop.gdshader" id="4_shine_shop"]
-[ext_resource type="PackedScene" path="res://scenes/ui/shop_weapon_slot.tscn" id="5_shop_weapon_slot"]
+[ext_resource type="PackedScene" uid="uid://dwt5aarbtiv22" path="res://scenes/ui/shop_weapon_slot.tscn" id="5_shop_weapon_slot"]
 [ext_resource type="Shader" uid="uid://dnnh1at5vmr1w" path="res://shaders/cga_palette1.gdshader" id="6_atewb"]
 [ext_resource type="Theme" uid="uid://bxltl42px6gps" path="res://scenes/ui/main_theme.tres" id="7_mk32u"]
 
@@ -67,7 +67,6 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Background" type="ColorRect" parent="."]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

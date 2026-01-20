@@ -9,6 +9,7 @@ var static_body: StaticBody2D
 # Managers dictionary - initialized by GameBootstrapper
 var managers: Dictionary = {}
 
+
 # Color scheme for current level
 var current_color_scheme: ColorScheme
 
@@ -17,6 +18,11 @@ var world_fill_color: Color = Color.WHITE
 
 # World mode corrente
 var current_world_mode: int = 0
+
+# Shop 
+var _shop_scene: PackedScene
+var _shop_instance: Control = null
+var _shop_is_open: bool = false
 
 @onready var touch_controls = $MobileControls
 @onready var nav_region = $NavigationRegion2D
@@ -38,6 +44,7 @@ func _ready():
 	# Initialize managers via bootstrapper
 	var bootstrapper = GameBootstrapper.new()
 	managers = bootstrapper.initialize(self, map_size)
+	_shop_scene = bootstrapper.shop_scene
 
 	managers["level"].generate_levels_from_settings()
 	await managers["level"].load_level(0)
@@ -478,3 +485,22 @@ func create_8_borders() -> void:
 # Funzione helper per creare Vector2 nel codice
 func vec2(x: float, y: float) -> Vector2:
 	return Vector2(x, y)
+
+
+
+func open_shop() -> void:
+	if _shop_is_open:
+		return
+
+	_shop_is_open = true
+	get_tree().paused = true
+	var canvas_layer = CanvasLayer.new()
+	add_child(canvas_layer)
+	_shop_instance = _shop_scene.instantiate() as Control
+	_shop_instance.player = p_node 
+	canvas_layer.add_child(_shop_instance)
+	await _shop_instance.shop_closed
+	_shop_instance.queue_free()
+	_shop_instance = null
+	_shop_is_open = false
+	get_tree().paused = false

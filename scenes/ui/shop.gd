@@ -8,7 +8,6 @@ const SHOP_ITEM_SCENE = preload("res://scenes/ui/shop_item.tscn")
 
 # Shop data
 var available_items: Array[ItemData] = []
-var player_credits: int = 1000  # Starting credits for testing
 var equipped_weapons: Array = []  # Will hold weapon data for each slot
 var inventory_items: Array[ItemData] = []  # All items loaded (legacy)
 var weapon_items: Array[ItemDataWeapon] = []  # Buyable weapons for right panel
@@ -21,6 +20,8 @@ var core_upgrades: Dictionary = {
 	"map": {"level": 0, "max_level": 1},  # Map is one-time purchase
 	"sensor": {"level": 0, "max_level": 3}
 }
+
+var player: CharacterBody2D  
 
 # UI References
 @onready var weapon_slots: Array = [
@@ -39,11 +40,13 @@ var core_upgrades_container = $CoreUpgradesPanel/MarginContainer/VBoxContainer/C
 @onready var description_label = $DescriptionPanel/MarginContainer/VBoxContainer/DescriptionLabel
 @onready var name_label = $DescriptionPanel/MarginContainer/VBoxContainer/Header/Label
 
+
 # Drag and drop state
 var dragged_item: ItemData = null
 var dragged_from_inventory: bool = false
 var dragged_slot_index: int = -1
 var selected_item: ItemData = null
+signal shop_closed
 
 
 func _ready():
@@ -65,6 +68,8 @@ func _ready():
 	return_button.pressed.connect(_on_return_pressed)
 	confirmation_dialog.confirmed.connect(_on_confirmation_confirmed)
 	confirmation_dialog.canceled.connect(_on_confirmation_canceled)
+
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func load_available_items():
 	# Load all .tres files from res://scenes/items/buyable/
@@ -131,7 +136,7 @@ func setup_ui():
 
 
 func update_credits_display():
-	credits_label.text = str(player_credits) + " kb"
+	credits_label.text = str(player.total_data_money) + " kb"
 
 
 func _set_default_description():
@@ -402,8 +407,8 @@ func _on_confirmation_canceled():
 
 
 func buy_item_to_slot(slot_index: int, item: ItemData):
-	if player_credits >= item.price:
-		player_credits -= item.price
+	if player.total_data_money >= item.price:
+		player.total_data_money -= item.price
 		equipped_weapons[slot_index] = item
 		# Reset upgrades for new weapon
 		weapon_upgrades[slot_index] = {"fire_rate_level": 0, "damage_level": 0, "energy_used": 0}
@@ -422,7 +427,7 @@ func buy_item_to_slot(slot_index: int, item: ItemData):
 
 func sell_weapon_to_inventory(weapon_data: ItemData, slot_index: int):
 	var sell_price = calculate_sell_price(weapon_data)
-	player_credits += sell_price
+	player.total_data_money += sell_price
 	equipped_weapons[slot_index] = null
 	# Reset upgrades when selling
 	weapon_upgrades[slot_index] = {"fire_rate_level": 0, "damage_level": 0, "energy_used": 0}
@@ -558,8 +563,8 @@ func upgrade_weapon_fire_rate(slot_index: int):
 	var current_level = weapon_upgrades[slot_index]["fire_rate_level"]
 	var upgrade_cost = weapon.upgrade_cost_base * (current_level + 1)
 
-	if player_credits >= upgrade_cost:
-		player_credits -= upgrade_cost
+	if player.total_data_money >= upgrade_cost:
+		player.total_data_money -= upgrade_cost
 		weapon_upgrades[slot_index]["fire_rate_level"] += 1
 		weapon_upgrades[slot_index]["energy_used"] += 2
 		update_credits_display()
@@ -579,8 +584,8 @@ func upgrade_weapon_damage(slot_index: int):
 	var current_level = weapon_upgrades[slot_index]["damage_level"]
 	var upgrade_cost = weapon.upgrade_cost_base * (current_level + 1)
 
-	if player_credits >= upgrade_cost:
-		player_credits -= upgrade_cost
+	if player.total_data_money >= upgrade_cost:
+		player.total_data_money -= upgrade_cost
 		weapon_upgrades[slot_index]["damage_level"] += 1
 		weapon_upgrades[slot_index]["energy_used"] += 2
 		update_credits_display()
@@ -598,8 +603,8 @@ func upgrade_weapon_damage(slot_index: int):
 func upgrade_core(type: String):
 	var upgrade_cost = _get_core_upgrade_cost(type)
 
-	if player_credits >= upgrade_cost:
-		player_credits -= upgrade_cost
+	if player.total_data_money >= upgrade_cost:
+		player.total_data_money -= upgrade_cost
 		core_upgrades[type]["level"] += 1
 		update_credits_display()
 		update_core_display()
@@ -716,7 +721,7 @@ func _update_slots_indicator_for_item(item: ItemData, from_inventory: bool):
 		var compatible = slot.can_accept_weapon(weapon)
 		var enough = true
 		if from_inventory:
-			enough = player_credits >= weapon.price
+			enough = player.total_data_money >= weapon.price
 		slot.set_indicator_by_flags(compatible, enough)
 
 
@@ -758,4 +763,8 @@ func _on_weapon_slot_clicked(slot_index: int):
 
 func _on_return_pressed():
 	# For now, just go back to main menu. Later this will save state and return to game
-	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+	emit_signal("shop_closed")
+	if get_tree().get_current_scene() == self:
+		get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+	else:
+		queue_free()

@@ -3,7 +3,7 @@ class_name GameBootstrapper
 var parent_scene: Node2D
 var map_size: float
 var managers: Dictionary
-
+var shop_scene: PackedScene 
 
 func initialize(p_scene: Node2D, p_map_size: float) -> Dictionary:
 	"""
@@ -19,6 +19,7 @@ func initialize(p_scene: Node2D, p_map_size: float) -> Dictionary:
 		"shader": null,
 		"world": null,
 		"enemy": null,
+		"shop": null,
 	}
 
 	_setup_level_manager()
@@ -26,6 +27,8 @@ func initialize(p_scene: Node2D, p_map_size: float) -> Dictionary:
 	_setup_audio_manager()
 	_setup_shader_manager()
 	_setup_world_and_enemy_managers()
+
+	shop_scene = preload("res://scenes/ui/shop.tscn") 
 
 	return managers
 

@@ -9,5 +9,5 @@ mount_points = Array[int]([3, 1])
 name = "Normal Shot"
 sprite = ExtResource("2_1f0nd")
 description = "Normal shot"
-price = 10
+price = 1
 metadata/_custom_type_script = "uid://cjde0b8f3qr7d"
