@@ -1,7 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://dwt5aarbtiv22"]
+[gd_scene load_steps=9 format=3 uid="uid://dwt5aarbtiv22"]
 
-[ext_resource type="Script" path="res://scenes/ui/shop_weapon_slot.gd" id="1_weapon_slot"]
-[ext_resource type="Shader" path="res://scenes/ui/led_indicator.gdshader" id="2_led_shader"]
+[ext_resource type="Script" uid="uid://bfqurg2q34e1u" path="res://scenes/ui/shop_weapon_slot.gd" id="1_weapon_slot"]
+[ext_resource type="Shader" uid="uid://ck60l15l5sryn" path="res://scenes/ui/led_indicator.gdshader" id="2_led_shader"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot"]
 bg_color = Color(0.15, 0.15, 0.25, 0.95)
@@ -22,6 +22,54 @@ shader_parameter/led_color = Color(0.2, 0.2, 0.2, 1)
 shader_parameter/glow_strength = 1.0
 shader_parameter/softness = 0.6
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v5drq"]
+bg_color = Color(0.45064825, 0.4506483, 0.45064813, 0.28627452)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.17254902, 0.8, 0.8, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y217f"]
+bg_color = Color(0.3180196, 0.31801987, 0.31801972, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.17254902, 0.8, 0.8, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ehfjl"]
+bg_color = Color(0.4509804, 0.4509804, 0.4509804, 0.28627452)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.17254902, 0.8, 0.8, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c0e5f"]
+bg_color = Color(0.31764707, 0.31764707, 0.31764707, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.17254902, 0.8, 0.8, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="WeaponSlot" type="Panel"]
 custom_minimum_size = Vector2(90, 90)
 offset_right = 90.0
@@ -30,14 +78,12 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 script = ExtResource("1_weapon_slot")
 
 [node name="AvailabilityIndicator" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_led")
 layout_mode = 1
-anchors_preset = 0
 offset_left = 8.0
 offset_top = 8.0
 offset_right = 18.0
 offset_bottom = 14.0
-material = SubResource("ShaderMaterial_led")
-color = Color(1, 1, 1, 1)
 
 [node name="WeaponIcon" type="TextureRect" parent="."]
 layout_mode = 1
@@ -61,13 +107,19 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -42.0
-offset_top = 5.0
-offset_right = -2.0
-offset_bottom = 35.0
+offset_left = -45.0
+offset_top = -126.0
+offset_right = -5.0
+offset_bottom = -92.0
 grow_horizontal = 2
 grow_vertical = 0
-text = "+FR"
+tooltip_text = "Increase fire rate
+"
+theme_override_colors/font_color = Color(0.17254902, 0.8, 0.8, 1)
+theme_override_colors/font_disabled_color = Color(0.796243, 0.796243, 0.796243, 0.5019608)
+theme_override_styles/normal = SubResource("StyleBoxFlat_v5drq")
+theme_override_styles/hover = SubResource("StyleBoxFlat_y217f")
+text = "+R"
 
 [node name="DamageButton" type="Button" parent="."]
 visible = false
@@ -77,10 +129,15 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = 2.0
-offset_top = 5.0
-offset_right = 42.0
-offset_bottom = 35.0
+offset_left = 3.0
+offset_top = -126.0
+offset_right = 43.0
+offset_bottom = -92.0
 grow_horizontal = 2
 grow_vertical = 0
-text = "+DMG"
+tooltip_text = "Increase damage"
+theme_override_colors/font_color = Color(0.17254902, 0.8, 0.8, 1)
+theme_override_colors/font_disabled_color = Color(0.79607844, 0.79607844, 0.79607844, 0.5019608)
+theme_override_styles/normal = SubResource("StyleBoxFlat_ehfjl")
+theme_override_styles/hover = SubResource("StyleBoxFlat_c0e5f")
+text = "+D"

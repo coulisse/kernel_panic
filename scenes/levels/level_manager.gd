@@ -3,12 +3,33 @@ class_name LevelManager
 var levels: Array[LevelData] = []
 var current_level_index: int = 0
 var active_level: LevelData
-var parent_node: Node
 var is_game_over: bool = false
 
+# Callbacks per decoupling
+var open_shop_callback: Callable
+var load_level_callback: Callable
+var update_enemies_ui_callback: Callable
+var get_game_over_overlay_callback: Callable
+var get_you_win_overlay_callback: Callable
+var get_tree_callback: Callable
 
-func _init(p_parent: Node):
-	parent_node = p_parent
+func set_open_shop_callback(callback: Callable):
+	open_shop_callback = callback
+
+func set_load_level_callback(callback: Callable):
+	load_level_callback = callback
+
+func set_update_enemies_ui_callback(callback: Callable):
+	update_enemies_ui_callback = callback
+
+func set_get_game_over_overlay_callback(callback: Callable):
+	get_game_over_overlay_callback = callback
+
+func set_get_you_win_overlay_callback(callback: Callable):
+	get_you_win_overlay_callback = callback
+
+func set_get_tree_callback(callback: Callable):
+	get_tree_callback = callback
 
 
 func generate_levels_from_settings():
@@ -43,40 +64,32 @@ func load_level(index: int) -> bool:
 
 	current_level_index = index
 	
-	if current_level_index > 0:
-		Log.debug("opening shop...")
-		if parent_node.has_method("open_shop"):
-			await parent_node.open_shop()
 
-	
 	active_level = levels[index]
 
 	# Delega al parent per fare il setup del livello
-	if parent_node.has_method("_load_level_impl"):
-		await parent_node._load_level_impl(active_level, index)
+	if load_level_callback:
+		await load_level_callback.call(active_level, index)
+
+	if current_level_index > 0:
+		Log.debug("opening shop...")
+		if open_shop_callback:
+			await open_shop_callback.call()		
 
 	return true
 
 
 func on_enemy_died():
-	if not is_instance_valid(parent_node):
-		return
+	await get_tree_callback.call().process_frame
 
-	await parent_node.get_tree().process_frame
+	var enemies_number = get_tree_callback.call().get_nodes_in_group("enemies").size()
 
-	if not is_instance_valid(parent_node):
-		return
-
-	var enemies_number = parent_node.get_tree().get_nodes_in_group("enemies").size()
-
-	if parent_node.has_method("_update_enemies_ui"):
-		parent_node._update_enemies_ui(enemies_number)
+	if update_enemies_ui_callback:
+		update_enemies_ui_callback.call(enemies_number)
 
 	if enemies_number == 0:
 		# Aspetta 3 secondi prima di procedere
-		await parent_node.get_tree().create_timer(3.0).timeout
-		if not is_instance_valid(parent_node):
-			return
+		await get_tree_callback.call().create_timer(3.0).timeout
 		current_level_index += 1
 		load_level(current_level_index)
 
@@ -84,24 +97,24 @@ func on_enemy_died():
 func game_over():
 	is_game_over = true
 
-	var game_over_overlay = parent_node.get_node("CanvasLayer2/GameOverOverlay")
+	var game_over_overlay = get_game_over_overlay_callback.call() if get_game_over_overlay_callback else null
 	if game_over_overlay:
 		game_over_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 		game_over_overlay.visible = true
 
-	await parent_node.get_tree().create_timer(3.0, false).timeout
-	parent_node.get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+	await get_tree_callback.call().create_timer(3.0, false).timeout
+	get_tree_callback.call().change_scene_to_file("res://scenes/ui/main_menu.tscn")
 
 
 func victory():
 	is_game_over = true
-	parent_node.get_tree().paused = true
+	get_tree_callback.call().paused = true
 
-	var you_win_overlay = parent_node.get_node("CanvasLayer3/YouWinOverlay")
+	var you_win_overlay = get_you_win_overlay_callback.call() if get_you_win_overlay_callback else null
 	if you_win_overlay:
 		you_win_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 		you_win_overlay.visible = true
 
-	await parent_node.get_tree().create_timer(3.0, false).timeout
-	parent_node.get_tree().paused = false
-	parent_node.get_tree().change_scene_to_file("res://scenes/ui/MainMenu.tscn")
+	await get_tree_callback.call().create_timer(3.0, false).timeout
+	get_tree_callback.call().paused = false
+	get_tree_callback.call().change_scene_to_file("res://scenes/ui/MainMenu.tscn")

@@ -2,12 +2,13 @@ class_name AudioManager
 
 var music_tracks: Array[AudioStream] = []
 var music_player: AudioStreamPlayer
-var parent_node: Node
 var gogogo_sound: AudioStream = preload("res://assets/sound/Go Go Go!.wav")
 
+# Callback
+var add_child_callback: Callable
 
-func _init(p_parent: Node):
-	parent_node = p_parent
+func set_add_child_callback(callback: Callable):
+	add_child_callback = callback
 	load_music_dynamically()
 
 
@@ -57,7 +58,8 @@ func play_level_music():
 	if not music_player:
 		music_player = AudioStreamPlayer.new()
 		music_player.bus = &"Music"
-		parent_node.add_child(music_player)
+		if add_child_callback:
+			add_child_callback.call(music_player)
 
 	var track_index = randi() % music_tracks.size()
 	var selected_track = music_tracks[track_index]
@@ -79,6 +81,7 @@ func play_gogogo_sound():
 		var asp = AudioStreamPlayer.new()
 		asp.stream = gogogo_sound
 		asp.bus = &"SFX"
-		parent_node.add_child(asp)
+		if add_child_callback:
+			add_child_callback.call(asp)
 		asp.play()
 		asp.finished.connect(asp.queue_free)

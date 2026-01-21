@@ -35,20 +35,20 @@ func get_money() -> int:
 
 # UI References
 @onready var weapon_slots: Array = [
-	$CenterPanel/MarginContainer/VBoxContainer/Content/WeaponSlotFront,
-	$CenterPanel/MarginContainer/VBoxContainer/Content/WeaponSlotRight,
-	$CenterPanel/MarginContainer/VBoxContainer/Content/WeaponSlotRear,
-	$CenterPanel/MarginContainer/VBoxContainer/Content/WeaponSlotLeft
+	$HFlowContainer/CenterPanel/MarginContainer/VBoxContainer/Content/WeaponSlotFront,
+	$HFlowContainer/CenterPanel/MarginContainer/VBoxContainer/Content/WeaponSlotRight,
+	$HFlowContainer/CenterPanel/MarginContainer/VBoxContainer/Content/WeaponSlotRear,
+	$HFlowContainer/CenterPanel/MarginContainer/VBoxContainer/Content/WeaponSlotLeft
 ]
 @onready
-var inventory_container = $InventoryPanel/MarginContainer/VBoxContainer/ScrollContainer/InventoryContainer
+var inventory_container = $HFlowContainer/InventoryPanel/MarginContainer/VBoxContainer/ScrollContainer/InventoryContainer
 @onready
-var core_upgrades_container = $CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer
+var core_upgrades_container = $HFlowContainer/CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer
 @onready var credits_label = $CreditsPanel/CreditsLabel
 @onready var return_button = $ReturnButton
 @onready var confirmation_dialog = $ConfirmationDialog
-@onready var description_label = $DescriptionPanel/MarginContainer/VBoxContainer/DescriptionLabel
-@onready var name_label = $DescriptionPanel/MarginContainer/VBoxContainer/Header/Label
+@onready var description_label = $HFlowContainer/DescriptionPanel/MarginContainer/VBoxContainer/ScrollContainer/DescriptionLabel
+@onready var name_label = $HFlowContainer/DescriptionPanel/MarginContainer/VBoxContainer/Header/Label
 
 
 # Drag and drop state
@@ -626,7 +626,7 @@ func upgrade_core(type: String):
 func update_core_display():
 	# Update button texts to show current levels
 	# Update dynamic core buttons if present
-	var core_container = $CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer
+	var core_container = $HFlowContainer/CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer
 	for child in core_container.get_children():
 		if child is HBoxContainer:
 			for sub in child.get_children():
@@ -670,7 +670,7 @@ func _sync_core_max_levels_from_items():
 
 # Build dynamic core items list with labels and upgrade buttons
 func _populate_core_items_ui():
-	var container = $CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer
+	var container = $HFlowContainer/CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer
 	# Clear existing dynamic rows but keep static header/separators if any
 	for child in container.get_children():
 		if child is HBoxContainer:

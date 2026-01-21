@@ -13,16 +13,22 @@ var map_size: float
 var active_level: LevelData
 var current_level_index: int = 0
 var static_body: StaticBody2D
-var parent_scene: Node2D
+
+# Callbacks
+var get_noise_val_callback: Callable
+var add_child_callback: Callable
+var get_tree_callback: Callable
 
 signal enemy_spawned(enemy: Node)
 signal spawn_complete(count: int)
 
 
-func initialize(p_map_size: float, p_enemy_scenes: Array, p_parent: Node2D):
+func initialize(p_map_size: float, p_enemy_scenes: Array, p_get_noise_val_callback: Callable, p_add_child_callback: Callable, p_get_tree_callback: Callable):
 	map_size = p_map_size
 	enemy_scenes = p_enemy_scenes.duplicate()
-	parent_scene = p_parent
+	get_noise_val_callback = p_get_noise_val_callback
+	add_child_callback = p_add_child_callback
+	get_tree_callback = p_get_tree_callback
 
 
 func set_player(player: CharacterBody2D):
@@ -40,8 +46,8 @@ func set_navigation_map(map: RID):
 
 func get_noise_val(x: float, y: float) -> float:
 	# Delegate to parent scene
-	if parent_scene and parent_scene.has_method("get_noise_val"):
-		return parent_scene.get_noise_val(x, y)
+	if get_noise_val_callback:
+		return get_noise_val_callback.call(x, y)
 	return 0.0
 
 
@@ -146,7 +152,7 @@ func spawn_enemies() -> int:
 					continue
 
 				# Controlla distanza da altri nemici già spawnati per evitare sovrapposizioni
-				var enemies_in_world = parent_scene.get_tree().get_nodes_in_group("enemies")
+				var enemies_in_world = get_tree_callback.call().get_nodes_in_group("enemies") if get_tree_callback else []
 				var has_nearby_enemy = false
 				for existing_enemy in enemies_in_world:
 					if is_instance_valid(existing_enemy):
@@ -168,7 +174,8 @@ func spawn_enemies() -> int:
 				if random_index < enemy_scenes.size():
 					var e = enemy_scenes[random_index].instantiate()
 					e.add_to_group("enemies")
-					parent_scene.add_child(e)
+					if add_child_callback:
+						add_child_callback.call(e)
 					e.global_position = actual_nav_start
 					spawned_count += 1
 					enemy_spawned.emit(e)
@@ -178,7 +185,8 @@ func spawn_enemies() -> int:
 			path_reject_count += 1
 
 		if attempts % 50 == 0:
-			await parent_scene.get_tree().process_frame
+			if get_tree_callback:
+				await get_tree_callback.call().process_frame
 
 	(
 		Log

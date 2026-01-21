@@ -1,12 +1,13 @@
 class_name BouncingShaderEffects
 
 var world_material: ShaderMaterial
-var tween_manager: Node  # Riferimento per creare tween
+var create_tween_callback: Callable
 
 
-func _init(p_world_material: ShaderMaterial, p_tween_manager: Node):
+func _init(p_world_material: ShaderMaterial, p_create_tween_callback: Callable):
 	world_material = p_world_material
-	tween_manager = p_tween_manager
+	create_tween_callback = p_create_tween_callback
+	initialize()
 	initialize()
 
 
@@ -28,7 +29,7 @@ func apply_elastic_impact(impact_pos: Vector2, impact_force: float):
 
 	# 1. Usiamo TRANS_SINE o TRANS_QUAD al posto di TRANS_ELASTIC.
 	# Questo elimina il molleggio (vibrazione avanti e indietro).
-	var tween = tween_manager.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var tween = create_tween_callback.call().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 	# 2. Riduciamo il moltiplicatore della forza (da 0.5 a 0.2 o 0.3)
 	var p = clamp(impact_force * 0.2, 0.0, 50.0)
