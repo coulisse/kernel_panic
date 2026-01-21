@@ -212,7 +212,7 @@ func _add_property_to_text(text: String, prop: String, item: ItemData) -> String
 	return text
 
 
-func _build_drag_preview(texture: Texture2D, grab_pos: Vector2) -> Control:
+func _build_drag_preview(texture: Texture2D, _grab_pos: Vector2) -> Control:
 	var preview_holder = Control.new()
 	preview_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -401,19 +401,15 @@ func _on_confirmation_confirmed():
 		"move_weapon":
 			move_weapon_between_slots(data["from_slot"], data["to_slot"])
 		"upgrade_fire_rate":
-			upgrade_weapon_fire_rate(data["slot_index"])
+			_perform_weapon_upgrade(data["slot_index"], "fire_rate")
 		"upgrade_damage":
-			upgrade_weapon_damage(data["slot_index"])
+			_perform_weapon_upgrade(data["slot_index"], "damage")
 		"upgrade_core":
 			upgrade_core(data["type"])
 
 
 func _on_confirmation_canceled():
-	# Reset drag state
-	dragged_item = null
-	dragged_from_inventory = false
-	dragged_slot_index = -1
-	_clear_slots_indicator()
+	reset_drag_state()
 
 
 func buy_item_to_slot(slot_index: int, item: ItemData):
@@ -429,10 +425,7 @@ func buy_item_to_slot(slot_index: int, item: ItemData):
 	else:
 		Log.debug("Not enough credits!")
 
-	# Reset drag state
-	dragged_item = null
-	dragged_from_inventory = false
-	_clear_slots_indicator()
+	reset_drag_state()
 
 
 func sell_weapon_to_inventory(weapon_data: ItemData, slot_index: int):
@@ -446,11 +439,7 @@ func sell_weapon_to_inventory(weapon_data: ItemData, slot_index: int):
 	Log.debug("Sold ", weapon_data.name, " for ", sell_price, " kb")
 	_set_default_description()
 
-	# Reset drag state
-	dragged_item = null
-	dragged_from_inventory = false
-	dragged_slot_index = -1
-	_clear_slots_indicator()
+	reset_drag_state()
 
 
 func move_weapon_between_slots(from_slot: int, to_slot: int):
@@ -466,11 +455,7 @@ func move_weapon_between_slots(from_slot: int, to_slot: int):
 	update_slot_display(from_slot)
 	update_slot_display(to_slot)
 
-	# Reset drag state
-	dragged_item = null
-	dragged_from_inventory = false
-	dragged_slot_index = -1
-	_clear_slots_indicator()
+	reset_drag_state()
 
 
 func calculate_sell_price(weapon_data: ItemData) -> int:
@@ -518,96 +503,64 @@ func update_slot_display(slot_index: int):
 		slot.clear_weapon()
 
 
+func _calculate_upgrade_cost(slot_index: int, upgrade_type: String) -> int:
+	var weapon = equipped_weapons[slot_index] as ItemDataWeapon
+	var current_level = weapon_upgrades[slot_index][upgrade_type + "_level"]
+	return weapon.upgrade_cost_base * (current_level + 1)
+
+
+func _can_upgrade_weapon(slot_index: int, upgrade_type: String) -> bool:
+	if equipped_weapons[slot_index] == null:
+		Log.debug("ERROR: No weapon in slot:", slot_index)
+		return false
+	
+	var weapon = equipped_weapons[slot_index] as ItemDataWeapon
+	var current_level = weapon_upgrades[slot_index][upgrade_type + "_level"]
+	var current_energy = weapon_upgrades[slot_index]["energy_used"]
+	
+	if current_level >= weapon.max_upgrade_levels or current_energy >= max_energy_per_weapon:
+		Log.debug("Cannot upgrade: max level reached or insufficient energy capacity")
+		return false
+	
+	var upgrade_cost = _calculate_upgrade_cost(slot_index, upgrade_type)
+	var energy_cost = 2
+	show_confirmation(
+		"Upgrade " + upgrade_type.replace("_", " ").capitalize() + " to level " + str(current_level + 1) + " for " + str(upgrade_cost) + " kb?\nEnergy cost: " + str(energy_cost),
+		"upgrade_" + upgrade_type,
+		{"slot_index": slot_index}
+	)
+	return true
+
+
+func _perform_weapon_upgrade(slot_index: int, upgrade_type: String):
+	var _weapon = equipped_weapons[slot_index] as ItemDataWeapon
+	var upgrade_cost = _calculate_upgrade_cost(slot_index, upgrade_type)
+	
+	if _current_money >= upgrade_cost:
+		_current_money -= upgrade_cost
+		weapon_upgrades[slot_index][upgrade_type + "_level"] += 1
+		weapon_upgrades[slot_index]["energy_used"] += 2
+		update_credits_display()
+		update_slot_display(slot_index)
+		Log.debug("Upgraded " + upgrade_type + " for slot ", slot_index, " to level ", weapon_upgrades[slot_index][upgrade_type + "_level"])
+	else:
+		Log.debug("Not enough credits for upgrade!")
+
+
+func reset_drag_state():
+	dragged_item = null
+	dragged_from_inventory = false
+	dragged_slot_index = -1
+	_clear_slots_indicator()
+
+
 func _on_upgrade_fire_rate(slot_index: int):
 	Log.debug("_on_upgrade_fire_rate called for slot:", slot_index)
-	if equipped_weapons[slot_index] != null:
-		var weapon = equipped_weapons[slot_index] as ItemDataWeapon
-		var current_level = weapon_upgrades[slot_index]["fire_rate_level"]
-		var current_energy = weapon_upgrades[slot_index]["energy_used"]
-
-		Log.debug("Fire rate upgrade check - level:", current_level, "energy:", current_energy)
-		if current_level < weapon.max_upgrade_levels and current_energy < max_energy_per_weapon:
-			var upgrade_cost = weapon.upgrade_cost_base * (current_level + 1)  # Increasing cost
-			show_confirmation(
-				(
-					"Upgrade fire rate to level "
-					+ str(current_level + 1)
-					+ " for "
-					+ str(upgrade_cost)
-					+ " kb?\nEnergy cost: 2"
-				),
-				"upgrade_fire_rate",
-				{"slot_index": slot_index}
-			)
-		else:
-			Log.debug("Cannot upgrade: max level reached or insufficient energy capacity")
-	else:
-		Log.debug("ERROR: No weapon in slot:", slot_index)
+	_can_upgrade_weapon(slot_index, "fire_rate")
 
 
 func _on_upgrade_damage(slot_index: int):
-	if equipped_weapons[slot_index] != null:
-		var weapon = equipped_weapons[slot_index] as ItemDataWeapon
-		var current_level = weapon_upgrades[slot_index]["damage_level"]
-		var current_energy = weapon_upgrades[slot_index]["energy_used"]
-
-		if current_level < weapon.max_upgrade_levels and current_energy < max_energy_per_weapon:
-			var upgrade_cost = weapon.upgrade_cost_base * (current_level + 1)  # Increasing cost
-			show_confirmation(
-				(
-					"Upgrade damage to level "
-					+ str(current_level + 1)
-					+ " for "
-					+ str(upgrade_cost)
-					+ " kb?\nEnergy cost: 2"
-				),
-				"upgrade_damage",
-				{"slot_index": slot_index}
-			)
-		else:
-			Log.debug("Cannot upgrade: max level reached or insufficient energy capacity")
-
-
-func upgrade_weapon_fire_rate(slot_index: int):
-	var weapon = equipped_weapons[slot_index] as ItemDataWeapon
-	var current_level = weapon_upgrades[slot_index]["fire_rate_level"]
-	var upgrade_cost = weapon.upgrade_cost_base * (current_level + 1)
-
-	if _current_money >= upgrade_cost:
-		_current_money -= upgrade_cost
-		weapon_upgrades[slot_index]["fire_rate_level"] += 1
-		weapon_upgrades[slot_index]["energy_used"] += 2
-		update_credits_display()
-		update_slot_display(slot_index)
-		Log.debug(
-			"Upgraded fire rate for slot ",
-			slot_index,
-			" to level ",
-			weapon_upgrades[slot_index]["fire_rate_level"]
-		)
-	else:
-		Log.debug("Not enough credits for upgrade!")
-
-
-func upgrade_weapon_damage(slot_index: int):
-	var weapon = equipped_weapons[slot_index] as ItemDataWeapon
-	var current_level = weapon_upgrades[slot_index]["damage_level"]
-	var upgrade_cost = weapon.upgrade_cost_base * (current_level + 1)
-
-	if _current_money >= upgrade_cost:
-		_current_money -= upgrade_cost
-		weapon_upgrades[slot_index]["damage_level"] += 1
-		weapon_upgrades[slot_index]["energy_used"] += 2
-		update_credits_display()
-		update_slot_display(slot_index)
-		Log.debug(
-			"Upgraded damage for slot ",
-			slot_index,
-			" to level ",
-			weapon_upgrades[slot_index]["damage_level"]
-		)
-	else:
-		Log.debug("Not enough credits for upgrade!")
+	_can_upgrade_weapon(slot_index, "damage")
 
 
 func upgrade_core(type: String):
