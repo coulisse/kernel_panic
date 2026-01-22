@@ -72,6 +72,10 @@ func _ready():
 	setup_ui()
 	update_credits_display()
 	update_core_display()
+	
+	# Load data from player
+	_load_data_from_player()
+
 #	call_deferred("_log_inventory_layout")
 
 	# Connect signals
@@ -80,6 +84,46 @@ func _ready():
 	confirmation_dialog.canceled.connect(_on_confirmation_canceled)
 
 	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _load_data_from_player():
+	var player_node = get_tree().get_first_node_in_group("player")
+	if not player_node:
+		Log.debug("Player not found, using default shop data")
+		return
+	
+	# Load equipped_weapons
+	var player_weapons = player_node.get_equipped_weapons()
+	for i in range(min(SLOT_COUNT, player_weapons.size())):
+		equipped_weapons[i] = player_weapons[i]["weapon"]
+		weapon_upgrades[i] = {
+			"fire_rate_level": player_weapons[i]["fire_rate_level"],
+			"damage_level": player_weapons[i]["damage_level"],
+			"energy_used": player_weapons[i]["energy_used"]
+		}
+	
+	# Load core_upgrades
+	var player_upgrades = player_node.get_core_upgrades()
+	var reverse_key_mapping = {
+		"max_speed": "speed",
+		"max_shield": "shield",
+		"has_map": "map",
+		"shield_regen_rate": "sensor"
+	}
+	for player_key in player_upgrades.keys():
+		var shop_key = reverse_key_mapping.get(player_key, player_key)
+		if core_upgrades.has(shop_key):
+			var value = player_upgrades[player_key]
+			if shop_key == "map":
+				core_upgrades[shop_key]["level"] = 1 if value else 0
+			else:
+				core_upgrades[shop_key]["level"] = value
+	
+	# Update UI after loading
+	update_credits_display()
+	update_core_display()
+	for i in range(SLOT_COUNT):
+		update_slot_display(i)
 
 func load_available_items():
 	# Load all .tres files from res://scenes/items/buyable/
@@ -151,7 +195,7 @@ func update_credits_display():
 
 func _set_default_description():
 	description_label.text = "Select an item to see description..."
-	name_label.text = "ITEM DESCRIPTION"
+	name_label.text = "DESCRIPTION"
 
 
 func _update_description_for_item(item: ItemData):
@@ -725,9 +769,43 @@ func _on_weapon_slot_clicked(slot_index: int):
 
 
 func _on_return_pressed():
+	# Save data to player
+	_save_data_to_player()
+	
 	# For now, just go back to main menu. Later this will save state and return to game
 	emit_signal("shop_closed")
 	if get_tree().get_current_scene() == self:
 		get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
 	else:
 		queue_free()
+
+
+func _save_data_to_player():
+	var player_node = get_tree().get_first_node_in_group("player")
+	if not player_node:
+		Log.debug("Player not found, cannot save shop data")
+		return
+	
+	# Save equipped_weapons
+	for i in range(SLOT_COUNT):
+		var weapon_data = {
+			"weapon": equipped_weapons[i],
+			"fire_rate_level": weapon_upgrades[i]["fire_rate_level"],
+			"damage_level": weapon_upgrades[i]["damage_level"],
+			"energy_used": weapon_upgrades[i]["energy_used"]
+		}
+		player_node.set_equipped_weapon(i, weapon_data)
+	
+	# Save core_upgrades
+	var key_mapping = {
+		"speed": "max_speed",
+		"shield": "max_shield", 
+		"map": "has_map",
+		"sensor": "shield_regen_rate"
+	}
+	for key in core_upgrades.keys():
+		var player_key = key_mapping.get(key, key)
+		var value = core_upgrades[key]["level"]
+		if key == "map":
+			value = (value > 0)  # Convert to boolean
+		player_node.set_core_upgrade(player_key, value)

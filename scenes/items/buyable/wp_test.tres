@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDataWeapon" load_steps=3 format=3 uid="uid://ct1hoquawf26p"]
+
+[ext_resource type="Script" uid="uid://cjde0b8f3qr7d" path="res://scenes/items/buyable/item_data_weapon.gd" id="1_d0qry"]
+[ext_resource type="Texture2D" uid="uid://d1mthr4lphmnh" path="res://assets/sprites/en01.png" id="2_d0qry"]
+
+[resource]
+script = ExtResource("1_d0qry")
+mount_points = Array[int]([3, 1])
+name = "TEST"
+sprite = ExtResource("2_d0qry")
+description = "Normal shot"
+price = 1
+metadata/_custom_type_script = "uid://cjde0b8f3qr7d"

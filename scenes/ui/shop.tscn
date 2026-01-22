@@ -360,8 +360,8 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_header")
 
 [node name="Label" type="Label" parent="HFlowContainer/DescriptionPanel/MarginContainer/VBoxContainer/Header"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "ITEM DESCRIPTION"
+theme_override_font_sizes/font_size = 18
+text = "DESCRIPTION"
 horizontal_alignment = 1
 
 [node name="ScrollContainer" type="ScrollContainer" parent="HFlowContainer/DescriptionPanel/MarginContainer/VBoxContainer"]

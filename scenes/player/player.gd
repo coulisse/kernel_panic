@@ -36,12 +36,71 @@ var total_data_money: int = 0
 @onready var muzzle = $Muzzle
 @onready var shoot_sound = $ShootSound
 
+var _equipped_weapons: Array[Dictionary] = [
+    {"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0},  # Slot 0 (front)
+    {"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0},  # Slot 1 (right)
+    {"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0},  # Slot 2 (rear)
+    {"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0}   # Slot 3 (left)
+]
+
+var _core_upgrades: Dictionary = {
+    "max_shield": 0,
+    "max_speed": 0,
+    "has_map": false,
+    "shield_regen_rate": 0,
+    "acceleration": 0,
+    "turn_speed": 0
+}
 
 func _ready():
 	add_to_group("player")
 	setup_trail()
 	joystick = get_tree().get_first_node_in_group("joystick_group")
 	_sync_ui()
+	
+	# Log equipped weapons and core upgrades at level start
+	Log.debug("Player equipped weapons at level start:")
+	for i in range(_equipped_weapons.size()):
+		var weapon = _equipped_weapons[i]
+		Log.debug("Slot %d: weapon=%s, fire_rate_level=%d, damage_level=%d, energy_used=%d" % [
+			i, weapon["weapon"], weapon["fire_rate_level"], weapon["damage_level"], weapon["energy_used"]
+		])
+	
+	Log.debug("Player core upgrades at level start:")
+	for key in _core_upgrades.keys():
+		Log.debug("%s: %s" % [key, _core_upgrades[key]])
+
+
+# Getter/Setter per equipped_weapons
+func get_equipped_weapons() -> Array[Dictionary]:
+	return _equipped_weapons.duplicate(true)
+
+func set_equipped_weapon(slot_index: int, weapon_data: Dictionary):
+	if slot_index < 0 or slot_index >= _equipped_weapons.size():
+		push_error("Invalid slot index: " + str(slot_index))
+		return
+	_equipped_weapons[slot_index] = weapon_data.duplicate(true)
+
+func get_equipped_weapon(slot_index: int) -> Dictionary:
+	if slot_index < 0 or slot_index >= _equipped_weapons.size():
+		return {}
+	return _equipped_weapons[slot_index].duplicate(true)
+
+
+# Getter/Setter per core_upgrades
+func get_core_upgrades() -> Dictionary:
+	return _core_upgrades.duplicate(true)
+
+func set_core_upgrade(key: String, value):
+	if key in _core_upgrades:
+		_core_upgrades[key] = value
+	else:
+		push_error("Invalid core upgrade key: " + key)
+
+func get_core_upgrade(key: String):
+	if key in _core_upgrades:
+		return _core_upgrades[key]
+	return null
 
 
 func _physics_process(delta):

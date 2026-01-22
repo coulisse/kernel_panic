@@ -1,14 +1,19 @@
 extends ItemData
 class_name ItemDataWeapon
 
+#All weapons are showed in vertical front position. Also the sprite must be designed accordingly.
+#The firing direction is then handled via the "fire_relative_direction" property.
+
 enum Mount { FRONT, RIGHT, REAR, LEFT }
-enum Direction { N, NE, E, SE, S, SW, W, NW, SPREAD3, CIRCLE }
+enum Direction { FRONT, RIGHT, REAR, LEFT, FRONT_DIAGONALS, REAR_DIAGONALS, ALL_DIAGONALS, SPREAD3, CIRCLE }
 
 @export_group("Base Stats")
 @export_range(1, 3) var parallel_shot_number: int = 1
 @export_range(1, 100) var base_damage: int = 1
-@export_range(0.1, 10.0) var base_fire_rate: float = 1.0  # Userei float per il tempo tra colpi
+@export_range(0.1, 10.0) var base_fire_rate: float = 10  # Userei float per il tempo tra colpi
 
 @export_group("Weapon Config")
+
 @export var mount_points: Array[Mount] = [Mount.FRONT]
-@export var fire_direction: Direction = Direction.N
+# Directions relative to the mount point where bullets are fired
+@export var fire_relative_direction: Array[Direction] = [Direction.FRONT]
