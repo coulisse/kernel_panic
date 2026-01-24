@@ -16,12 +16,12 @@ var core_items: Array[ItemDataCore] = []  # Core upgrades for left panel
 var weapon_upgrades: Array = []  # Will hold upgrade data for each slot: {"fire_rate_level": int, "damage_level": int, "energy_used": int}
 var max_energy_per_weapon: int = 10  # Maximum energy capacity per weapon
 var core_upgrades: Dictionary = {
-	"speed": {"level": 0, "max_level": 5},
-	"shield": {"level": 0, "max_level": 5},
-	"shield_regen": {"level": 0, "max_level": 5},
-	"map": {"level": 0, "max_level": 1},  # Map is one-time purchase
-	"acceleration": {"level": 0, "max_level": 3},
-	"turn_speed": {"level": 0, "max_level": 3}
+	ItemDataCore.CoreType.SPEED: {"level": 0},
+	ItemDataCore.CoreType.SHIELD: {"level": 0},
+	ItemDataCore.CoreType.SHIELD_REGEN: {"level": 0},
+	ItemDataCore.CoreType.MAP: {"level": 0},  # Map is one-time purchase
+	ItemDataCore.CoreType.ACCELERATION: {"level": 0},
+	ItemDataCore.CoreType.TURN_SPEED: {"level": 0}
 }
 
 var player: CharacterBody2D  
@@ -107,28 +107,19 @@ func _load_data_from_player():
 	
 	# Load core_upgrades
 	var player_upgrades = player_node.get_core_upgrades()
-	var reverse_key_mapping = {
-		"speed": "speed",
-		"shield": "shield",
-		"shield_regen": "shield_regen",		
-		"map": "map",
-		"acceleration": "acceleration",
-		"turn_speed": "turn_speed"
-	}
-	for player_key in player_upgrades.keys():
-		var shop_key = reverse_key_mapping.get(player_key, player_key)
-		if core_upgrades.has(shop_key):
-			var value = player_upgrades[player_key]
+	for key in player_upgrades.keys():
+		if core_upgrades.has(key):
+			var value = player_upgrades[key]
 			# Usa is_stackable per decidere se boolean o numerico
 			var is_stackable = true
 			for core_item in core_items:
-				if _core_type_key(core_item.core_type) == shop_key:
+				if core_item.core_type == key:
 					is_stackable = core_item.is_stackable
 					break
 			if is_stackable:
-				core_upgrades[shop_key]["level"] = int(value)
+				core_upgrades[key]["level"] = int(value)
 			else:
-				core_upgrades[shop_key]["level"] = 1 if value else 0
+				core_upgrades[key]["level"] = 1 if value else 0
 	
 	# Update UI after loading
 	update_credits_display()
@@ -466,7 +457,7 @@ func _on_confirmation_canceled():
 	reset_drag_state()
 
 
-func buy_item_to_slot(slot_index: int, item: ItemData):
+func buy_item_to_slot(slot_index: int, item: ItemData): 
 	if _current_money >= item.price:
 		_current_money -= item.price
 		equipped_weapons[slot_index] = item
@@ -617,7 +608,7 @@ func _on_upgrade_damage(slot_index: int):
 	_can_upgrade_weapon(slot_index, "damage")
 
 
-func upgrade_core(type: String):
+func upgrade_core(type: ItemDataCore.CoreType):
 	var upgrade_cost = _get_core_upgrade_cost(type)
 
 	if _current_money >= upgrade_cost:
@@ -642,12 +633,12 @@ func update_core_display():
 		elif item_node.has_node("Panel/MarginContainer/VBox/UpgradeButton"):
 			btn = item_node.get_node("Panel/MarginContainer/VBox/UpgradeButton")
 		if btn and btn.has_meta("type_key"):
-			var tk: String = btn.get_meta("type_key")
+			var tk: ItemDataCore.CoreType = btn.get_meta("type_key")
 			var lvl = core_upgrades[tk]["level"]
 			var max_lvl = core_upgrades[tk]["max_level"]
 			var stackable = true
 			for core_item in core_items:
-				if _core_type_key(core_item.core_type) == tk:
+				if core_item.core_type == tk:
 					stackable = core_item.is_stackable
 					break
 			btn.text = _get_core_button_text(stackable, lvl, max_lvl)
@@ -660,27 +651,11 @@ func _get_core_button_text(stackable: bool, lvl: int, max_lvl: int) -> String:
 		return "+" + str(lvl) + "/" + str(max_lvl)
 
 
-func _core_type_key(t: ItemDataCore.CoreType) -> String:
-	match t:
-		ItemDataCore.CoreType.SPEED:
-			return "speed"
-		ItemDataCore.CoreType.SHIELD:
-			return "shield"
-		ItemDataCore.CoreType.SHIELD_REGEN:
-			return "shield_regen"			
-		ItemDataCore.CoreType.MAP:
-			return "map"
-		ItemDataCore.CoreType.ACCELERATION:
-			return "acceleration"
-		ItemDataCore.CoreType.TURN_SPEED:
-			return "turn_speed"
-		_:
-			return "unknown"
 
-func _get_core_upgrade_cost(type_key: String) -> int:
+func _get_core_upgrade_cost(type_key: ItemDataCore.CoreType) -> int:
 	# Find the corresponding core item
 	for core_item in core_items:
-		var tk = _core_type_key(core_item.core_type)
+		var tk = core_item.core_type
 		if tk == type_key:
 			if core_item.is_stackable:
 				return core_item.price
@@ -691,7 +666,7 @@ func _get_core_upgrade_cost(type_key: String) -> int:
 # Ensure core_upgrades max levels reflect values from buyable core items
 func _sync_core_max_levels_from_items():
 	for core_item in core_items:
-		var tk = _core_type_key(core_item.core_type)
+		var tk = core_item.core_type
 		if core_upgrades.has(tk):
 			core_upgrades[tk]["max_level"] = core_item.max_level
 
@@ -708,10 +683,10 @@ func _populate_core_items_ui():
 		var icon = item_node.get_node("Panel/MarginContainer/HBoxContainer/Icon")
 		icon.texture = core_item.sprite
 		var core_name_label = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/NameLabel")
-		core_name_label.text = core_item.name if core_item.name != "" else _core_type_key(core_item.core_type).capitalize()
+		core_name_label.text = core_item.name if core_item.name != "" else str(core_item.core_type).replace("CoreType.", "").capitalize()
 		var btn = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/UpgradeButton")
-		var tk = _core_type_key(core_item.core_type)
-		if tk == "unknown" or not core_upgrades.has(tk):
+		var tk = core_item.core_type
+		if not core_upgrades.has(tk):
 			continue
 		btn.set_meta("type_key", tk)
 		var lvl = core_upgrades[tk]["level"]
@@ -724,7 +699,7 @@ func _populate_core_items_ui():
 		core_name_label.gui_input.connect(_on_core_item_label_clicked.bind(core_item))
 		container.add_child(item_node)
 
-func _on_dynamic_core_upgrade_pressed(type_key: String, display_name: String):
+func _on_dynamic_core_upgrade_pressed(type_key: ItemDataCore.CoreType, display_name: String):
 	var current_level = core_upgrades[type_key]["level"]
 	var max_level = core_upgrades[type_key]["max_level"]
 	if current_level < max_level:
@@ -823,26 +798,15 @@ func _save_data_to_player():
 		player_node.set_equipped_weapon(i, weapon_data)
 	
 	# Save core_upgrades
-	var key_mapping = {
-		"speed": "speed",
-		"shield": "shield",
-		"shield_regen": "shield_regen",		
-		"map": "map",
-		"acceleration": "acceleration",
-		"turn_speed": "turn_speed"
-	}
-
-	
 	for key in core_upgrades.keys():
-		var player_key = key_mapping.get(key, key)
 		var value = core_upgrades[key]["level"]
 		# Usa is_stackable per decidere se boolean o numerico
 		var is_stackable = true
 		for core_item in core_items:
-			if _core_type_key(core_item.core_type) == key:
+			if core_item.core_type == key:
 				is_stackable = core_item.is_stackable
 				break
 		if is_stackable:
-			player_node.set_core_upgrade(player_key, value)
+			player_node.set_core_upgrade(key, value)
 		else:
-			player_node.set_core_upgrade(player_key, value > 0)
+			player_node.set_core_upgrade(key, value > 0)

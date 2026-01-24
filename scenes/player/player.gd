@@ -44,12 +44,12 @@ var _equipped_weapons: Array[Dictionary] = [
 ]
 
 var _core_upgrades: Dictionary = {
-	"shield": 0,
-	"speed": 0,
-	"map": false,
-	"shield_regen": 0,
-	"acceleration": 0,
-	"turn_speed": 0
+	ItemDataCore.CoreType.SHIELD: 0,
+	ItemDataCore.CoreType.SPEED: 0,
+	ItemDataCore.CoreType.MAP: false,
+	ItemDataCore.CoreType.SHIELD_REGEN: 0,
+	ItemDataCore.CoreType.ACCELERATION: 0,
+	ItemDataCore.CoreType.TURN_SPEED: 0
 }
 
 func _ready():
@@ -91,13 +91,13 @@ func get_equipped_weapon(slot_index: int) -> Dictionary:
 func get_core_upgrades() -> Dictionary:
 	return _core_upgrades.duplicate(true)
 
-func set_core_upgrade(key: String, value):
+func set_core_upgrade(key: ItemDataCore.CoreType, value):
 	if key in _core_upgrades:
 		_core_upgrades[key] = value
 	else:
-		push_error("Invalid core upgrade key: " + key)
+		push_error("Invalid core upgrade key: " + str(key))
 
-func get_core_upgrade(key: String):
+func get_core_upgrade(key: ItemDataCore.CoreType):
 	if key in _core_upgrades:
 		return _core_upgrades[key]
 	return null

@@ -514,7 +514,7 @@ func _update_player_behaviour():
 
 	#minimap visibility
 	var container_minimap = managers["ui"].hud_node.find_child("SVPContainerMinimap", true, false)
-	var map = p_node.get_core_upgrades().get("map", false)
+	var map = p_node.get_core_upgrade(ItemDataCore.CoreType.MAP)
 	Log.debug("Updating minimap visibility: map=%s" % map)
 	if map:
 		container_minimap.show()

@@ -14,6 +14,7 @@
 	- ( ) frenata
 	- ( ) guidabilità
 	- ( ) diversi tipi di proiettili
+- [ ] usare gli item core nel player, sostituendoli alle attuali variabili
 	
 ## 🟡 PRIORITÀ MEDIA (Feature)
 - [X] Aggiungere contatore nemici a schermo (UI)
