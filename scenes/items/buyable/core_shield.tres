@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemDataCore" load_steps=2 format=3 uid="uid://d3b5k7h2qr3an"]
+[gd_resource type="Resource" script_class="ItemDataCore" load_steps=3 format=3 uid="uid://d3b5k7h2qr3an"]
 
 [ext_resource type="Script" uid="uid://dhaorn45ivilk" path="res://scenes/items/buyable/item_data_core.gd" id="1_ifepj"]
+[ext_resource type="Texture2D" uid="uid://c6ss7swras5e0" path="res://assets/sprites/armor-upgrade.png" id="2_5htwq"]
 
 [resource]
 script = ExtResource("1_ifepj")
@@ -9,6 +10,7 @@ bonus_value = 10.0
 max_level = 4
 name = "Shield"
 category = 1
-price = 10
+sprite = ExtResource("2_5htwq")
+price = 1
 is_sellable = false
 metadata/_custom_type_script = "uid://dhaorn45ivilk"

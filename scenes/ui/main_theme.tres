@@ -1,10 +1,21 @@
-[gd_resource type="Theme" load_steps=2 format=3 uid="uid://bxltl42px6gps"]
+[gd_resource type="Theme" load_steps=4 format=3 uid="uid://bxltl42px6gps"]
 
 [ext_resource type="FontFile" uid="uid://crr2vhvyvcxr2" path="res://assets/fonts/Orbitron-Medium.ttf" id="2_xk7ex"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_25gst"]
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kle4j"]
+bg_color = Color(0.1148968, 0.11489681, 0.1148968, 1)
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
 
 [resource]
 default_font = ExtResource("2_xk7ex")
 Button/font_sizes/font_size = 23
+Button/styles/hover = SubResource("StyleBoxFlat_25gst")
+Button/styles/normal = SubResource("StyleBoxFlat_kle4j")
 MarginContainer/constants/margin_bottom = 50
 MarginContainer/constants/margin_left = 100
 MarginContainer/constants/margin_right = 100

@@ -302,12 +302,10 @@ func _physics_process(_delta):
 		target_pos.y = clamp(target_pos.y, cam_half_height, map_size - cam_half_height)
 		camera.global_position = target_pos
 
-	# Se il giocatore esiste e l'HUD è pronto, muoviamo la telecamera del radar
+	# Se il giocatore esiste e l'HUD è pronto, muoviamo la telecamera del radar SOLO se il player ha la mappa
 	if p_node and managers["ui"].hud_node:
 		var map_cam = managers["ui"].hud_node.find_child("CameraMiniMap", true, false)
-		if map_cam:
-			# Forza la telecamera della minimappa a seguire il giocatore
-			map_cam.global_position = p_node.global_position
+		map_cam.global_position = p_node.global_position			
 
 
 func init_world(p_level: LevelData, is_retry: bool = false):
@@ -501,9 +499,20 @@ func open_shop() -> void:
 	canvas_layer.add_child(_shop_instance)
 	_shop_instance.set_money(p_node.total_data_money)
 	await _shop_instance.shop_closed
+
+	_update_minimap_visibility()
+
 	p_node.total_data_money = _shop_instance.get_money()
 	p_node._sync_ui()
 	_shop_instance.queue_free()
 	_shop_instance = null
 	_shop_is_open = false
 	get_tree().paused = false
+
+func _update_minimap_visibility():
+	var container_minimap = managers["ui"].hud_node.find_child("SVPContainerMinimap", true, false)
+	var has_map = p_node.get_core_upgrades().get("has_map", false)
+	if has_map:
+		container_minimap.show()
+	else:
+		container_minimap.hide()	

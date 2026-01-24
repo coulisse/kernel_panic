@@ -5,6 +5,7 @@ extends Control
 const SLOT_COUNT = 4
 const DRAG_PREVIEW_SIZE = Vector2(64, 64)
 const SHOP_ITEM_SCENE = preload("res://scenes/ui/shop_item.tscn")
+const SHOP_ITEM_CORE_SCENE = preload("res://scenes/ui/shop_item_core.tscn")
 
 # Shop data
 var available_items: Array[ItemData] = []
@@ -147,8 +148,6 @@ func load_available_items():
 
 	# Sync core max levels from loaded core items
 	_sync_core_max_levels_from_items()
-
-
 
 
 func setup_ui():
@@ -623,18 +622,31 @@ func upgrade_core(type: String):
 func update_core_display():
 	# Update button texts to show current levels
 	# Update dynamic core buttons if present
-	var core_container = $HFlowContainer/CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer
-	for child in core_container.get_children():
-		if child is HBoxContainer:
-			for sub in child.get_children():
-				if sub is Button and sub.has_meta("type_key"):
-					var tk: String = sub.get_meta("type_key")
-					var lvl = core_upgrades[tk]["level"]
-					var max_lvl = core_upgrades[tk]["max_level"]
-					if tk == "map":
-						sub.text = "OWNED" if lvl > 0 else "+"
-					else:
-						sub.text = "+" + str(lvl) + "/" + str(max_lvl)
+	var core_container = $HFlowContainer/CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/VBoxContainer
+	for item_node in core_container.get_children():
+		var btn = null
+		# Cerca il nodo UpgradeButton nella struttura attesa
+		if item_node.has_node("Panel/MarginContainer/HBoxContainer/VBox/UpgradeButton"):
+			btn = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/UpgradeButton")
+		elif item_node.has_node("Panel/MarginContainer/VBox/UpgradeButton"):
+			btn = item_node.get_node("Panel/MarginContainer/VBox/UpgradeButton")
+		if btn and btn.has_meta("type_key"):
+			var tk: String = btn.get_meta("type_key")
+			var lvl = core_upgrades[tk]["level"]
+			var max_lvl = core_upgrades[tk]["max_level"]
+			var stackable = true
+			for core_item in core_items:
+				if _core_type_key(core_item.core_type) == tk:
+					stackable = core_item.is_stackable
+					break
+			btn.text = _get_core_button_text(stackable, lvl, max_lvl)
+
+# Helper to get button text for core item
+func _get_core_button_text(stackable: bool, lvl: int, max_lvl: int) -> String:
+	if not stackable:
+		return "OWNED" if lvl > 0 else "+"
+	else:
+		return "+" + str(lvl) + "/" + str(max_lvl)
 
 
 func _core_type_key(t: ItemDataCore.CoreType) -> String:
@@ -667,36 +679,32 @@ func _sync_core_max_levels_from_items():
 
 # Build dynamic core items list with labels and upgrade buttons
 func _populate_core_items_ui():
-	var container = $HFlowContainer/CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer
+	var container = $HFlowContainer/CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/VBoxContainer
 	# Clear existing dynamic rows but keep static header/separators if any
 	for child in container.get_children():
 		if child is HBoxContainer:
 			child.queue_free()
 
 	for core_item in core_items:
-		var row = HBoxContainer.new()
-		var item_name_label = Label.new()
-		item_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		item_name_label.text = core_item.name if core_item.name != "" else _core_type_key(core_item.core_type).capitalize()
-		item_name_label.tooltip_text = core_item.description + "\nPrice: " + str(core_item.price) + " kb"
-		item_name_label.mouse_filter = Control.MOUSE_FILTER_STOP
-		item_name_label.gui_input.connect(_on_core_item_label_clicked.bind(core_item))
-
-		var btn = Button.new()
-		btn.custom_minimum_size = Vector2(60, 0)
+		var item_node = SHOP_ITEM_CORE_SCENE.instantiate()
+		var icon = item_node.get_node("Panel/MarginContainer/HBoxContainer/Icon")
+		icon.texture = core_item.sprite
+		var core_name_label = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/NameLabel")
+		core_name_label.text = core_item.name if core_item.name != "" else _core_type_key(core_item.core_type).capitalize()
+		var btn = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/UpgradeButton")
 		var tk = _core_type_key(core_item.core_type)
-		# Skip unknown or unsupported types
 		if tk == "unknown" or not core_upgrades.has(tk):
 			continue
 		btn.set_meta("type_key", tk)
 		var lvl = core_upgrades[tk]["level"]
 		var max_lvl = core_upgrades[tk]["max_level"]
-		btn.text = "OWNED" if tk == "map" and lvl > 0 else "+" + str(lvl) + "/" + str(max_lvl)
+		var stackable = core_item.is_stackable
+		btn.text = _get_core_button_text(stackable, lvl, max_lvl)
 		btn.pressed.connect(_on_dynamic_core_upgrade_pressed.bind(tk, core_item.name))
-
-		row.add_child(item_name_label)
-		row.add_child(btn)
-		container.add_child(row)
+		core_name_label.tooltip_text = core_item.description + "\nPrice: " + str(core_item.price) + "[ kb ]"
+		core_name_label.mouse_filter = Control.MOUSE_FILTER_STOP
+		core_name_label.gui_input.connect(_on_core_item_label_clicked.bind(core_item))
+		container.add_child(item_node)
 
 func _on_dynamic_core_upgrade_pressed(type_key: String, display_name: String):
 	var current_level = core_upgrades[type_key]["level"]

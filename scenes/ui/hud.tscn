@@ -112,6 +112,7 @@ text = "00000 [ kb ]"
 horizontal_alignment = 1
 
 [node name="SVPContainerMinimap" type="SubViewportContainer" parent="."]
+visible = false
 material = SubResource("ShaderMaterial_bo48s")
 anchors_preset = 1
 anchor_left = 1.0
@@ -131,7 +132,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_map_frame")
 handle_input_locally = false
 canvas_cull_mask = 4294967293
 size = Vector2i(200, 200)
-render_target_update_mode = 4
+render_target_update_mode = 0
 
 [node name="CameraMiniMap" type="Camera2D" parent="SVPContainerMinimap/SVPMinimap"]
 zoom = Vector2(0.06, 0.06)
