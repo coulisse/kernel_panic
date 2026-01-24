@@ -2,7 +2,7 @@ extends ItemData
 class_name ItemDataCore
 
 # Definiamo cosa va a influenzare questo oggetto core
-enum CoreType { SPEED, SHIELD, MAP, SENSOR }
+enum CoreType { SPEED, SHIELD, SHIELD_REGEN, MAP, ACCELERATION, TURN_SPEED }
 
 @export_group("ItemCore")
 @export var core_type: CoreType = CoreType.SPEED

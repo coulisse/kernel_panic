@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_4s4i4")
-core_type = 2
+core_type = 3
 is_stackable = true
 max_level = 1
 name = "Map"

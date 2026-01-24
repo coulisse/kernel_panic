@@ -18,8 +18,10 @@ var max_energy_per_weapon: int = 10  # Maximum energy capacity per weapon
 var core_upgrades: Dictionary = {
 	"speed": {"level": 0, "max_level": 5},
 	"shield": {"level": 0, "max_level": 5},
+	"shield_regen": {"level": 0, "max_level": 5},
 	"map": {"level": 0, "max_level": 1},  # Map is one-time purchase
-	"sensor": {"level": 0, "max_level": 3}
+	"acceleration": {"level": 0, "max_level": 3},
+	"turn_speed": {"level": 0, "max_level": 3}
 }
 
 var player: CharacterBody2D  
@@ -106,19 +108,27 @@ func _load_data_from_player():
 	# Load core_upgrades
 	var player_upgrades = player_node.get_core_upgrades()
 	var reverse_key_mapping = {
-		"max_speed": "speed",
-		"max_shield": "shield",
-		"has_map": "map",
-		"shield_regen_rate": "sensor"
+		"speed": "speed",
+		"shield": "shield",
+		"shield_regen": "shield_regen",		
+		"map": "map",
+		"acceleration": "acceleration",
+		"turn_speed": "turn_speed"
 	}
 	for player_key in player_upgrades.keys():
 		var shop_key = reverse_key_mapping.get(player_key, player_key)
 		if core_upgrades.has(shop_key):
 			var value = player_upgrades[player_key]
-			if shop_key == "map":
-				core_upgrades[shop_key]["level"] = 1 if value else 0
+			# Usa is_stackable per decidere se boolean o numerico
+			var is_stackable = true
+			for core_item in core_items:
+				if _core_type_key(core_item.core_type) == shop_key:
+					is_stackable = core_item.is_stackable
+					break
+			if is_stackable:
+				core_upgrades[shop_key]["level"] = int(value)
 			else:
-				core_upgrades[shop_key]["level"] = value
+				core_upgrades[shop_key]["level"] = 1 if value else 0
 	
 	# Update UI after loading
 	update_credits_display()
@@ -449,6 +459,7 @@ func _on_confirmation_confirmed():
 			_perform_weapon_upgrade(data["slot_index"], "damage")
 		"upgrade_core":
 			upgrade_core(data["type"])
+			Log.debug("Upgraded core:", data["type"])
 
 
 func _on_confirmation_canceled():
@@ -643,7 +654,7 @@ func update_core_display():
 
 # Helper to get button text for core item
 func _get_core_button_text(stackable: bool, lvl: int, max_lvl: int) -> String:
-	if not stackable:
+	if stackable:
 		return "OWNED" if lvl > 0 else "+"
 	else:
 		return "+" + str(lvl) + "/" + str(max_lvl)
@@ -655,10 +666,14 @@ func _core_type_key(t: ItemDataCore.CoreType) -> String:
 			return "speed"
 		ItemDataCore.CoreType.SHIELD:
 			return "shield"
+		ItemDataCore.CoreType.SHIELD_REGEN:
+			return "shield_regen"			
 		ItemDataCore.CoreType.MAP:
 			return "map"
-		ItemDataCore.CoreType.SENSOR:
-			return "sensor"
+		ItemDataCore.CoreType.ACCELERATION:
+			return "acceleration"
+		ItemDataCore.CoreType.TURN_SPEED:
+			return "turn_speed"
 		_:
 			return "unknown"
 
@@ -667,7 +682,10 @@ func _get_core_upgrade_cost(type_key: String) -> int:
 	for core_item in core_items:
 		var tk = _core_type_key(core_item.core_type)
 		if tk == type_key:
-			return core_item.upgrade_cost_base
+			if core_item.is_stackable:
+				return core_item.price
+			else:
+				return core_item.upgrade_cost_base
 	return 0
 
 # Ensure core_upgrades max levels reflect values from buyable core items
@@ -806,14 +824,25 @@ func _save_data_to_player():
 	
 	# Save core_upgrades
 	var key_mapping = {
-		"speed": "max_speed",
-		"shield": "max_shield", 
-		"map": "has_map",
-		"sensor": "shield_regen_rate"
+		"speed": "speed",
+		"shield": "shield",
+		"shield_regen": "shield_regen",		
+		"map": "map",
+		"acceleration": "acceleration",
+		"turn_speed": "turn_speed"
 	}
+
+	
 	for key in core_upgrades.keys():
 		var player_key = key_mapping.get(key, key)
 		var value = core_upgrades[key]["level"]
-		if key == "map":
-			value = (value > 0)  # Convert to boolean
-		player_node.set_core_upgrade(player_key, value)
+		# Usa is_stackable per decidere se boolean o numerico
+		var is_stackable = true
+		for core_item in core_items:
+			if _core_type_key(core_item.core_type) == key:
+				is_stackable = core_item.is_stackable
+				break
+		if is_stackable:
+			player_node.set_core_upgrade(player_key, value)
+		else:
+			player_node.set_core_upgrade(player_key, value > 0)

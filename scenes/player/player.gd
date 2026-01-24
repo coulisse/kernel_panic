@@ -37,19 +37,19 @@ var total_data_money: int = 0
 @onready var shoot_sound = $ShootSound
 
 var _equipped_weapons: Array[Dictionary] = [
-    {"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0},  # Slot 0 (front)
-    {"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0},  # Slot 1 (right)
-    {"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0},  # Slot 2 (rear)
-    {"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0}   # Slot 3 (left)
+	{"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0},  # Slot 0 (front)
+	{"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0},  # Slot 1 (right)
+	{"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0},  # Slot 2 (rear)
+	{"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0}   # Slot 3 (left)
 ]
 
 var _core_upgrades: Dictionary = {
-    "max_shield": 0,
-    "max_speed": 0,
-    "has_map": false,
-    "shield_regen_rate": 0,
-    "acceleration": 0,
-    "turn_speed": 0
+	"shield": 0,
+	"speed": 0,
+	"map": false,
+	"shield_regen": 0,
+	"acceleration": 0,
+	"turn_speed": 0
 }
 
 func _ready():
