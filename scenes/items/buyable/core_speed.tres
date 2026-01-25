@@ -6,10 +6,12 @@
 [resource]
 script = ExtResource("1_no85e")
 bonus_value = 10.0
+is_stackable = true
+max_level = 10
 name = "Speed"
 category = 1
 sprite = ExtResource("2_no85e")
 price = 1
 is_sellable = false
-upgrade_cost_base = 50
+upgrade_cost_base = 1
 metadata/_custom_type_script = "uid://dhaorn45ivilk"

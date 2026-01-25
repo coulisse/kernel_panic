@@ -111,7 +111,7 @@ func _load_data_from_player():
 		if core_upgrades.has(key):
 			var value = player_upgrades[key]
 			# Usa is_stackable per decidere se boolean o numerico
-			var is_stackable = true
+			var is_stackable = false
 			for core_item in core_items:
 				if core_item.core_type == key:
 					is_stackable = core_item.is_stackable
@@ -636,7 +636,7 @@ func update_core_display():
 			var tk: ItemDataCore.CoreType = btn.get_meta("type_key")
 			var lvl = core_upgrades[tk]["level"]
 			var max_lvl = core_upgrades[tk]["max_level"]
-			var stackable = true
+			var stackable = false
 			for core_item in core_items:
 				if core_item.core_type == tk:
 					stackable = core_item.is_stackable
@@ -645,7 +645,7 @@ func update_core_display():
 
 # Helper to get button text for core item
 func _get_core_button_text(stackable: bool, lvl: int, max_lvl: int) -> String:
-	if stackable:
+	if not stackable:
 		return "OWNED" if lvl > 0 else "+"
 	else:
 		return "+" + str(lvl) + "/" + str(max_lvl)
@@ -657,10 +657,7 @@ func _get_core_upgrade_cost(type_key: ItemDataCore.CoreType) -> int:
 	for core_item in core_items:
 		var tk = core_item.core_type
 		if tk == type_key:
-			if core_item.is_stackable:
-				return core_item.price
-			else:
-				return core_item.upgrade_cost_base
+			return core_item.price
 	return 0
 
 # Ensure core_upgrades max levels reflect values from buyable core items
@@ -801,12 +798,14 @@ func _save_data_to_player():
 	for key in core_upgrades.keys():
 		var value = core_upgrades[key]["level"]
 		# Usa is_stackable per decidere se boolean o numerico
-		var is_stackable = true
+		var is_stackable = false
 		for core_item in core_items:
 			if core_item.core_type == key:
 				is_stackable = core_item.is_stackable
 				break
 		if is_stackable:
+			Log.debug("Saving core upgrade (stackable):", key, "level:", value)
 			player_node.set_core_upgrade(key, value)
 		else:
+			Log.debug("Saving core upgrade (non-stackable):", key, "level:", value)
 			player_node.set_core_upgrade(key, value > 0)

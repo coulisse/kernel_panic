@@ -1,19 +1,27 @@
 extends CharacterBody2D
 
 # --- CONFIGURAZIONE MOVIMENTO (Logica Phaser) ---
-@export var max_speed = 400.0
-@export var acceleration = 5.0
+@export var base_speed = 300.0
+@export var base_acceleration = 5.0
 @export var brake_force = 15.0
 @export var friction = 5.0
-@export var turn_speed = 0.07
+@export var base_turn_speed = 0.07
 @export var bounce_cofficent = 0.6
 @export var bounce_force = 70
 
 # --- STATO GIOCATORE ---
-@export var max_shield = 100.0
+@export var base_shield = 100.0
 @export var max_health = 100.0
-@export var shield_regen_rate = 12.0
+@export var base_shield_regen_rate = 12.0
 @export var shield_regen_delay = 3.0
+
+#---- STATI LOCALI assegnati ai valori base, modificabili da core upgrades ---	
+var max_speed = base_speed
+var acceleration = base_acceleration
+var max_shield = base_shield
+var shield_regen_rate = base_shield_regen_rate
+var turn_speed = base_turn_speed
+
 
 # --- RISORSE ---
 var front_bullet_scene = preload("res://scenes/front_bullet/front_bullet.tscn")
@@ -22,7 +30,6 @@ var joystick: Control
 var touch_index: int = -1
 
 var trail_particles: CPUParticles2D
-
 var shield = max_shield
 var health = max_health
 var current_speed = 0.0
@@ -94,8 +101,30 @@ func get_core_upgrades() -> Dictionary:
 func set_core_upgrade(key: ItemDataCore.CoreType, value):
 	if key in _core_upgrades:
 		_core_upgrades[key] = value
+		#case per aggiornare le statistiche del giocatore in base al core upgrade
+		match key:
+			ItemDataCore.CoreType.SPEED:	
+				Log.debug("Updating SPEED core upgrade to level" + str(_core_upgrades[ItemDataCore.CoreType.SPEED]))
+				max_speed = calculate_upgrade(base_speed, _core_upgrades[ItemDataCore.CoreType.SPEED])
+			ItemDataCore.CoreType.SHIELD:
+				Log.debug("Updating SHIELD core upgrade to level " + str(_core_upgrades[ItemDataCore.CoreType.SHIELD]))
+				max_shield = calculate_upgrade(base_shield, _core_upgrades[ItemDataCore.CoreType.SHIELD])
+			ItemDataCore.CoreType.SHIELD_REGEN:
+				Log.debug("Updating SHIELD_REGEN core upgrade to level " + str(_core_upgrades[ItemDataCore.CoreType.SHIELD_REGEN]))
+				shield_regen_rate = calculate_upgrade(base_shield_regen_rate, _core_upgrades[ItemDataCore.CoreType.SHIELD_REGEN])
+			ItemDataCore.CoreType.ACCELERATION:
+				Log.debug("Updating ACCELERATION core upgrade to level " + str(_core_upgrades[ItemDataCore.CoreType.ACCELERATION]))
+				acceleration = calculate_upgrade(base_acceleration, _core_upgrades[ItemDataCore.CoreType.ACCELERATION])
+			ItemDataCore.CoreType.TURN_SPEED:
+				Log.debug("Updating TURN_SPEED core upgrade to level " + str(_core_upgrades[ItemDataCore.CoreType.TURN_SPEED]))
+				turn_speed = calculate_upgrade(base_turn_speed, _core_upgrades[ItemDataCore.CoreType.TURN_SPEED])
 	else:
 		push_error("Invalid core upgrade key: " + str(key))
+
+func calculate_upgrade(base: float, level: int) -> float:
+	var result = base * (1.0 + level * 0.2) #Increase of 20% per level
+	Log.debug("Calculating upgrade: base=", base, " level=", level, " result=", result)
+	return result   	
 
 func get_core_upgrade(key: ItemDataCore.CoreType):
 	if key in _core_upgrades:
