@@ -628,8 +628,8 @@ func update_core_display():
 	for item_node in core_container.get_children():
 		var btn = null
 		# Cerca il nodo UpgradeButton nella struttura attesa
-		if item_node.has_node("Panel/MarginContainer/HBoxContainer/VBox/UpgradeButton"):
-			btn = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/UpgradeButton")
+		if item_node.has_node("Panel/MarginContainer/HBoxContainer/VBox/HBoxContainer/UpgradeButton"):
+			btn = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/HBoxContainer/UpgradeButton")
 		elif item_node.has_node("Panel/MarginContainer/VBox/UpgradeButton"):
 			btn = item_node.get_node("Panel/MarginContainer/VBox/UpgradeButton")
 		if btn and btn.has_meta("type_key"):
@@ -642,17 +642,14 @@ func update_core_display():
 					stackable = core_item.is_stackable
 					break
 			
-			# Update progress bar and checkbox
-			var progress_bar = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/ProgressBar")
-			var check_box = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/CheckBox")
+			# Update progress bar
+			var progress_bar = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/HBoxContainer/ProgressBar")
 			if stackable:
 				progress_bar.visible = true
 				progress_bar.value = lvl
-				check_box.visible = false
 			else:
-				progress_bar.visible = false
-				check_box.visible = true
-				check_box.button_pressed = lvl > 0
+				progress_bar.visible = true
+				progress_bar.value = 1 if lvl > 0 else 0
 				if lvl > 0:
 					btn.disabled = true
 
@@ -687,7 +684,7 @@ func _populate_core_items_ui():
 		icon.texture = core_item.sprite
 		var core_name_label = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/NameLabel")
 		core_name_label.text = core_item.name if core_item.name != "" else str(core_item.core_type).replace("CoreType.", "").capitalize()
-		var btn = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/UpgradeButton")
+		var btn = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/HBoxContainer/UpgradeButton")
 		var tk = core_item.core_type
 		if not core_upgrades.has(tk):
 			continue
@@ -700,20 +697,16 @@ func _populate_core_items_ui():
 		core_name_label.mouse_filter = Control.MOUSE_FILTER_STOP
 		core_name_label.gui_input.connect(_on_core_item_label_clicked.bind(core_item))
 		
-		# Setup progress bar and checkbox
-		var progress_bar = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/ProgressBar")
-		var check_box = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/CheckBox")
+		# Setup progress bar
+		var progress_bar = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/HBoxContainer/ProgressBar")
 		if stackable:
 			progress_bar.visible = true
 			progress_bar.max_value = max_lvl
 			progress_bar.value = lvl
-			check_box.visible = false
 		else:
-			progress_bar.visible = false
-			check_box.visible = true
-			check_box.button_pressed = lvl > 0
-			if lvl > 0:
-				btn.disabled = true
+			progress_bar.visible = true
+			progress_bar.max_value = 1
+			progress_bar.value = 1 if lvl > 0 else 0
 		
 		container.add_child(item_node)
 

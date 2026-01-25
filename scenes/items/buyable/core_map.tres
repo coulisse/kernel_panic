@@ -7,7 +7,7 @@
 script = ExtResource("1_4s4i4")
 core_type = 3
 max_level = 1
-name = "Map"
+name = "Radar"
 category = 1
 sprite = ExtResource("2_4s4i4")
 price = 1

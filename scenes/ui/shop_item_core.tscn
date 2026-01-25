@@ -1,4 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://bu8e4j3qursc5"]
+[gd_scene load_steps=4 format=3 uid="uid://bu8e4j3qursc5"]
+
+[ext_resource type="Texture2D" uid="uid://c85ydym8rajas" path="res://assets/sprites/swipe-card.svg" id="1_8c71o"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8hd4y"]
 bg_color = Color(0.075238414, 0.29193375, 0.29196456, 1)
@@ -9,13 +11,13 @@ bg_color = Color(0.12156863, 0.6, 0.6, 1)
 [node name="ShopItemCore" type="HBoxContainer"]
 
 [node name="Panel" type="Panel" parent="."]
-custom_minimum_size = Vector2(0, 70)
+custom_minimum_size = Vector2(200, 70)
 layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="Panel"]
 layout_mode = 1
-offset_right = 173.0
-offset_bottom = 99.0
+offset_right = 200.0
+offset_bottom = 70.0
 theme_override_constants/margin_left = 0
 theme_override_constants/margin_top = 0
 theme_override_constants/margin_right = 0
@@ -39,7 +41,7 @@ stretch_mode = 5
 
 [node name="VBox" type="VBoxContainer" parent="Panel/MarginContainer/HBoxContainer"]
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 3
 size_flags_vertical = 0
 theme_override_constants/separation = 4
 
@@ -48,21 +50,24 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Core Name"
 
-[node name="UpgradeButton" type="Button" parent="Panel/MarginContainer/HBoxContainer/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "^"
-
-[node name="ProgressBar" type="ProgressBar" parent="Panel/MarginContainer/HBoxContainer/VBox"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/MarginContainer/HBoxContainer/VBox"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="ProgressBar" type="ProgressBar" parent="Panel/MarginContainer/HBoxContainer/VBox/HBoxContainer"]
+custom_minimum_size = Vector2(0, 25)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
 theme_override_styles/background = SubResource("StyleBoxFlat_8hd4y")
 theme_override_styles/fill = SubResource("StyleBoxFlat_8c71o")
 max_value = 10.0
 
-[node name="CheckBox" type="CheckBox" parent="Panel/MarginContainer/HBoxContainer/VBox"]
+[node name="UpgradeButton" type="Button" parent="Panel/MarginContainer/HBoxContainer/VBox/HBoxContainer"]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 0
 size_flags_vertical = 0
+theme_override_constants/icon_max_width = 24
 theme_override_font_sizes/font_size = 16
-text = "Owned"
+icon = ExtResource("1_8c71o")
