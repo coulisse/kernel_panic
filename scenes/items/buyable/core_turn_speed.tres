@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDataCore" load_steps=3 format=3 uid="uid://datje7eykkedb"]
+
+[ext_resource type="Script" uid="uid://dhaorn45ivilk" path="res://scenes/items/buyable/item_data_core.gd" id="1_2cp3m"]
+[ext_resource type="Texture2D" uid="uid://cbewocuf8v1wp" path="res://assets/sprites/rocket-thruster.png" id="2_2cp3m"]
+
+[resource]
+script = ExtResource("1_2cp3m")
+core_type = 5
+bonus_value = 10.0
+is_stackable = true
+max_level = 10
+name = "Turn speed"
+category = 1
+sprite = ExtResource("2_2cp3m")
+price = 1
+is_sellable = false
+upgrade_cost_base = 1
+metadata/_custom_type_script = "uid://dhaorn45ivilk"

@@ -1,4 +1,10 @@
-[gd_scene format=3 uid="uid://bu8e4j3qursc5"]
+[gd_scene load_steps=3 format=3 uid="uid://bu8e4j3qursc5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8hd4y"]
+bg_color = Color(0.075238414, 0.29193375, 0.29196456, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8c71o"]
+bg_color = Color(0.12156863, 0.6, 0.6, 1)
 
 [node name="ShopItemCore" type="HBoxContainer"]
 
@@ -8,8 +14,8 @@ layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="Panel"]
 layout_mode = 1
-offset_right = 167.0
-offset_bottom = 64.0
+offset_right = 173.0
+offset_bottom = 99.0
 theme_override_constants/margin_left = 0
 theme_override_constants/margin_top = 0
 theme_override_constants/margin_right = 0
@@ -45,4 +51,18 @@ text = "Core Name"
 [node name="UpgradeButton" type="Button" parent="Panel/MarginContainer/HBoxContainer/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "+0/3"
+text = "^"
+
+[node name="ProgressBar" type="ProgressBar" parent="Panel/MarginContainer/HBoxContainer/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/background = SubResource("StyleBoxFlat_8hd4y")
+theme_override_styles/fill = SubResource("StyleBoxFlat_8c71o")
+max_value = 10.0
+
+[node name="CheckBox" type="CheckBox" parent="Panel/MarginContainer/HBoxContainer/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_font_sizes/font_size = 16
+text = "Owned"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDataCore" load_steps=3 format=3 uid="uid://dr1pf8xr5w2w5"]
+
+[ext_resource type="Script" uid="uid://dhaorn45ivilk" path="res://scenes/items/buyable/item_data_core.gd" id="1_dhsjl"]
+[ext_resource type="Texture2D" uid="uid://c6ss7swras5e0" path="res://assets/sprites/armor-upgrade.png" id="2_sgiau"]
+
+[resource]
+script = ExtResource("1_dhsjl")
+core_type = 2
+bonus_value = 10.0
+is_stackable = true
+max_level = 4
+name = "Shield regen"
+category = 1
+sprite = ExtResource("2_sgiau")
+price = 1
+is_sellable = false
+upgrade_cost_base = 0
+metadata/_custom_type_script = "uid://dhaorn45ivilk"

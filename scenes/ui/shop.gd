@@ -641,14 +641,20 @@ func update_core_display():
 				if core_item.core_type == tk:
 					stackable = core_item.is_stackable
 					break
-			btn.text = _get_core_button_text(stackable, lvl, max_lvl)
-
-# Helper to get button text for core item
-func _get_core_button_text(stackable: bool, lvl: int, max_lvl: int) -> String:
-	if not stackable:
-		return "OWNED" if lvl > 0 else "+"
-	else:
-		return "+" + str(lvl) + "/" + str(max_lvl)
+			
+			# Update progress bar and checkbox
+			var progress_bar = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/ProgressBar")
+			var check_box = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/CheckBox")
+			if stackable:
+				progress_bar.visible = true
+				progress_bar.value = lvl
+				check_box.visible = false
+			else:
+				progress_bar.visible = false
+				check_box.visible = true
+				check_box.button_pressed = lvl > 0
+				if lvl > 0:
+					btn.disabled = true
 
 
 
@@ -689,11 +695,26 @@ func _populate_core_items_ui():
 		var lvl = core_upgrades[tk]["level"]
 		var max_lvl = core_upgrades[tk]["max_level"]
 		var stackable = core_item.is_stackable
-		btn.text = _get_core_button_text(stackable, lvl, max_lvl)
 		btn.pressed.connect(_on_dynamic_core_upgrade_pressed.bind(tk, core_item.name))
 		core_name_label.tooltip_text = core_item.description + "\nPrice: " + str(core_item.price) + "[ kb ]"
 		core_name_label.mouse_filter = Control.MOUSE_FILTER_STOP
 		core_name_label.gui_input.connect(_on_core_item_label_clicked.bind(core_item))
+		
+		# Setup progress bar and checkbox
+		var progress_bar = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/ProgressBar")
+		var check_box = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/CheckBox")
+		if stackable:
+			progress_bar.visible = true
+			progress_bar.max_value = max_lvl
+			progress_bar.value = lvl
+			check_box.visible = false
+		else:
+			progress_bar.visible = false
+			check_box.visible = true
+			check_box.button_pressed = lvl > 0
+			if lvl > 0:
+				btn.disabled = true
+		
 		container.add_child(item_node)
 
 func _on_dynamic_core_upgrade_pressed(type_key: ItemDataCore.CoreType, display_name: String):
