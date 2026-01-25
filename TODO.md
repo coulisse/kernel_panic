@@ -61,6 +61,8 @@
 - [ ] introdurre portali che si aprono quando si arriva ad una percentuale tra il 65% e 85% dei nemici distrutti
 - [ ] generare gli sfondi proceduralmente?
 - [ ] anziché un bordo con le stelle, fare qualcosa che ricordi l'informatica
+- [ ] aggiungere il suono sul click dei vari tasti (es  monete nel negozio)
+- [ ] togliere eccessivi controlli di sicurezza su oggetti presenti all'interno dei tscn
 
 
 
@@ -70,5 +72,5 @@
 Licenza icone:
 
 
-Icons from https://game-icons.net/tags/space.html, with license https://creativecommons.org/licenses/by/3.0/
-Speed, Map, Shield: Delapouite, https://delapouite.com
+Icons from https://game-icons.net license https://creativecommons.org/licenses/by/3.0/
+by Delapouite, https://delapouite.com

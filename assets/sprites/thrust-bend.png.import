@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7lu1vrswoxh7"
-path="res://.godot/imported/asteroid.png-583baaf8ee294f0c80fb8778fbd109f4.ctex"
+uid="uid://btej5hwbi77m7"
+path="res://.godot/imported/thrust-bend.png-c8b5ee99b91370bf43be721d362d5dac.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/asteroid.png"
-dest_files=["res://.godot/imported/asteroid.png-583baaf8ee294f0c80fb8778fbd109f4.ctex"]
+source_file="res://assets/sprites/thrust-bend.png"
+dest_files=["res://.godot/imported/thrust-bend.png-c8b5ee99b91370bf43be721d362d5dac.ctex"]
 
 [params]
 

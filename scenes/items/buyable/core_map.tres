@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemDataCore" load_steps=3 format=3 uid="uid://xeisfa45ewnw"]
 
 [ext_resource type="Script" uid="uid://dhaorn45ivilk" path="res://scenes/items/buyable/item_data_core.gd" id="1_4s4i4"]
-[ext_resource type="Texture2D" uid="uid://b7lu1vrswoxh7" path="res://assets/sprites/asteroid.png" id="2_4s4i4"]
+[ext_resource type="Texture2D" uid="uid://c5sw816opwbwg" path="res://assets/sprites/radar-sweep.png" id="2_4s4i4"]
 
 [resource]
 script = ExtResource("1_4s4i4")

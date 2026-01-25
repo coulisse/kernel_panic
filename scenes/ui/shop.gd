@@ -131,21 +131,26 @@ func load_available_items():
 	# Load all .tres files from res://scenes/items/buyable/
 	var dir = DirAccess.open("res://scenes/items/buyable/")
 	if dir:
+		var file_names = []
 		dir.list_dir_begin()
 		var file_name = dir.get_next()
 		while file_name != "":
 			if file_name.ends_with(".tres"):
-				var resource_path = "res://scenes/items/buyable/" + file_name
-				var item = load(resource_path) as ItemData
-				if item:
-					available_items.append(item)
-					inventory_items.append(item)
-					# Classify into weapons vs core
-					if item.category == ItemData.Category.WEAPON and item is ItemDataWeapon:
-						weapon_items.append(item as ItemDataWeapon)
-					elif item.category == ItemData.Category.CORE and item is ItemDataCore:
-						core_items.append(item as ItemDataCore)
+				file_names.append(file_name)
 			file_name = dir.get_next()
+		# Sort alphabetically
+		file_names.sort()
+		for fn in file_names:
+			var resource_path = "res://scenes/items/buyable/" + fn
+			var item = load(resource_path) as ItemData
+			if item:
+				available_items.append(item)
+				inventory_items.append(item)
+				# Classify into weapons vs core
+				if item.category == ItemData.Category.WEAPON and item is ItemDataWeapon:
+					weapon_items.append(item as ItemDataWeapon)
+				elif item.category == ItemData.Category.CORE and item is ItemDataCore:
+					core_items.append(item as ItemDataCore)
 
 	# Sync core max levels from loaded core items
 	_sync_core_max_levels_from_items()
@@ -622,36 +627,23 @@ func upgrade_core(type: ItemDataCore.CoreType):
 
 
 func update_core_display():
-	# Update button texts to show current levels
-	# Update dynamic core buttons if present
+	# Update dynamic core items if present
 	var core_container = $HFlowContainer/CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer/VBoxContainer
 	for item_node in core_container.get_children():
-		var btn = null
-		# Cerca il nodo UpgradeButton nella struttura attesa
-		if item_node.has_node("Panel/MarginContainer/HBoxContainer/VBox/HBoxContainer/UpgradeButton"):
-			btn = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/HBoxContainer/UpgradeButton")
-		elif item_node.has_node("Panel/MarginContainer/VBox/UpgradeButton"):
-			btn = item_node.get_node("Panel/MarginContainer/VBox/UpgradeButton")
-		if btn and btn.has_meta("type_key"):
-			var tk: ItemDataCore.CoreType = btn.get_meta("type_key")
-			var lvl = core_upgrades[tk]["level"]
-			var max_lvl = core_upgrades[tk]["max_level"]
-			var stackable = false
-			for core_item in core_items:
-				if core_item.core_type == tk:
-					stackable = core_item.is_stackable
-					break
-			
-			# Update progress bar
-			var progress_bar = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/HBoxContainer/ProgressBar")
-			if stackable:
-				progress_bar.visible = true
-				progress_bar.value = lvl
-			else:
-				progress_bar.visible = true
-				progress_bar.value = 1 if lvl > 0 else 0
-				if lvl > 0:
-					btn.disabled = true
+		if item_node.has_method("set_data"):
+			var tk = item_node.core_type
+			if core_upgrades.has(tk):
+				var lvl = core_upgrades[tk]["level"]
+				var max_lvl = core_upgrades[tk]["max_level"]
+				var stackable = false
+				var core_item_data = null
+				for core_item in core_items:
+					if core_item.core_type == tk:
+						stackable = core_item.is_stackable
+						core_item_data = core_item
+						break
+				if core_item_data:
+					item_node.set_data(tk, core_item_data.name if core_item_data.name != "" else str(tk).replace("CoreType.", "").capitalize(), stackable, lvl, max_lvl, core_item_data.price, core_item_data.description, core_item_data.sprite, core_item_data)
 
 
 
@@ -680,51 +672,23 @@ func _populate_core_items_ui():
 
 	for core_item in core_items:
 		var item_node = SHOP_ITEM_CORE_SCENE.instantiate()
-		var icon = item_node.get_node("Panel/MarginContainer/HBoxContainer/Icon")
-		icon.texture = core_item.sprite
-		var core_name_label = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/NameLabel")
-		core_name_label.text = core_item.name if core_item.name != "" else str(core_item.core_type).replace("CoreType.", "").capitalize()
-		var btn = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/HBoxContainer/UpgradeButton")
 		var tk = core_item.core_type
 		if not core_upgrades.has(tk):
 			continue
-		btn.set_meta("type_key", tk)
 		var lvl = core_upgrades[tk]["level"]
 		var max_lvl = core_upgrades[tk]["max_level"]
 		var stackable = core_item.is_stackable
-		btn.pressed.connect(_on_dynamic_core_upgrade_pressed.bind(tk, core_item.name))
-		core_name_label.tooltip_text = core_item.description + "\nPrice: " + str(core_item.price) + "[ kb ]"
-		core_name_label.mouse_filter = Control.MOUSE_FILTER_STOP
-		core_name_label.gui_input.connect(_on_core_item_label_clicked.bind(core_item))
-		
-		# Setup progress bar
-		var progress_bar = item_node.get_node("Panel/MarginContainer/HBoxContainer/VBox/HBoxContainer/ProgressBar")
-		if stackable:
-			progress_bar.visible = true
-			progress_bar.max_value = max_lvl
-			progress_bar.value = lvl
-		else:
-			progress_bar.visible = true
-			progress_bar.max_value = 1
-			progress_bar.value = 1 if lvl > 0 else 0
-		
 		container.add_child(item_node)
+		item_node.set_data(tk, core_item.name if core_item.name != "" else str(core_item.core_type).replace("CoreType.", "").capitalize(), stackable, lvl, max_lvl, core_item.price, core_item.description, core_item.sprite, core_item)
+		item_node.upgrade_requested.connect(_on_dynamic_core_upgrade_pressed)
+		item_node.label_clicked.connect(_on_core_item_label_clicked)
 
 func _on_dynamic_core_upgrade_pressed(type_key: ItemDataCore.CoreType, display_name: String):
-	var current_level = core_upgrades[type_key]["level"]
-	var max_level = core_upgrades[type_key]["max_level"]
-	if current_level < max_level:
-		var upgrade_cost = _get_core_upgrade_cost(type_key)
-		show_confirmation(
-			"Upgrade " + display_name + " to level " + str(current_level + 1) + " for " + str(upgrade_cost) + " kb?",
-			"upgrade_core",
-			{"type": type_key}
-		)
-	else:
-		Log.debug("Cannot upgrade: max level reached for ", type_key)
+	upgrade_core(type_key)
 
 func _on_core_item_label_clicked(event: InputEvent, core_item: ItemDataCore):
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		Log.debug("Core item clicked:", core_item.name)
 		_update_description_for_item(core_item)
 
 
