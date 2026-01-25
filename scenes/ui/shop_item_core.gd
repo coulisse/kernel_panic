@@ -26,8 +26,18 @@ func set_data(type_key: ItemDataCore.CoreType, item_name: String, stackable: boo
 	
 	progress_bar.max_value = max_level if stackable else 1
 	progress_bar.value = level
+	# Level label removed per UI request; only icon indicates status
+	# Visual changes when maxed
 	if progress_bar.value >= progress_bar.max_value:
 		upgrade_button.disabled = true
+		upgrade_button.text = ""
+		icon.modulate = Color(1, 1, 1, 0.5)
+		name_label.modulate = Color(0.85, 0.85, 0.85, 1)
+	else:
+		upgrade_button.disabled = false
+		upgrade_button.text = ""
+		icon.modulate = Color(1, 1, 1, 1)
+		name_label.modulate = Color(1, 1, 1, 1)
 	
 	upgrade_button.tooltip_text = "Price: " + str(price) + " kb"
 

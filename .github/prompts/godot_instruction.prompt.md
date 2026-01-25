@@ -10,5 +10,6 @@ The suggested code and changes on the code should be compatible with Godot 4.5.
 The suggested code and changes on the code hase to follow an oops design pattern.
 Interact with the user in italian language.
 All the variables and code comments must be in english.
-
-
+Pay attention to indentation.
+You have use tab to indent the code.
+When you run godot to verify code snippets, you have to use it with headless mode.

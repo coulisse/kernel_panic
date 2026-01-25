@@ -47,11 +47,11 @@ func get_money() -> int:
 var inventory_container = $HFlowContainer/InventoryPanel/MarginContainer/VBoxContainer/ScrollContainer/InventoryContainer
 @onready
 var core_upgrades_container = $HFlowContainer/CoreUpgradesPanel/MarginContainer/VBoxContainer/CoreUpgradesContainer
-@onready var credits_label = $CreditsPanel/CreditsLabel
-@onready var return_button = $ReturnButton
+@onready var credits_label = $HFlowContainer/RightVBox/CreditsPanel/CreditsLabel
+@onready var return_button = $HFlowContainer/RightVBox/ReturnButton
 @onready var confirmation_dialog = $ConfirmationDialog
-@onready var description_label = $HFlowContainer/DescriptionPanel/MarginContainer/VBoxContainer/ScrollContainer/DescriptionLabel
-@onready var name_label = $HFlowContainer/DescriptionPanel/MarginContainer/VBoxContainer/Header/Label
+@onready var description_label = $HFlowContainer/RightVBox/DescriptionPanel/MarginContainer/VBoxContainer/ScrollContainer/DescriptionLabel
+@onready var name_label = $HFlowContainer/RightVBox/DescriptionPanel/MarginContainer/VBoxContainer/Header/Label
 
 
 # Drag and drop state
@@ -60,6 +60,10 @@ var dragged_from_inventory: bool = false
 var dragged_slot_index: int = -1
 var selected_item: ItemData = null
 signal shop_closed
+var _typing_session_id: int = 0
+var _typing_char_delay: float = 0.008  # seconds per character; tweak for "old PC" feel
+var _cursor_blink_timer: Timer
+var _is_cursor_visible: bool = false
 
 
 func _ready():
@@ -72,6 +76,12 @@ func _ready():
 
 	# Set spaceship visual properties to match the player
 	load_available_items()
+	# Initialize cursor blink timer before setup_ui
+	_cursor_blink_timer = Timer.new()
+	_cursor_blink_timer.wait_time = 0.5  # Blink every 0.5 seconds
+	_cursor_blink_timer.autostart = false
+	_cursor_blink_timer.timeout.connect(_on_cursor_blink)
+	add_child(_cursor_blink_timer)
 	setup_ui()
 	update_credits_display()
 	update_core_display()
@@ -128,29 +138,49 @@ func _load_data_from_player():
 		update_slot_display(i)
 
 func load_available_items():
-	# Load all .tres files from res://scenes/items/buyable/
-	var dir = DirAccess.open("res://scenes/items/buyable/")
-	if dir:
-		var file_names = []
-		dir.list_dir_begin()
-		var file_name = dir.get_next()
-		while file_name != "":
-			if file_name.ends_with(".tres"):
-				file_names.append(file_name)
-			file_name = dir.get_next()
-		# Sort alphabetically
-		file_names.sort()
-		for fn in file_names:
-			var resource_path = "res://scenes/items/buyable/" + fn
-			var item = load(resource_path) as ItemData
-			if item:
-				available_items.append(item)
-				inventory_items.append(item)
-				# Classify into weapons vs core
-				if item.category == ItemData.Category.WEAPON and item is ItemDataWeapon:
-					weapon_items.append(item as ItemDataWeapon)
-				elif item.category == ItemData.Category.CORE and item is ItemDataCore:
-					core_items.append(item as ItemDataCore)
+	# Load all item resources from res://scenes/items/buyable/
+	# Support both editor filenames ("*.tres") and exported names
+	# (e.g. "wp_normal_shot.tres.remap" or "wp_normal_shot.tres.import").
+	var path = "res://scenes/items/buyable/"
+	var dir = DirAccess.open(path)
+	if not dir:
+		Log.error("Buyable items folder not found:", path)
+		return
+
+	# Clear previous lists to avoid duplicates on reload
+	available_items.clear()
+	inventory_items.clear()
+	weapon_items.clear()
+	core_items.clear()
+
+	dir.list_dir_begin()
+	var file_name = dir.get_next()
+	var found_files: Array = []
+	while file_name != "":
+		# skip directories
+		if not dir.current_is_dir():
+			# match any filename that contains the .tres marker (covers .tres, .tres.remap, .tres.import)
+			if file_name.find(".tres") != -1:
+				# remove exporter suffixes like .import or .remap
+				var clean_name = file_name.replace(".import", "").replace(".remap", "")
+				if not found_files.has(clean_name):
+					found_files.append(clean_name)
+		file_name = dir.get_next()
+	dir.list_dir_end()
+
+	# Sort alphabetically by filename and load
+	found_files.sort()
+	for fn in found_files:
+		var resource_path = path + fn
+		var item = load(resource_path) as ItemData
+		if item:
+			available_items.append(item)
+			inventory_items.append(item)
+			# Classify into weapons vs core
+			if item.category == ItemData.Category.WEAPON and item is ItemDataWeapon:
+				weapon_items.append(item as ItemDataWeapon)
+			elif item.category == ItemData.Category.CORE and item is ItemDataCore:
+				core_items.append(item as ItemDataCore)
 
 	# Sync core max levels from loaded core items
 	_sync_core_max_levels_from_items()
@@ -199,8 +229,10 @@ func update_credits_display():
 
 
 func _set_default_description():
-	description_label.text = "Select an item to see description..."
+	# Cancel any ongoing typing and type the default description
+	_typing_session_id += 1
 	name_label.text = "DESCRIPTION"
+	_start_typing_description("Select an item to see description...")
 
 
 func _update_description_for_item(item: ItemData):
@@ -244,7 +276,40 @@ func _update_description_for_item(item: ItemData):
 		for prop in specific_props:
 			text = _add_property_to_text(text, prop, item)
 
-	description_label.text = text
+	# Type the description slowly (typewriter effect)
+	_start_typing_description(text)
+
+
+func _start_typing_description(text: String) -> void:
+	# Increment session id to cancel any previous typing
+	_typing_session_id += 1
+	var session := _typing_session_id
+	# Clear immediately, then type
+	description_label.text = ""
+	# Start cursor blinking
+	_cursor_blink_timer.start()
+	_is_cursor_visible = true
+	_update_cursor_display()
+	# Run the typing coroutine (awaits inside will yield)
+	_type_description(text, session)
+
+
+func _type_description(text: String, session: int) -> void:
+	# Type text char-by-char; aborted if session no longer current
+	var delay = _typing_char_delay
+	for i in range(text.length()):
+		if session != _typing_session_id:
+			return
+		description_label.text = text.substr(0, i + 1)
+		_update_cursor_display()
+		# Slightly longer pause on newlines for readability
+		if text[i] == "\n":
+			await get_tree().create_timer(delay * 6).timeout
+		else:
+			await get_tree().create_timer(delay).timeout
+	# Typing complete, stop cursor
+	_cursor_blink_timer.stop()
+	description_label.text = text  # Ensure full text without cursor
 
 
 func _format_property_name(prop_name: String) -> String:
@@ -256,8 +321,75 @@ func _format_property_name(prop_name: String) -> String:
 
 func _add_property_to_text(text: String, prop: String, item: ItemData) -> String:
 	var value = item.get(prop)
+	# If boolean: only show the property name when true (hide when false)
+	if typeof(value) == TYPE_BOOL:
+		if value:
+			text += "• " + _format_property_name(prop) + "\n"
+		return text
+
+	# If array: format inline comma-separated. Use item enums when available (e.g. ItemDataWeapon)
+	if typeof(value) == TYPE_ARRAY:
+		var items: Array = []
+		for elem in value:
+			if elem == null:
+				continue
+			match typeof(elem):
+				TYPE_STRING:
+					items.append(str(elem))
+				TYPE_INT:
+					var mapped = null
+					# Map known enums declared on ItemDataWeapon dynamically
+					if item is ItemDataWeapon:
+						if prop == "mount_points":
+							var m_enum = ItemDataWeapon.Mount
+							for name in m_enum:
+								if m_enum[name] == elem:
+									mapped = name.capitalize()
+									break
+						elif prop == "fire_relative_direction":
+							var d_enum = ItemDataWeapon.Direction
+							for name in d_enum:
+								if d_enum[name] == elem:
+									mapped = name.capitalize()
+									break
+					# Fallback to string of int
+					if mapped != null:
+						items.append(mapped)
+					else:
+						items.append(str(elem))
+				TYPE_OBJECT:
+					if elem is Resource:
+						if elem.resource_path != "":
+							items.append(elem.resource_path.get_file())
+						else:
+							items.append(elem.get_class())
+					else:
+						items.append(str(elem))
+				_:
+					items.append(str(elem))
+
+		if items.size() > 0:
+			# Build inline comma-separated string manually (Array.join not available in GDScript)
+			var inline := ""
+			for i in range(items.size()):
+				inline += str(items[i])
+				if i < items.size() - 1:
+					inline += ", "
+			# Truncate long lists
+			var max_items = 8
+			if items.size() > max_items:
+				var truncated := ""
+				for i in range(max_items):
+					truncated += str(items[i])
+					if i < max_items - 1:
+						truncated += ", "
+				inline = truncated + " …"
+			text += "• " + _format_property_name(prop) + ": " + inline + "\n"
+		return text
+
+	# For other types, keep previous filtering and show name: value
 	if value != null and str(value) != "" and str(value) != "<null>":
-		text += _format_property_name(prop) + ": " + str(value) + "\n"
+		text += "• " + _format_property_name(prop) + ": " + str(value) + "\n"
 	return text
 
 
@@ -682,6 +814,19 @@ func _populate_core_items_ui():
 		item_node.set_data(tk, core_item.name if core_item.name != "" else str(core_item.core_type).replace("CoreType.", "").capitalize(), stackable, lvl, max_lvl, core_item.price, core_item.description, core_item.sprite, core_item)
 		item_node.upgrade_requested.connect(_on_dynamic_core_upgrade_pressed)
 		item_node.label_clicked.connect(_on_core_item_label_clicked)
+
+func _on_cursor_blink():
+	_is_cursor_visible = !_is_cursor_visible
+	_update_cursor_display()
+
+func _update_cursor_display():
+	if _cursor_blink_timer and _cursor_blink_timer.is_stopped():
+		return
+	var base_text = description_label.text.trim_suffix("_").trim_suffix("|")
+	if _is_cursor_visible:
+		description_label.text = base_text + "|"
+	else:
+		description_label.text = base_text
 
 func _on_dynamic_core_upgrade_pressed(type_key: ItemDataCore.CoreType, display_name: String):
 	upgrade_core(type_key)

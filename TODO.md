@@ -40,6 +40,7 @@
 - [X] il return su settings da menu principale, non torna al menu principale
 - [ ] il player può girare solo se c'è un minimo di velocità
 
+
 ## 🟢 PRIORITÀ BASSA (Polishing)
 - [ ] variare musica di sottofondo
 - [X] Creare un menu iniziale "Start Game"
@@ -51,7 +52,7 @@
 - [X] quando si preme esc durante il gioco, proporre Settings o Quit
 - [ ] splash screen iniziale con titolo (anche sulla videata di start)
 - [ ] evitare la croce centrale nella creazione della scena
-- [ ] effetti shake
+- [ ] effetto shake se il player è  coplito da un colpo che infligge danno N, dove N è definito in custom/general/shake_hit_level
 - [ ] esplosioni
 - [ ] audio su fine livello
 - [ ] audio su vittoria
@@ -64,7 +65,7 @@
 - [ ] anziché un bordo con le stelle, fare qualcosa che ricordi l'informatica
 - [ ] aggiungere il suono sul click dei vari tasti (es  monete nel negozio)
 - [ ] togliere eccessivi controlli di sicurezza su oggetti presenti all'interno dei tscn
-
+- [ ] unificare load_available_items di shop.gd con load_music_dynamically in audio_manager.gd  --> dovrebbero finire in una utility
 
 
 
