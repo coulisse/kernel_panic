@@ -1,13 +1,15 @@
-[gd_resource type="Resource" script_class="ItemDataWeapon" load_steps=3 format=3 uid="uid://c5t4xs2msjl2y"]
+[gd_resource type="Resource" script_class="ItemDataWeapon" load_steps=4 format=3 uid="uid://c5t4xs2msjl2y"]
 
 [ext_resource type="Script" uid="uid://cjde0b8f3qr7d" path="res://scenes/items/buyable/item_data_weapon.gd" id="1_lja24"]
+[ext_resource type="Texture2D" uid="uid://b4x2vk0xa40il" path="res://assets/sprites/30.png" id="1_q1ixe"]
 [ext_resource type="Texture2D" uid="uid://o3kpbbmgjr78" path="res://assets/sprites/knob.png" id="2_lja24"]
 
 [resource]
 script = ExtResource("1_lja24")
 mount_points = Array[int]([2])
 fire_relative_direction = Array[int]([8])
+bullet_sprite = ExtResource("1_q1ixe")
 name = "Pinwheel Cannon"
 sprite = ExtResource("2_lja24")
-price = 1000
+price = 1
 metadata/_custom_type_script = "uid://cjde0b8f3qr7d"

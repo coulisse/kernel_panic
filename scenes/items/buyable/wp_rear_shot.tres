@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="ItemDataWeapon" load_steps=3 format=3 uid="uid://by5hhv373pn8b"]
+[gd_resource type="Resource" script_class="ItemDataWeapon" load_steps=4 format=3 uid="uid://by5hhv373pn8b"]
 
+[ext_resource type="Texture2D" uid="uid://bdpag2b63enqo" path="res://assets/sprites/02.png" id="1_doa8c"]
 [ext_resource type="Script" uid="uid://cjde0b8f3qr7d" path="res://scenes/items/buyable/item_data_weapon.gd" id="1_e2ove"]
 [ext_resource type="Texture2D" uid="uid://b1b8r4lo52xry" path="res://assets/sprites/en04.png" id="2_e2ove"]
 
 [resource]
 script = ExtResource("1_e2ove")
 mount_points = Array[int]([2])
+bullet_sprite = ExtResource("1_doa8c")
 name = "Rear shot"
 sprite = ExtResource("2_e2ove")
 description = "Rear shot"

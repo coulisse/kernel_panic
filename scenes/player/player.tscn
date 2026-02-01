@@ -20,6 +20,8 @@ stream_0/stream = ExtResource("5_p47bc")
 [node name="Player" type="CharacterBody2D"]
 rotation = -1.5707964
 script = ExtResource("1_dovo2")
+base_speed = 250.0
+base_acceleration = 4.0
 
 [node name="Camera2D" type="Camera2D" parent="."]
 visibility_layer = 3
@@ -34,7 +36,16 @@ texture = ExtResource("2_lvxji")
 rotation = -4.7368236
 shape = SubResource("CircleShape2D_lvxji")
 
-[node name="Muzzle" type="Marker2D" parent="."]
+[node name="mount_left" type="Marker2D" parent="."]
+position = Vector2(1.000001, -21)
+
+[node name="mount_right" type="Marker2D" parent="."]
+position = Vector2(-9.179392e-07, 21)
+
+[node name="mount_rear" type="Marker2D" parent="."]
+position = Vector2(-27, -1.1802074e-06)
+
+[node name="mount_front" type="Marker2D" parent="."]
 position = Vector2(31, 0)
 
 [node name="ShootSound" type="AudioStreamPlayer2D" parent="."]

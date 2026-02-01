@@ -4,6 +4,7 @@ var levels: Array[LevelData] = []
 var current_level_index: int = 0
 var active_level: LevelData
 var is_game_over: bool = false
+var is_transitioning_to_next_level: bool = false
 
 # Callbacks per decoupling
 var open_shop_callback: Callable
@@ -76,6 +77,8 @@ func load_level(index: int) -> bool:
 		if open_shop_callback:
 			await open_shop_callback.call()		
 
+	is_transitioning_to_next_level = false
+
 	return true
 
 
@@ -87,7 +90,8 @@ func on_enemy_died():
 	if update_enemies_ui_callback:
 		update_enemies_ui_callback.call(enemies_number)
 
-	if enemies_number == 0:
+	if enemies_number == 0 and not is_transitioning_to_next_level:
+		is_transitioning_to_next_level = true
 		# Aspetta 3 secondi prima di procedere
 		await get_tree_callback.call().create_timer(3.0).timeout
 		current_level_index += 1

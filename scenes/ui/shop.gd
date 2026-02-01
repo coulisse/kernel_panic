@@ -26,6 +26,7 @@ var core_upgrades: Dictionary = {
 
 var player: CharacterBody2D  
 var _current_money: int = 1000  # Monete interne al shop
+var _is_exiting: bool = false
 
 # Metodo per impostare le monete iniziali
 func set_money(amount: int):
@@ -95,6 +96,9 @@ func _ready():
 	return_button.pressed.connect(_on_return_pressed)
 	confirmation_dialog.confirmed.connect(_on_confirmation_confirmed)
 	confirmation_dialog.canceled.connect(_on_confirmation_canceled)
+
+	# Allow keyboard Return/Escape to exit immediately (unhandled input) when no modal is visible
+	set_process_unhandled_input(true)
 
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
@@ -890,15 +894,23 @@ func _on_weapon_slot_clicked(slot_index: int):
 
 
 func _on_return_pressed():
+	if _is_exiting:
+		return
+	_is_exiting = true
+	set_process_unhandled_input(false)
+	queue_free()  # Remove the shop immediately to prevent multiple triggers
 	# Save data to player
 	_save_data_to_player()
 	
-	# For now, just go back to main menu. Later this will save state and return to game
 	emit_signal("shop_closed")
-	if get_tree().get_current_scene() == self:
-		get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
-	else:
-		queue_free()
+
+
+func _unhandled_input(event):
+	# If a modal confirmation dialog is open let it handle accept/cancel first
+	if confirmation_dialog and confirmation_dialog.is_visible():
+		return
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept"):
+		_on_return_pressed()
 
 
 func _save_data_to_player():

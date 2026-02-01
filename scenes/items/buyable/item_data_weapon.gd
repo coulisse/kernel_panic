@@ -13,7 +13,12 @@ enum Direction { FRONT, RIGHT, REAR, LEFT, FRONT_DIAGONALS, REAR_DIAGONALS, ALL_
 @export_range(0.1, 10.0) var base_fire_rate: float = 10  # Userei float per il tempo tra colpi
 
 @export_group("Weapon Config")
-
 @export var mount_points: Array[Mount] = [Mount.FRONT]
 # Directions relative to the mount point where bullets are fired
 @export var fire_relative_direction: Array[Direction] = [Direction.FRONT]
+
+@export_group("Bullet")
+@export var bullet_sprite: Texture2D
+@export var bullet_speed: float = 800.0
+@export var bullet_scene: PackedScene
+@export var bullet_tip_offset: float = 0.0 # offset extra in pixel dalla punta della sprite
