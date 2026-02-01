@@ -8,17 +8,16 @@
 - [X] evitare che il player rimanga intrappolato in una sacca
 - [X] se i nemici spawnati sono troppo pochi, riprovare
 - [X] fare scomparire le monete dopo un po' 	
-- [ ] aggiungere negozio
-	- ( ) acquisto radar per mini mappa
-	- ( ) velocità
-	- ( ) frenata
-	- ( ) guidabilità
-	- ( ) diversi tipi di proiettili
-- [ ] usare gli item core nel player, sostituendoli alle attuali variabili
-	
+- [X] aggiungere negozio
+- [X] usare gli item core nel player, sostituendoli alle attuali variabili
+- [ ] aggiungere la proprietà sound nell'arma
+- [ ] definire tutte le armi e proiettili (per questi ultimi definire una bullet_scene, perché altrimenti usa la fallback_bullet scene)
+- [ ] getire meglio il passaggio tra un livello e l'altro
+
 ## 🟡 PRIORITÀ MEDIA (Feature)
 - [X] Aggiungere contatore nemici a schermo (UI)
 - [X] gestire sprites non generati proceduralmente
+- [ ] migliorare UI pulsanti negozio +fire rate +damate
 - [ ] aggiungere power up, bonus ecc...
 - [ ] passare da un livello ad un altro generando una progressione di:
 	- complessità di livelli

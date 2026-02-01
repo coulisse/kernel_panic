@@ -65,7 +65,8 @@ var turn_speed = base_turn_speed
 
 
 # --- RISORSE ---
-var front_bullet_scene = preload("res://scenes/front_bullet/front_bullet.tscn")
+const BASIC_WEAPON = preload("res://scenes/items/buyable/wp_basic.tres")
+var fallback_bullet_scene = preload("res://scenes/fallback_bullet/fallback_bullet.tscn")
 # Riferimento flessibile al Joystick
 var joystick: Control
 var touch_index: int = -1
@@ -85,8 +86,13 @@ var total_data_money: int = 0
 @onready var mount_right = $mount_right
 @onready var mount_rear = $mount_rear
 @onready var mount_left = $mount_left
-@onready var shoot_sound = $ShootSound
+@onready var shoot_sound_front = $ShootSoundFront
+@onready var shoot_sound_right = $ShootSoundRight
+@onready var shoot_sound_rear = $ShootSoundRear
+@onready var shoot_sound_left = $ShootSoundLeft
 @onready var ship_sprite = $Sprite2D
+
+var _shoot_sounds: Array[AudioStreamPlayer2D] = []
 
 var _equipped_weapons: Array[Dictionary] = [
 	{"weapon": null, "fire_rate_level": 0, "damage_level": 0, "energy_used": 0},  # Slot 0 (front)
@@ -111,6 +117,9 @@ func _ready():
 	
 	# Cache mounts
 	_mounts = [mount_front, mount_right, mount_rear, mount_left]
+	
+	# Cache shoot sounds
+	_shoot_sounds = [shoot_sound_front, shoot_sound_right, shoot_sound_rear, shoot_sound_left]
 	
 	_equip_default_weapon()
 	mount_weapons()
@@ -260,7 +269,7 @@ func _physics_process(delta):
 				# Log fire rate only when actually firing
 				if weapon_data["fire_rate_level"] > 0:
 					Log.debug("[WEAPON] Slot %d firing with fire_rate_level=%d, rate=%.3f" % [i, weapon_data["fire_rate_level"], weapon_rate])
-				fire_bullet(weapon_data, _mounts[i])
+				fire_bullet(weapon_data, _mounts[i], i)
 				_time_since_last_shot[i] = 0.0
 	move_and_slide()
 
@@ -392,7 +401,7 @@ func _has_property(obj, prop: String) -> bool:
 
 
 # Spara dal mount specificato (front, right, rear, left)
-func fire_bullet(weapon_data, mount):
+func fire_bullet(weapon_data, mount, slot_index: int):
 	var weapon_res = _extract_weapon_resource(weapon_data)
 	var bullet_scene_to_use = _get_bullet_scene(weapon_res)
 	
@@ -422,9 +431,12 @@ func fire_bullet(weapon_data, mount):
 			_apply_bullet_properties(bullet, weapon_res, damage_level)
 			get_parent().add_child(bullet)
 
-	# play shoot sound once
-	shoot_sound.pitch_scale = randf_range(0.9, 1.1)
-	shoot_sound.play()
+	# Play shoot sound for this weapon
+	var sound_player = _shoot_sounds[slot_index]
+	if weapon_res and weapon_res.shoot_sound:
+		sound_player.stream = weapon_res.shoot_sound
+	sound_player.pitch_scale = randf_range(0.9, 1.1)
+	sound_player.play()
 
 
 func add_data_money(amount: int):
@@ -440,14 +452,12 @@ func add_data_money(amount: int):
 
 func _equip_default_weapon() -> void:
 	"""Equip il basic weapon nello slot 0 al start del livello."""
-	var basic_weapon = load("res://scenes/items/buyable/wp_basic.tres")
-	if basic_weapon:
-		_equipped_weapons[0] = {
-			"weapon": basic_weapon,
-			"fire_rate_level": 0,
-			"damage_level": 0,
-			"energy_used": 0
-		}
+	_equipped_weapons[0] = {
+		"weapon": BASIC_WEAPON,
+		"fire_rate_level": 0,
+		"damage_level": 0,
+		"energy_used": 0
+	}
 
 
 func _log_initial_state() -> void:
@@ -505,7 +515,7 @@ func _get_bullet_scene(weapon_res) -> PackedScene:
 	"""Ritorna la bullet scene per l'arma specificata."""
 	if weapon_res and weapon_res.bullet_scene:
 		return weapon_res.bullet_scene
-	return front_bullet_scene
+	return fallback_bullet_scene
 
 
 func _find_weapon_sprite(mount: Node2D) -> Sprite2D:

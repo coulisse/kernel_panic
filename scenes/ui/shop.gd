@@ -346,15 +346,15 @@ func _add_property_to_text(text: String, prop: String, item: ItemData) -> String
 					if item is ItemDataWeapon:
 						if prop == "mount_points":
 							var m_enum = ItemDataWeapon.Mount
-							for name in m_enum:
-								if m_enum[name] == elem:
-									mapped = name.capitalize()
+							for enum_name in m_enum:
+								if m_enum[enum_name] == elem:
+									mapped = enum_name.capitalize()
 									break
 						elif prop == "fire_relative_direction":
 							var d_enum = ItemDataWeapon.Direction
-							for name in d_enum:
-								if d_enum[name] == elem:
-									mapped = name.capitalize()
+							for enum_name in d_enum:
+								if d_enum[enum_name] == elem:
+									mapped = enum_name.capitalize()
 									break
 					# Fallback to string of int
 					if mapped != null:
@@ -832,7 +832,7 @@ func _update_cursor_display():
 	else:
 		description_label.text = base_text
 
-func _on_dynamic_core_upgrade_pressed(type_key: ItemDataCore.CoreType, display_name: String):
+func _on_dynamic_core_upgrade_pressed(type_key: ItemDataCore.CoreType, _display_name: String):
 	upgrade_core(type_key)
 
 func _on_core_item_label_clicked(event: InputEvent, core_item: ItemDataCore):

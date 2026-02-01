@@ -48,9 +48,21 @@ position = Vector2(-27, -1.1802074e-06)
 [node name="mount_front" type="Marker2D" parent="."]
 position = Vector2(31, 0)
 
-[node name="ShootSound" type="AudioStreamPlayer2D" parent="."]
+
+[node name="ShootSoundFront" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("3_gmlin")
-max_polyphony = 3
+bus = &"SFX"
+
+[node name="ShootSoundRight" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_gmlin")
+bus = &"SFX"
+
+[node name="ShootSoundRear" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_gmlin")
+bus = &"SFX"
+
+[node name="ShootSoundLeft" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_gmlin")
 bus = &"SFX"
 
 [node name="PlayerOnMiniMap" type="ColorRect" parent="."]

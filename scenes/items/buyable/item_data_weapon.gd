@@ -20,3 +20,6 @@ enum Direction { FRONT, RIGHT, REAR, LEFT, FRONT_DIAGONALS, REAR_DIAGONALS, ALL_
 @export_range(1, 3) var parallel_shot_number: int = 1
 @export_range(1, 100) var base_damage: int = 1
 @export_range(0.1, 10.0) var base_fire_rate: float = 1.0  # Userei float per il tempo tra colpi
+
+@export_group("Audio")
+@export var shoot_sound: AudioStream = preload("res://assets/sound/HIT_METAL_WRENCH_HEAVIEST_02.wav")
