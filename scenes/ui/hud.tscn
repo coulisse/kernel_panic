@@ -1,7 +1,7 @@
 [gd_scene load_steps=9 format=3 uid="uid://1kff5k07urbj"]
 
 [ext_resource type="Script" uid="uid://kkk8thvy8h0k" path="res://scenes/ui/hud.gd" id="1_0mwgc"]
-[ext_resource type="Shader" uid="uid://bybx75037uiql" path="res://scenes/ui/minimap.gdshader" id="2_hqnrr"]
+[ext_resource type="Shader" path="res://shaders/minimap.gdshader" id="2_hqnrr"]
 
 [sub_resource type="Theme" id="Theme_0mwgc"]
 

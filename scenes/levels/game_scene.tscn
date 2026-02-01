@@ -1,14 +1,15 @@
-[gd_scene load_steps=20 format=3 uid="uid://c2lpvsbi0hyvp"]
+[gd_scene load_steps=22 format=3 uid="uid://c2lpvsbi0hyvp"]
 
 [ext_resource type="Shader" uid="uid://cydhdcwh114e6" path="res://shaders/elastic_world.gdshader" id="1_dsjjn"]
 [ext_resource type="Script" uid="uid://dwbvhtkg2d4um" path="res://scenes/levels/game_scene.gd" id="2_euv8e"]
 [ext_resource type="Texture2D" uid="uid://byei5art12144" path="res://assets/sprites/stars.png" id="3_5fmco"]
+[ext_resource type="Shader" uid="uid://b2uhafc3dqssp" path="res://shaders/glow.gdshader" id="3_euv8e"]
 [ext_resource type="Texture2D" uid="uid://dif8xw3mra312" path="res://assets/sprites/Green_Nebula_06-1024x1024.png" id="4_43jhk"]
 [ext_resource type="FontFile" uid="uid://crr2vhvyvcxr2" path="res://assets/fonts/Orbitron-Medium.ttf" id="5_4t5r3"]
 [ext_resource type="AudioStream" uid="uid://cvo5qc300nckn" path="res://assets/music/glitch.ogg" id="6_yk7ho"]
 [ext_resource type="Script" uid="uid://bov758sma22fd" path="res://scenes/levels/pause_manager.gd" id="7_kg0xf"]
 [ext_resource type="Script" uid="uid://cd4ami466avom" path="res://scenes/levels/debug_canvas.gd" id="8_vr0dr"]
-[ext_resource type="Shader" uid="uid://btpaq2sl3bv88" path="res://scenes/levels/game_over.gdshader" id="9_65pr2"]
+[ext_resource type="Shader" uid="uid://bsbblmgmq2ghn" path="res://shaders/game_over.gdshader" id="9_65pr2"]
 [ext_resource type="PackedScene" uid="uid://chdjp7g1bfv0n" path="res://scenes/ui/joystick.tscn" id="10_r5ukb"]
 [ext_resource type="Texture2D" uid="uid://o3kpbbmgjr78" path="res://assets/sprites/knob.png" id="11_6x6cd"]
 [ext_resource type="Shader" uid="uid://dnnh1at5vmr1w" path="res://shaders/cga_palette1.gdshader" id="12_euv8e"]
@@ -25,6 +26,10 @@ shader_parameter/pixel_size = 4.0
 shader_parameter/scanline_intensity = 0.5
 shader_parameter/scanline_spacing = 2.0
 shader_parameter/phosphor_glow = 0.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_43jhk"]
+shader = ExtResource("3_euv8e")
+shader_parameter/alpha = 1.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_80jls"]
 font = ExtResource("5_4t5r3")
@@ -52,6 +57,17 @@ visible = false
 
 [node name="ColorRect" type="ColorRect" parent="CGA_PAL_1"]
 material = SubResource("ShaderMaterial_5fmco")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GLOW" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="GLOW"]
+material = SubResource("ShaderMaterial_43jhk")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://cqb21e2721npk"]
 
-[ext_resource type="Shader" uid="uid://ck60l15l5sryn" path="res://scenes/ui/led_indicator.gdshader" id="2_led_shader"]
+[ext_resource type="Shader" uid="uid://ck60l15l5sryn" path="res://shaders/led_indicator.gdshader" id="2_led_shader"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot"]
 bg_color = Color(0.15, 0.15, 0.25, 0.95)

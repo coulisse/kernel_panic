@@ -10,7 +10,7 @@
 - [X] fare scomparire le monete dopo un po' 	
 - [X] aggiungere negozio
 - [X] usare gli item core nel player, sostituendoli alle attuali variabili
-- [ ] aggiungere la proprietà sound nell'arma
+- [X] aggiungere la proprietà sound nell'arma
 - [ ] definire tutte le armi e proiettili (per questi ultimi definire una bullet_scene, perché altrimenti usa la fallback_bullet scene)
 - [ ] getire meglio il passaggio tra un livello e l'altro
 

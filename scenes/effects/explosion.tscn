@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://c1y5l6eemfwji"]
 
-[ext_resource type="Shader" uid="uid://bxrdnc1ggwsf2" path="res://scenes/effects/explosion.gdshader" id="2_fqp2o"]
+[ext_resource type="Shader" path="res://shaders/explosion.gdshader" id="2_fqp2o"]
 [ext_resource type="Script" uid="uid://c5xil80mpn5vr" path="res://scenes/effects/explosion_wave.gd" id="3_d6bb2"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_d6bb2"]

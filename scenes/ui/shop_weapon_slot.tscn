@@ -1,7 +1,7 @@
 [gd_scene load_steps=9 format=3 uid="uid://dwt5aarbtiv22"]
 
 [ext_resource type="Script" uid="uid://bfqurg2q34e1u" path="res://scenes/ui/shop_weapon_slot.gd" id="1_weapon_slot"]
-[ext_resource type="Shader" uid="uid://ck60l15l5sryn" path="res://scenes/ui/led_indicator.gdshader" id="2_led_shader"]
+[ext_resource type="Shader" path="res://shaders/led_indicator.gdshader" id="2_led_shader"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot"]
 bg_color = Color(0.15, 0.15, 0.25, 0.95)

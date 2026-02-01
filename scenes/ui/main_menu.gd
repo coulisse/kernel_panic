@@ -39,7 +39,10 @@ func _on_settings_pressed():
 
 
 func _on_shop_pressed():
-	get_tree().change_scene_to_file("res://scenes/ui/shop.tscn")
+	var shop_instance = preload("res://scenes/ui/shop.tscn").instantiate()
+	get_tree().root.add_child(shop_instance)
+	await shop_instance.shop_closed
+	shop_instance.queue_free()
 
 
 func _on_help_pressed():

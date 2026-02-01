@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://docnpcs776rgu" path="res://scenes/ui/shop.gd" id="1_shop"]
 [ext_resource type="Texture2D" uid="uid://bpnhqj5a5o0ky" path="res://assets/sprites/player.png" id="2_player"]
-[ext_resource type="Shader" uid="uid://kmxu8gnm2ccu" path="res://scenes/ui/player_shadow_shop.gdshader" id="3_shadow_shop"]
-[ext_resource type="Shader" uid="uid://c6gtjh5gnau52" path="res://scenes/ui/player_shine_shop.gdshader" id="4_shine_shop"]
+[ext_resource type="Shader" uid="uid://dhjdl33hkkmq5" path="res://shaders/player_shadow_shop.gdshader" id="3_shadow_shop"]
+[ext_resource type="Shader" uid="uid://drdjpyc448kxm" path="res://shaders/player_shine_shop.gdshader" id="4_shine_shop"]
 [ext_resource type="PackedScene" uid="uid://dwt5aarbtiv22" path="res://scenes/ui/shop_weapon_slot.tscn" id="5_shop_weapon_slot"]
 [ext_resource type="Theme" uid="uid://bxltl42px6gps" path="res://scenes/ui/main_theme.tres" id="7_mk32u"]
 

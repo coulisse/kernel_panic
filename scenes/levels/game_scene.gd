@@ -448,7 +448,7 @@ func create_8_borders() -> void:
 		]
 	]
 
-	var shader_res = load("res://scenes/levels/border_fading.gdshader")
+	var shader_res = load("res://shaders/border_fading.gdshader")
 	var mat = ShaderMaterial.new()
 	mat.shader = shader_res
 
