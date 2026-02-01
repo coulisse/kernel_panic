@@ -1,5 +1,8 @@
 extends CharacterBody2D
 
+# Cache mounts per evitare di ricreare l'array ogni frame
+var _mounts: Array[Node2D] = []
+
 # Calcola una lista di angoli (in radianti) relativi alla rotazione base, in base al tipo di direzione
 func get_fire_angles(direction_enum_array: Array, base_angle: float) -> Array:
 	var angles = []
@@ -102,62 +105,17 @@ var _core_upgrades: Dictionary = {
 }
 
 func _ready():
-	# Assicura che tutte le variabili base abbiano un valore float valido
-	if base_speed == null:
-		base_speed = 300.0
-	if base_acceleration == null:
-		base_acceleration = 5.0
-	if brake_force == null:
-		brake_force = 14.0
-	if friction == null:
-		friction = 4.0
-	if base_turn_speed == null:
-		base_turn_speed = 0.05
-	if bounce_cofficent == null:
-		bounce_cofficent = 0.6
-	if bounce_force == null:
-		bounce_force = 70.0
-	if drift_factor == null:
-		drift_factor = 0.08
-	if min_speed == null:
-		min_speed = 50.0
-	if base_shield == null:
-		base_shield = 100.0
-	if max_health == null:
-		max_health = 100.0
-	if base_shield_regen_rate == null:
-		base_shield_regen_rate = 12.0
-	if shield_regen_delay == null:
-		shield_regen_delay = 3.0
 	add_to_group("player")
 	setup_trail()
 	joystick = get_tree().get_first_node_in_group("joystick_group")
 	
-	# Equip default weapon in slot 0
-	var basic_weapon = load("res://scenes/items/buyable/wp_basic.tres")
-	if basic_weapon:
-		_equipped_weapons[0] = {
-			"weapon": basic_weapon,
-			"fire_rate_level": 0,
-			"damage_level": 0,
-			"energy_used": 0
-		}
+	# Cache mounts
+	_mounts = [mount_front, mount_right, mount_rear, mount_left]
 	
+	_equip_default_weapon()
 	mount_weapons()
-	
 	_sync_ui()
-	
-	# Log equipped weapons and core upgrades at level start
-	Log.debug("Player equipped weapons at level start:")
-	for i in range(_equipped_weapons.size()):
-		var weapon = _equipped_weapons[i]
-		Log.debug("Slot %d: weapon=%s, fire_rate_level=%d, damage_level=%d, energy_used=%d" % [
-			i, weapon["weapon"], weapon["fire_rate_level"], weapon["damage_level"], weapon["energy_used"]
-		])
-	
-	Log.debug("Player core upgrades at level start:")
-	for key in _core_upgrades.keys():
-		Log.debug("%s: %s" % [key, _core_upgrades[key]])
+	_log_initial_state()
 
 
 func mount_weapons():
@@ -169,31 +127,7 @@ func mount_weapons():
 			child.queue_free()
 		var weapon_data = _equipped_weapons[i]
 		if weapon_data["weapon"]:
-			Log.debug("Mounting weapon %s with sprite %s at mount %d" % [weapon_data["weapon"].name, weapon_data["weapon"].sprite, i])
-			var sprite = Sprite2D.new()
-			sprite.texture = weapon_data["weapon"].sprite
-			# Center sprite and render above ship
-			sprite.centered = true
-			sprite.z_index = 1
-			# The weapon sprite assets are authored facing "up" (-Y).
-			# To align the sprite 'front' with the mount direction use mount.angle + PI/2
-			var mount_angle = mount.position.angle()
-			sprite.rotation = mount_angle + PI/2
-			# Scale weapon sprite relative to ship so it doesn't appear huge
-			if sprite.texture:
-				var desired_ratio = 0.35 # fraction of ship height the weapon should occupy — tweak this
-				var weapon_size = sprite.texture.get_size()
-				var ship_size = Vector2(64, 64)
-				var ship_scale = Vector2.ONE
-				if ship_sprite and ship_sprite.texture:
-					ship_size = ship_sprite.texture.get_size()
-					ship_scale = ship_sprite.scale
-				# avoid division by zero
-				if weapon_size.y > 0:
-					var scale_factor = (ship_size.y * ship_scale.y * desired_ratio) / weapon_size.y
-					sprite.scale = Vector2.ONE * scale_factor
-				else:
-					sprite.scale = Vector2.ONE * 0.25
+			var sprite = _create_weapon_sprite(weapon_data["weapon"], mount)
 			mount.add_child(sprite)
 
 
@@ -206,10 +140,12 @@ func set_equipped_weapon(slot_index: int, weapon_data: Dictionary):
 		push_error("Invalid slot index: " + str(slot_index))
 		return
 	_equipped_weapons[slot_index] = weapon_data.duplicate(true)
+	Log.debug("[PLAYER SET] Slot %d: weapon=%s, fire_rate_level=%d, damage_level=%d, energy_used=%d" % [
+		slot_index, weapon_data.get("weapon"), weapon_data.get("fire_rate_level", 0), weapon_data.get("damage_level", 0), weapon_data.get("energy_used", 0)
+	])
 	mount_weapons()
 	# Allow immediate shooting at level start per ogni slot
-	for i in range(_time_since_last_shot.size()):
-		_time_since_last_shot[i] = 999.0
+	_time_since_last_shot.fill(999.0)
 
 func get_equipped_weapon(slot_index: int) -> Dictionary:
 	if slot_index < 0 or slot_index >= _equipped_weapons.size():
@@ -227,31 +163,26 @@ func set_core_upgrade(key: ItemDataCore.CoreType, value):
 		#case per aggiornare le statistiche del giocatore in base al core upgrade
 		match key:
 			ItemDataCore.CoreType.SPEED:	
-				Log.debug("Updating SPEED core upgrade to level" + str(_core_upgrades[ItemDataCore.CoreType.SPEED]))
-				if base_speed != null:
-					max_speed = calculate_upgrade(base_speed, _core_upgrades[ItemDataCore.CoreType.SPEED])
+				Log.debug("Updating SPEED core upgrade to level %d" % _core_upgrades[ItemDataCore.CoreType.SPEED])
+				max_speed = calculate_upgrade(base_speed, _core_upgrades[ItemDataCore.CoreType.SPEED])
 			ItemDataCore.CoreType.SHIELD:
-				Log.debug("Updating SHIELD core upgrade to level " + str(_core_upgrades[ItemDataCore.CoreType.SHIELD]))
-				if base_shield != null:
-					max_shield = calculate_upgrade(base_shield, _core_upgrades[ItemDataCore.CoreType.SHIELD])
+				Log.debug("Updating SHIELD core upgrade to level %d" % _core_upgrades[ItemDataCore.CoreType.SHIELD])
+				max_shield = calculate_upgrade(base_shield, _core_upgrades[ItemDataCore.CoreType.SHIELD])
 			ItemDataCore.CoreType.SHIELD_REGEN:
-				Log.debug("Updating SHIELD_REGEN core upgrade to level " + str(_core_upgrades[ItemDataCore.CoreType.SHIELD_REGEN]))
-				if base_shield_regen_rate != null:
-					shield_regen_rate = calculate_upgrade(base_shield_regen_rate, _core_upgrades[ItemDataCore.CoreType.SHIELD_REGEN])
+				Log.debug("Updating SHIELD_REGEN core upgrade to level %d" % _core_upgrades[ItemDataCore.CoreType.SHIELD_REGEN])
+				shield_regen_rate = calculate_upgrade(base_shield_regen_rate, _core_upgrades[ItemDataCore.CoreType.SHIELD_REGEN])
 			ItemDataCore.CoreType.ACCELERATION:
-				Log.debug("Updating ACCELERATION core upgrade to level " + str(_core_upgrades[ItemDataCore.CoreType.ACCELERATION]))
-				if base_acceleration != null:
-					acceleration = calculate_upgrade(base_acceleration, _core_upgrades[ItemDataCore.CoreType.ACCELERATION])
+				Log.debug("Updating ACCELERATION core upgrade to level %d" % _core_upgrades[ItemDataCore.CoreType.ACCELERATION])
+				acceleration = calculate_upgrade(base_acceleration, _core_upgrades[ItemDataCore.CoreType.ACCELERATION])
 			ItemDataCore.CoreType.TURN_SPEED:
-				Log.debug("Updating TURN_SPEED core upgrade to level " + str(_core_upgrades[ItemDataCore.CoreType.TURN_SPEED]))
-				if base_turn_speed != null:
-					turn_speed = calculate_upgrade(base_turn_speed, _core_upgrades[ItemDataCore.CoreType.TURN_SPEED])
+				Log.debug("Updating TURN_SPEED core upgrade to level %d" % _core_upgrades[ItemDataCore.CoreType.TURN_SPEED])
+				turn_speed = calculate_upgrade(base_turn_speed, _core_upgrades[ItemDataCore.CoreType.TURN_SPEED])
 	else:
 		push_error("Invalid core upgrade key: " + str(key))
 
 func calculate_upgrade(base: float, level: int) -> float:
-	var result = base * (1.0 + level * 0.2) #Increase of 20% per level
-	Log.debug("Calculating upgrade: base=", base, " level=", level, " result=", result)
+	var result = base * (1.0 + level * 0.2) # Increase of 20% per level
+	Log.debug("Calculating upgrade: base=%f, level=%d, result=%f" % [base, level, result])
 	return result   	
 
 func get_core_upgrade(key: ItemDataCore.CoreType):
@@ -270,7 +201,7 @@ func _physics_process(delta):
 	time_since_last_hit += delta
 
 	# Rigenerazione scudo
-	if shield_regen_delay != null and time_since_last_hit >= shield_regen_delay and shield < max_shield:
+	if time_since_last_hit >= shield_regen_delay and shield < max_shield:
 		shield = move_toward(shield, max_shield, shield_regen_rate * delta)
 		_sync_ui()
 
@@ -301,48 +232,42 @@ func _physics_process(delta):
 		current_speed += acceleration
 		trail_particles.emitting = true
 	elif is_braking:
-		if brake_force != null:
-			current_speed -= brake_force
+		current_speed -= brake_force
 		trail_particles.emitting = false
 	else:
-		#current_speed = move_toward(current_speed, 0, friction)
-		if friction != null:
-			current_speed = move_toward(current_speed, min_speed, friction)
+		current_speed = move_toward(current_speed, min_speed, friction)
 		trail_particles.emitting = false
 
-	#current_speed = clamp(current_speed, 0, max_speed)
 	current_speed = clamp(current_speed, min_speed, max_speed)
-	#velocity = Vector2.from_angle(rotation) * current_speed
 	# --- MODIFICA DRIFT: La velocità non segue più istantaneamente la rotazione ---
 	var target_velocity = Vector2.from_angle(rotation) * current_speed
 	velocity = velocity.lerp(target_velocity, drift_factor)
 
 	# 3. SPARO: cicla su tutti i mount/slot
-	var mounts = [mount_front, mount_right, mount_rear, mount_left]
 	for i in range(_equipped_weapons.size()):
 		var weapon_data = _equipped_weapons[i]
-		var weapon_res = null
+		var weapon_res = weapon_data["weapon"]
 		var weapon_rate = fire_rate
-		if weapon_data and weapon_data.has("weapon") and weapon_data["weapon"]:
-			weapon_res = weapon_data["weapon"]
-			if weapon_res and _has_property(weapon_res, "base_fire_rate") and weapon_res.base_fire_rate != null:
+		if weapon_res:
+			if _has_property(weapon_res, "base_fire_rate"):
 				weapon_rate = weapon_res.base_fire_rate
+				# Apply fire_rate_level upgrade (each level reduces fire rate by 10%)
+				var fire_rate_level = weapon_data["fire_rate_level"]
+				if fire_rate_level > 0:
+					weapon_rate *= (1.0 - fire_rate_level * 0.1)
 		if Input.is_action_pressed("ui_fire") and weapon_res:
 			if _time_since_last_shot[i] >= weapon_rate:
-				fire_bullet(weapon_data, mounts[i])
+				# Log fire rate only when actually firing
+				if weapon_data["fire_rate_level"] > 0:
+					Log.debug("[WEAPON] Slot %d firing with fire_rate_level=%d, rate=%.3f" % [i, weapon_data["fire_rate_level"], weapon_rate])
+				fire_bullet(weapon_data, _mounts[i])
 				_time_since_last_shot[i] = 0.0
-
-	# 4. MOVIMENTO E COLLISIONE
 	move_and_slide()
 
 	if get_slide_collision_count() > 0:
 		var collision = get_last_slide_collision()
-		if bounce_cofficent != null:
-			velocity = velocity.bounce(collision.get_normal()) * bounce_cofficent
-		else:
-			velocity = velocity.bounce(collision.get_normal()) * 0.6
-		if bounce_force != null:
-			velocity += collision.get_normal() * bounce_force
+		velocity = velocity.bounce(collision.get_normal()) * bounce_cofficent
+		velocity += collision.get_normal() * bounce_force
 		current_speed = velocity.length()
 		if get_parent().has_method("apply_elastic_impact"):
 			get_parent().apply_elastic_impact(collision.get_position(), velocity.length())
@@ -430,9 +355,7 @@ func take_damage(amount):
 		amount -= damage_to_shield
 
 	if amount > 0:
-		if ProjectSettings.get_setting("custom/debug/invincible"):
-			pass
-		else:
+		if not ProjectSettings.get_setting("custom/debug/invincible"):
 			health -= amount
 
 	_sync_ui()
@@ -470,99 +393,34 @@ func _has_property(obj, prop: String) -> bool:
 
 # Spara dal mount specificato (front, right, rear, left)
 func fire_bullet(weapon_data, mount):
-	var weapon_res = null
-	if weapon_data and weapon_data.has("weapon") and weapon_data["weapon"]:
-		weapon_res = weapon_data["weapon"]
-
-	# Choose bullet scene: weapon-defined override or generic front_bullet_scene
-	var bullet_scene_to_use: PackedScene = null
-	if weapon_res and weapon_res.bullet_scene:
-		bullet_scene_to_use = weapon_res.bullet_scene
-	else:
-		bullet_scene_to_use = front_bullet_scene
-
+	var weapon_res = _extract_weapon_resource(weapon_data)
+	var bullet_scene_to_use = _get_bullet_scene(weapon_res)
+	
 	if not bullet_scene_to_use:
 		return
 
-
-	# Trova lo sprite dell'arma per la direzione base
-	var weapon_sprite = null
-	if mount.get_child_count() > 0:
-		for child in mount.get_children():
-			if child is Sprite2D:
-				weapon_sprite = child
-				break
-
-	# Calcola gli angoli di sparo in base a fire_relative_direction
-	# Nota: le sprite delle armi sono authorate verso -Y (up),
-	# quindi l'angolo di "front" è sprite.global_rotation - PI/2
-	var base_angle = mount.global_rotation - PI/2
-	if weapon_sprite:
-		base_angle = weapon_sprite.global_rotation - PI/2
-	var fire_dirs = []
-	if weapon_res and weapon_res.fire_relative_direction:
-		fire_dirs = get_fire_angles(weapon_res.fire_relative_direction, base_angle)
-	else:
-		fire_dirs = [base_angle]
+	var weapon_sprite = _find_weapon_sprite(mount)
+	var base_angle = _calculate_base_fire_angle(mount, weapon_sprite)
+	var fire_dirs = _get_fire_directions(weapon_res, base_angle)
+	
+	# Extract damage level from weapon_data
+	var damage_level = weapon_data["damage_level"]
 
 	for angle in fire_dirs:
-		# Per ogni direzione, puoi anche gestire parallel_shot_number (es: spread multipli per ogni direzione)
-		var shots = 1
-		if weapon_res:
-			shots = int(weapon_res.parallel_shot_number)
-		var spread = 0.12 # radians tra colpi paralleli
+		var shots = _get_parallel_shot_count(weapon_res)
+		var spread = 0.12 # radians between parallel shots
+		
 		for i in range(shots):
-			var b = bullet_scene_to_use.instantiate()
+			var bullet = bullet_scene_to_use.instantiate()
 			var offset = (i - (shots - 1) / 2.0) * spread
 			var shot_angle = angle + offset
 
-			# Calcola la posizione della punta dell'arma
-			var spawn_pos = mount.global_position
-			if mount.get_child_count() > 0:
-				weapon_sprite = null
-				for child in mount.get_children():
-					if child is Sprite2D:
-						weapon_sprite = child
-						break
-				if weapon_sprite and weapon_sprite.texture:
-					var sprite_len = weapon_sprite.texture.get_height() * weapon_sprite.scale.y
-					var extra_offset = 0.0
-					if weapon_res and weapon_res.bullet_tip_offset:
-						extra_offset = weapon_res.bullet_tip_offset
-					var punta_vett = Vector2(0, -sprite_len/2).rotated(weapon_sprite.global_rotation)
-					var extra_vett = Vector2(0, -extra_offset).rotated(weapon_sprite.global_rotation)
-					spawn_pos = weapon_sprite.global_position + punta_vett + extra_vett
-					Log.debug("[FIRE] mount= " + str(mount.global_position) + ", weapon_sprite= " + str(weapon_sprite.global_position) + ", sprite_len= " + str(sprite_len) + ", punta_vett= " + str(punta_vett) + ", extra_vett= " + str(extra_vett) + ", spawn_pos= " + str(spawn_pos))
+			var spawn_pos = _calculate_bullet_spawn_position(mount, weapon_sprite, weapon_res)
+			bullet.global_position = spawn_pos
+			bullet.global_rotation = shot_angle
 
-			b.global_position = spawn_pos
-			b.global_rotation = shot_angle
-
-			# Apply weapon-defined bullet speed if available
-			if weapon_res and weapon_res.bullet_speed and _has_property(b, "speed"):
-				b.speed = weapon_res.bullet_speed
-
-			# Apply weapon-defined sprite if provided, senza modificare risorse condivise
-			if weapon_res and weapon_res.bullet_sprite:
-				if b.has_node("AnimatedSprite2D"):
-					var anim = b.get_node("AnimatedSprite2D")
-					var new_frames = SpriteFrames.new()
-					if not new_frames.has_animation("default"):
-						new_frames.add_animation("default")
-					new_frames.clear("default")
-					new_frames.add_frame("default", weapon_res.bullet_sprite)
-					anim.sprite_frames = new_frames
-					anim.play("default")
-				elif b.has_node("SpriteBullet"):
-					var sb = b.get_node("SpriteBullet")
-					if sb is Sprite2D:
-						sb.texture = weapon_res.bullet_sprite
-				else:
-					var s2 = Sprite2D.new()
-					s2.texture = weapon_res.bullet_sprite
-					s2.centered = true
-					b.add_child(s2)
-
-			get_parent().add_child(b)
+			_apply_bullet_properties(bullet, weapon_res, damage_level)
+			get_parent().add_child(bullet)
 
 	# play shoot sound once
 	shoot_sound.pitch_scale = randf_range(0.9, 1.1)
@@ -572,8 +430,169 @@ func fire_bullet(weapon_data, mount):
 func add_data_money(amount: int):
 	total_data_money += amount
 
-	if has_node("CollectSound"):
-		$CollectSound.pitch_scale = randf_range(0.9, 1.1)  # Varietà al suono
-		$CollectSound.play()
+	$CollectSound.pitch_scale = randf_range(0.9, 1.1)  # Varietà al suono
+	$CollectSound.play()
 
 	_sync_ui()
+
+
+# ====== FUNZIONI DI SUPPORTO (HELPER FUNCTIONS) ======
+
+func _equip_default_weapon() -> void:
+	"""Equip il basic weapon nello slot 0 al start del livello."""
+	var basic_weapon = load("res://scenes/items/buyable/wp_basic.tres")
+	if basic_weapon:
+		_equipped_weapons[0] = {
+			"weapon": basic_weapon,
+			"fire_rate_level": 0,
+			"damage_level": 0,
+			"energy_used": 0
+		}
+
+
+func _log_initial_state() -> void:
+	"""Registra lo stato iniziale dei weapon e core upgrades."""
+	Log.debug("Player equipped weapons at level start:")
+	for i in range(_equipped_weapons.size()):
+		var weapon = _equipped_weapons[i]
+		Log.debug("Slot %d: weapon=%s, fire_rate_level=%d, damage_level=%d, energy_used=%d" % [
+			i, weapon["weapon"], weapon["fire_rate_level"], weapon["damage_level"], weapon["energy_used"]
+		])
+	
+	Log.debug("Player core upgrades at level start:")
+	for key in _core_upgrades.keys():
+		Log.debug("%s: %s" % [key, _core_upgrades[key]])
+
+
+func _create_weapon_sprite(weapon_resource, mount: Node2D) -> Sprite2D:
+	"""Crea e configura lo sprite di un'arma."""
+	Log.debug("Mounting weapon %s with sprite %s" % [weapon_resource.name, weapon_resource.sprite])
+	var sprite = Sprite2D.new()
+	sprite.texture = weapon_resource.sprite
+	sprite.centered = true
+	sprite.z_index = 1
+	
+	# The weapon sprite assets are authored facing "up" (-Y).
+	# To align the sprite 'front' with the mount direction use mount.angle + PI/2
+	var mount_angle = mount.position.angle()
+	sprite.rotation = mount_angle + PI/2
+	
+	# Scale weapon sprite relative to ship so it doesn't appear huge
+	if sprite.texture:
+		var desired_ratio = 0.35 # fraction of ship height the weapon should occupy
+		var weapon_size = sprite.texture.get_size()
+		var ship_size = Vector2(64, 64)
+		var ship_scale = Vector2.ONE
+		if ship_sprite and ship_sprite.texture:
+			ship_size = ship_sprite.texture.get_size()
+			ship_scale = ship_sprite.scale
+		# avoid division by zero
+		if weapon_size.y > 0:
+			var scale_factor = (ship_size.y * ship_scale.y * desired_ratio) / weapon_size.y
+			sprite.scale = Vector2.ONE * scale_factor
+		else:
+			sprite.scale = Vector2.ONE * 0.25
+	
+	return sprite
+
+
+func _extract_weapon_resource(weapon_data: Dictionary):
+	"""Estrae la risorsa weapon dai dati equipaggiati."""
+	return weapon_data.get("weapon")
+
+
+func _get_bullet_scene(weapon_res) -> PackedScene:
+	"""Ritorna la bullet scene per l'arma specificata."""
+	if weapon_res and weapon_res.bullet_scene:
+		return weapon_res.bullet_scene
+	return front_bullet_scene
+
+
+func _find_weapon_sprite(mount: Node2D) -> Sprite2D:
+	"""Trova e ritorna il primo sprite dell'arma nel mount."""
+	if mount.get_child_count() > 0:
+		for child in mount.get_children():
+			if child is Sprite2D:
+				return child
+	return null
+
+
+func _calculate_base_fire_angle(mount: Node2D, weapon_sprite: Sprite2D) -> float:
+	"""Calcola l'angolo base di sparo per l'arma."""
+	var base_angle = mount.global_rotation - PI/2
+	if weapon_sprite:
+		base_angle = weapon_sprite.global_rotation - PI/2
+	return base_angle
+
+
+func _get_fire_directions(weapon_res, base_angle: float) -> Array:
+	"""Ritorna gli angoli di sparo in base alla direzione dell'arma."""
+	var fire_dirs = []
+	if weapon_res and weapon_res.fire_relative_direction:
+		fire_dirs = get_fire_angles(weapon_res.fire_relative_direction, base_angle)
+	else:
+		fire_dirs = [base_angle]
+	return fire_dirs
+
+
+func _get_parallel_shot_count(weapon_res) -> int:
+	"""Ritorna il numero di colpi paralleli da sparare."""
+	if weapon_res:
+		return int(weapon_res.parallel_shot_number)
+	return 1
+
+
+func _calculate_bullet_spawn_position(mount: Node2D, weapon_sprite: Sprite2D, weapon_res) -> Vector2:
+	"""Calcola la posizione di spawn del proiettile alla punta dell'arma."""
+	var spawn_pos = mount.global_position
+	
+	if weapon_sprite and weapon_sprite.texture:
+		var sprite_len = weapon_sprite.texture.get_height() * weapon_sprite.scale.y
+		var extra_offset = 0.0
+		if weapon_res and weapon_res.bullet_tip_offset:
+			extra_offset = weapon_res.bullet_tip_offset
+		
+		var punta_vett = Vector2(0, -sprite_len/2).rotated(weapon_sprite.global_rotation)
+		var extra_vett = Vector2(0, -extra_offset).rotated(weapon_sprite.global_rotation)
+		spawn_pos = weapon_sprite.global_position + punta_vett + extra_vett
+	
+	return spawn_pos
+
+
+func _apply_bullet_properties(bullet: Node2D, weapon_res, damage_level: int = 0) -> void:
+	"""Applica le proprietà dell'arma al proiettile."""
+	# Apply weapon-defined bullet speed if available
+	if weapon_res and weapon_res.bullet_speed:
+		bullet.speed = weapon_res.bullet_speed
+
+	# Apply damage upgrade
+	var base_damage = bullet.damage
+	bullet.damage = base_damage * (1.0 + damage_level * 0.15)
+	if damage_level > 0:
+		Log.debug("[BULLET] damage_level=%d, base_damage=%.1f, upgraded_damage=%.1f" % [damage_level, base_damage, bullet.damage])
+
+	# Apply weapon-defined sprite if provided, without modifying shared resources
+	if weapon_res and weapon_res.bullet_sprite:
+		_apply_bullet_sprite(bullet, weapon_res.bullet_sprite)
+
+
+func _apply_bullet_sprite(bullet: Node2D, sprite_texture: Texture2D) -> void:
+	"""Applica la sprite dell'arma al proiettile."""
+	if bullet.has_node("AnimatedSprite2D"):
+		var anim = bullet.get_node("AnimatedSprite2D")
+		var new_frames = SpriteFrames.new()
+		if not new_frames.has_animation("default"):
+			new_frames.add_animation("default")
+		new_frames.clear("default")
+		new_frames.add_frame("default", sprite_texture)
+		anim.sprite_frames = new_frames
+		anim.play("default")
+	elif bullet.has_node("SpriteBullet"):
+		var sb = bullet.get_node("SpriteBullet")
+		if sb is Sprite2D:
+			sb.texture = sprite_texture
+	else:
+		var s2 = Sprite2D.new()
+		s2.texture = sprite_texture
+		s2.centered = true
+		bullet.add_child(s2)

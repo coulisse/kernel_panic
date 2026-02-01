@@ -215,10 +215,10 @@ func handle_patrol(time) -> Vector2:
 	return idle_direction
 
 
-func take_damage():
+func take_damage(amount: float = 1.0):
 	if health == null:
 		health = 1
-	health -= 1
+	health -= amount
 	var t = create_tween()
 	t.tween_property(self, "modulate", Color(5, 5, 5, 1), 0.05)
 	t.tween_property(self, "modulate", Color.WHITE, 0.05)

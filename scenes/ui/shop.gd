@@ -927,6 +927,9 @@ func _save_data_to_player():
 			"damage_level": weapon_upgrades[i]["damage_level"],
 			"energy_used": weapon_upgrades[i]["energy_used"]
 		}
+		Log.debug("[SHOP SAVE] Slot %d: weapon=%s, fire_rate_level=%d, damage_level=%d, energy_used=%d" % [
+			i, equipped_weapons[i], weapon_upgrades[i]["fire_rate_level"], weapon_upgrades[i]["damage_level"], weapon_upgrades[i]["energy_used"]
+		])
 		player_node.set_equipped_weapon(i, weapon_data)
 	
 	# Save core_upgrades
