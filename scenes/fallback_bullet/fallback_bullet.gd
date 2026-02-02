@@ -21,9 +21,7 @@ func _physics_process(delta):
 	direction = Vector2.RIGHT.rotated(rotation)
 	position += direction * speed * delta
 
-	# Confini mappa
-	if position.x < 0 or position.x > 3000 or position.y < 0 or position.y > 3000:
-		queue_free()
+	# Note: No map bounds check in test arena - bullets will be cleaned up by timer
 
 
 # Gestione collisione con i nemici

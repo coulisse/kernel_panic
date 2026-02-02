@@ -2,8 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://c6xovscgn3p5s" path="res://assets/sprites/03.png" id="1_554it"]
 [ext_resource type="Script" uid="uid://cjde0b8f3qr7d" path="res://scenes/items/buyable/item_data_weapon.gd" id="1_tj2af"]
-[ext_resource type="Texture2D" uid="uid://6wqt08n8x1ra" path="res://assets/sprites/vulcan.png" id="2_5ot2j"]
 [ext_resource type="AudioStream" uid="uid://bdg5spcmv1tjw" path="res://assets/sound/HIT_METAL_WRENCH_HEAVIEST_02.wav" id="3_d7aq1"]
+[ext_resource type="Texture2D" uid="uid://be7rri1xlc3fj" path="res://assets/sprites/basic.png" id="4_d7aq1"]
 
 [resource]
 script = ExtResource("1_tj2af")
@@ -12,7 +12,7 @@ bullet_speed = 600.0
 bullet_tip_offset = 12.0
 base_fire_rate = 0.4
 name = "Basic"
-sprite = ExtResource("2_5ot2j")
+sprite = ExtResource("4_d7aq1")
 description = "Normal shot"
 price = 1
 metadata/_custom_type_script = "uid://cjde0b8f3qr7d"

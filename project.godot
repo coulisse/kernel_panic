@@ -32,6 +32,7 @@ Log="*res://scripts/log.gd"
 
 [custom]
 
+debug/test_arena=true
 general/map_size=3000
 general/initial_enemies_number=3
 general/max_levels=7
