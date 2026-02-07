@@ -65,7 +65,6 @@ stream = ExtResource("3_gmlin")
 bus = &"SFX"
 
 [node name="PlayerOnMiniMap" type="ColorRect" parent="."]
-visible = false
 visibility_layer = 4
 material = SubResource("ShaderMaterial_p47bc")
 anchors_preset = 8

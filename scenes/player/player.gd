@@ -264,7 +264,10 @@ func _physics_process(delta):
 				var fire_rate_level = weapon_data["fire_rate_level"]
 				if fire_rate_level > 0:
 					weapon_rate *= (1.0 - fire_rate_level * 0.1)
-		if Input.is_action_pressed("ui_fire") and weapon_res:
+		if weapon_res and Input.is_action_just_pressed("ui_fire"):
+			fire_bullet(weapon_data, _mounts[i], i)
+			_time_since_last_shot[i] = 0.0
+		elif weapon_res and Input.is_action_pressed("ui_fire"):
 			if _time_since_last_shot[i] >= weapon_rate:
 				# Log fire rate only when actually firing
 				if weapon_data["fire_rate_level"] > 0:

@@ -37,7 +37,7 @@
 - [X] non visualizzare l'area di gioco  mentre si sta facendo lo spawn dei nemici: - [ ] quando si fa lo spawn continuare a mostrare la barra di caricamento
 - [X] i nemici sparano tutti assieme. Devono essere random
 - [X] il return su settings da menu principale, non torna al menu principale
-- [ ] il player può girare solo se c'è un minimo di velocità
+- [X] il player può girare solo se c'è un minimo di velocità
 
 
 ## 🟢 PRIORITÀ BASSA (Polishing)
@@ -75,3 +75,13 @@ Licenza icone:
 
 Icons from https://game-icons.net license https://creativecommons.org/licenses/by/3.0/
 by Delapouite, https://delapouite.com
+
+
+
+
+
+Esplosioni: https://theartbros.itch.io/70-video-game-effects
+
+
+Musica:
+https://davidkbd.itch.io/interstellar-edm-metal-music-pack
