@@ -219,9 +219,6 @@ func take_damage(amount: float = 1.0):
 	if health == null:
 		health = 1
 	health -= amount
-	var t = create_tween()
-	t.tween_property(self, "modulate", Color(5, 5, 5, 1), 0.05)
-	t.tween_property(self, "modulate", Color.WHITE, 0.05)
 	if health <= 0:
 		die()
 
@@ -242,6 +239,12 @@ func die():
 func spawn_explosion():
 	var expl = explosion_scene.instantiate()
 	expl.global_position = global_position
+	if expl is AnimatedSprite2D:
+		var animations = expl.sprite_frames.get_animation_names()
+		var anim_name = animations[randi() % animations.size()] if animations.size() > 0 else "default"
+		expl.sprite_frames.set_animation_loop(anim_name, false)
+		expl.play(anim_name)
+		expl.animation_finished.connect(expl.queue_free)
 # Aggiungilo alla scena principale, non come figlio del nemico
 # altrimenti se il nemico muore, l'esplosione sparisce subito
 	get_tree().current_scene.add_child(expl)

@@ -377,11 +377,6 @@ func take_damage(amount, apply_knockback: bool = true):
 			var knockback_direction = (global_position - closest_enemy.global_position).normalized()
 			velocity = knockback_direction * bounce_force
 
-	var flash_color = Color(10, 10, 10, 1)
-	modulate = flash_color
-	var tween = create_tween()
-	tween.tween_property(self, "modulate", Color.WHITE, 0.1)
-
 	if shield > 0:
 		var damage_to_shield = min(shield, amount)
 		shield -= damage_to_shield
