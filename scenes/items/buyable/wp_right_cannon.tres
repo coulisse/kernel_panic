@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemDataWeapon" load_steps=5 format=3 uid="uid://cc46c4gcqt8nb"]
+
+[ext_resource type="Texture2D" uid="uid://b5imah3v4fm12" path="res://assets/sprites/rocket.png" id="1_8ja0g"]
+[ext_resource type="Script" uid="uid://cjde0b8f3qr7d" path="res://scenes/items/buyable/item_data_weapon.gd" id="2_giu1e"]
+[ext_resource type="AudioStream" uid="uid://bdg5spcmv1tjw" path="res://assets/sound/HIT_METAL_WRENCH_HEAVIEST_02.wav" id="3_gyx7c"]
+[ext_resource type="Texture2D" uid="uid://f4wksgmkfmau" path="res://assets/sprites/right_cannon.png" id="4_8ja0g"]
+
+[resource]
+script = ExtResource("2_giu1e")
+mount_points = Array[int]([1])
+fire_relative_direction = Array[int]([3])
+bullet_sprite = ExtResource("1_8ja0g")
+bullet_speed = 400.0
+bullet_tip_offset = -10.0
+base_damage = 5
+base_fire_rate = 0.7999999999999999
+name = "Right Cannon"
+sprite = ExtResource("4_8ja0g")
+description = "Right Cannon"
+price = 1
+metadata/_custom_type_script = "uid://cjde0b8f3qr7d"

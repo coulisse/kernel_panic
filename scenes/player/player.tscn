@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://b5qi82je0jrug" path="res://scenes/player/player.gd" id="1_dovo2"]
 [ext_resource type="Texture2D" uid="uid://bpnhqj5a5o0ky" path="res://assets/sprites/player.png" id="2_lvxji"]
 [ext_resource type="AudioStream" uid="uid://bdg5spcmv1tjw" path="res://assets/sound/HIT_METAL_WRENCH_HEAVIEST_02.wav" id="3_gmlin"]
-[ext_resource type="Shader" path="res://shaders/player_on_minimap.gdshader" id="4_lvxji"]
+[ext_resource type="Shader" uid="uid://dnjnr5gdliphb" path="res://shaders/player_on_minimap.gdshader" id="4_lvxji"]
 [ext_resource type="AudioStream" uid="uid://bnmu72ue88hju" path="res://assets/sound/2_Coins.ogg" id="5_p47bc"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_lvxji"]
@@ -37,17 +37,16 @@ rotation = -4.7368236
 shape = SubResource("CircleShape2D_lvxji")
 
 [node name="mount_left" type="Marker2D" parent="."]
-position = Vector2(1.000001, -21)
+position = Vector2(1.3113022e-06, -32)
 
 [node name="mount_right" type="Marker2D" parent="."]
-position = Vector2(-9.179392e-07, 21)
+position = Vector2(-1.4305115e-06, 32)
 
 [node name="mount_rear" type="Marker2D" parent="."]
 position = Vector2(-27, -1.1802074e-06)
 
 [node name="mount_front" type="Marker2D" parent="."]
 position = Vector2(31, 0)
-
 
 [node name="ShootSoundFront" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("3_gmlin")
@@ -66,6 +65,7 @@ stream = ExtResource("3_gmlin")
 bus = &"SFX"
 
 [node name="PlayerOnMiniMap" type="ColorRect" parent="."]
+visible = false
 visibility_layer = 4
 material = SubResource("ShaderMaterial_p47bc")
 anchors_preset = 8

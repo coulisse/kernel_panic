@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDataWeapon" load_steps=5 format=3 uid="uid://is54kuhrlucc"]
+
+[ext_resource type="Texture2D" uid="uid://d2d20gy14n0j4" path="res://assets/sprites/09.png" id="1_3dl87"]
+[ext_resource type="Script" uid="uid://cjde0b8f3qr7d" path="res://scenes/items/buyable/item_data_weapon.gd" id="2_8rylj"]
+[ext_resource type="AudioStream" uid="uid://bdg5spcmv1tjw" path="res://assets/sound/HIT_METAL_WRENCH_HEAVIEST_02.wav" id="3_8yf4a"]
+[ext_resource type="Texture2D" uid="uid://db7r4n2844dau" path="res://assets/sprites/lateral.png" id="4_3dl87"]
+
+[resource]
+script = ExtResource("2_8rylj")
+mount_points = Array[int]([3, 1])
+bullet_sprite = ExtResource("1_3dl87")
+base_fire_rate = 0.2
+name = "Lateral"
+sprite = ExtResource("4_3dl87")
+description = "Normal shot"
+price = 1
+metadata/_custom_type_script = "uid://cjde0b8f3qr7d"
