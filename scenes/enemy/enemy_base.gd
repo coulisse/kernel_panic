@@ -3,8 +3,8 @@ extends CharacterBody2D
 # --- PROPRIETÀ IA ---
 @export var speed = 250.0
 @export var detection_range = 500.0
-@export var health = 1
-@export var damage_amount = 20.0
+@export var health = 12
+@export var damage_amount = 40.0
 @export var data_reward = 1
 
 # --- SISTEMA DI SPARO ---

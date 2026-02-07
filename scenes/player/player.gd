@@ -53,7 +53,7 @@ func get_fire_angles(direction_enum_array: Array, base_angle: float) -> Array:
 # --- STATO GIOCATORE ---
 @export var base_shield = 100.0
 @export var max_health = 100.0
-@export var base_shield_regen_rate = 12.0
+@export var base_shield_regen_rate = 6.0
 @export var shield_regen_delay = 3.0
 
 #---- STATI LOCALI assegnati ai valori base, modificabili da core upgrades ---	
