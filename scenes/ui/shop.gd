@@ -270,7 +270,7 @@ func _update_description_for_item(item: ItemData):
 	name_label.text = item.name
 
 	# Dynamically extract properties
-	var excluded_props = ["category", "sprite", "name", "bullet_scene", "shoot_sound", "bullet_tip_offset", "bullet_sprite"]
+	var excluded_props = ["category", "sprite", "name", "bullet_scene", "shoot_sound", "bullet_sprite"]
 	var base_props = []
 	var specific_props = []
 

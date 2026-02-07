@@ -555,16 +555,15 @@ func _get_parallel_shot_count(weapon_res) -> int:
 func _calculate_bullet_spawn_position(mount: Node2D, weapon_sprite: Sprite2D, weapon_res) -> Vector2:
 	"""Calcola la posizione di spawn del proiettile alla punta dell'arma."""
 	var spawn_pos = mount.global_position
+
+	if weapon_sprite and weapon_res and _has_property(weapon_res, "fire_point"):
+		spawn_pos = weapon_sprite.to_global(weapon_res.fire_point)
+		return spawn_pos
 	
 	if weapon_sprite and weapon_sprite.texture:
 		var sprite_len = weapon_sprite.texture.get_height() * weapon_sprite.scale.y
-		var extra_offset = 0.0
-		if weapon_res and weapon_res.bullet_tip_offset:
-			extra_offset = weapon_res.bullet_tip_offset
-		
 		var punta_vett = Vector2(0, -sprite_len/2).rotated(weapon_sprite.global_rotation)
-		var extra_vett = Vector2(0, -extra_offset).rotated(weapon_sprite.global_rotation)
-		spawn_pos = weapon_sprite.global_position + punta_vett + extra_vett
+		spawn_pos = weapon_sprite.global_position + punta_vett
 	
 	return spawn_pos
 

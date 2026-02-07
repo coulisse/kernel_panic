@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cevgpck5vsflm"
-path="res://.godot/imported/pinwheel_cannon.png-0870ec50ffdd78ebb918c340eb860d59.ctex"
+uid="uid://buvhhaajn4re5"
+path="res://.godot/imported/pinwheel.png-894470166f90591c31804ac1f5e5f664.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/pinwheel_cannon.png"
-dest_files=["res://.godot/imported/pinwheel_cannon.png-0870ec50ffdd78ebb918c340eb860d59.ctex"]
+source_file="res://assets/sprites/pinwheel.png"
+dest_files=["res://.godot/imported/pinwheel.png-894470166f90591c31804ac1f5e5f664.ctex"]
 
 [params]
 

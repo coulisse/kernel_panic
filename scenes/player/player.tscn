@@ -42,11 +42,11 @@ position = Vector2(1.3113022e-06, -32)
 [node name="mount_right" type="Marker2D" parent="."]
 position = Vector2(-1.4305115e-06, 32)
 
-[node name="mount_rear" type="Marker2D" parent="."]
-position = Vector2(-27, -1.1802074e-06)
-
 [node name="mount_front" type="Marker2D" parent="."]
-position = Vector2(31, 0)
+position = Vector2(32, 1.3987644e-06)
+
+[node name="mount_rear" type="Marker2D" parent="."]
+position = Vector2(-31, 0)
 
 [node name="ShootSoundFront" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("3_gmlin")

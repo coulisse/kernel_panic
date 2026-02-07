@@ -7,8 +7,8 @@
 
 [resource]
 script = ExtResource("2_m7m25")
+mount_points = Array[int]([0, 2])
 bullet_sprite = ExtResource("1_h6eg0")
-bullet_tip_offset = 5.0
 parallel_shot_number = 2
 base_fire_rate = 0.2
 name = "Double Cannon"

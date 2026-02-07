@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6wqt08n8x1ra"
-path="res://.godot/imported/vulcan.png-101864158d5c3a0d118186a364d0ae2e.ctex"
+uid="uid://c7jcyc20pf4jt"
+path="res://.godot/imported/rear_cannon.png-46a7f411868dffe50c0b1e002ebd0f39.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/vulcan.png"
-dest_files=["res://.godot/imported/vulcan.png-101864158d5c3a0d118186a364d0ae2e.ctex"]
+source_file="res://assets/sprites/rear_cannon.png"
+dest_files=["res://.godot/imported/rear_cannon.png-46a7f411868dffe50c0b1e002ebd0f39.ctex"]
 
 [params]
 

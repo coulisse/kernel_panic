@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDataWeapon" load_steps=5 format=3 uid="uid://by5hhv373pn8b"]
+
+[ext_resource type="Texture2D" uid="uid://dehq7jhb62vkf" path="res://assets/sprites/06.png" id="1_1g2jb"]
+[ext_resource type="Script" uid="uid://cjde0b8f3qr7d" path="res://scenes/items/buyable/item_data_weapon.gd" id="2_fos2y"]
+[ext_resource type="AudioStream" uid="uid://bdg5spcmv1tjw" path="res://assets/sound/HIT_METAL_WRENCH_HEAVIEST_02.wav" id="3_8ko53"]
+[ext_resource type="Texture2D" uid="uid://c7jcyc20pf4jt" path="res://assets/sprites/rear_cannon.png" id="4_v2prq"]
+
+[resource]
+script = ExtResource("2_fos2y")
+mount_points = Array[int]([2, 0])
+bullet_sprite = ExtResource("1_1g2jb")
+fire_point = Vector2(0, -200)
+name = "Single cannon"
+sprite = ExtResource("4_v2prq")
+description = "Single cannon"
+price = 10
+metadata/_custom_type_script = "uid://cjde0b8f3qr7d"
