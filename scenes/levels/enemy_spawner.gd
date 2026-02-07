@@ -44,6 +44,19 @@ func set_navigation_map(map: RID):
 	nav_map = map
 
 
+func _apply_level_scaling(enemy: Node) -> void:
+	var growth = ProjectSettings.get_setting("custom/general/enemy_health_growth", 0.12)
+	if growth <= 0:
+		return
+	var multiplier = 1.0 + (current_level_index * growth)
+	if multiplier <= 1.0:
+		return
+	for p in enemy.get_property_list():
+		if typeof(p) == TYPE_DICTIONARY and p.has("name") and p["name"] == "health":
+			enemy.health = int(ceil(enemy.health * multiplier))
+			break
+
+
 func get_noise_val(x: float, y: float) -> float:
 	# Delegate to parent scene
 	if get_noise_val_callback:
@@ -174,6 +187,7 @@ func spawn_enemies() -> int:
 				if random_index < enemy_scenes.size():
 					var e = enemy_scenes[random_index].instantiate()
 					e.add_to_group("enemies")
+					_apply_level_scaling(e)
 					if add_child_callback:
 						add_child_callback.call(e)
 					e.global_position = actual_nav_start

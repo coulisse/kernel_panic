@@ -36,11 +36,18 @@ var core_upgrades: Dictionary = {
 var player: CharacterBody2D  
 var _current_money: int = 1000  # Monete interne al shop
 var _is_exiting: bool = false
+var current_level_index: int = 0
+var price_growth_per_level: float = ProjectSettings.get_setting("custom/general/weapon_price_growth", 0.12)
 
 # Metodo per impostare le monete iniziali
 func set_money(amount: int):
 	_current_money = amount
 	update_credits_display()
+
+func set_level_index(index: int):
+	current_level_index = max(index, 0)
+	price_growth_per_level = ProjectSettings.get_setting("custom/general/weapon_price_growth", 0.12)
+	_refresh_price_sensitive_ui()
 
 # Metodo per ottenere le monete finali
 func get_money() -> int:
@@ -254,6 +261,28 @@ func update_credits_display():
 	credits_label.text = str(_current_money) + " kb"
 
 
+func _get_price_multiplier() -> float:
+	var multiplier = 1.0 + (current_level_index * price_growth_per_level)
+	return max(1.0, multiplier)
+
+
+func _scale_price(base_price: int) -> int:
+	return int(ceil(base_price * _get_price_multiplier()))
+
+
+func _get_item_price(item: ItemData) -> int:
+	if not item:
+		return 0
+	return _scale_price(item.price)
+
+
+func _refresh_price_sensitive_ui() -> void:
+	update_core_display()
+	if selected_item:
+		_update_description_for_item(selected_item)
+		_update_slots_indicator_for_item(selected_item, true)
+
+
 func _set_default_description():
 	# Cancel any ongoing typing and type the default description
 	_typing_session_id += 1
@@ -387,6 +416,10 @@ func _is_control_or_descendant(parent: Control, child: Control) -> bool:
 
 func _add_property_to_text(text: String, prop: String, item: ItemData) -> String:
 	var value = item.get(prop)
+	if prop == "price":
+		value = _scale_price(int(value))
+	if prop == "upgrade_cost_base":
+		value = _scale_price(int(value))
 	
 	# Boolean: only show when true
 	if typeof(value) == TYPE_BOOL:
@@ -531,13 +564,13 @@ func _drop_data(_at_position: Vector2, data):
 
 			if equipped_weapons[drop_slot_index] == null:
 				show_confirmation(
-					"Buy " + item.name + " for " + str(item.price) + " kb?",
+					"Buy " + item.name + " for " + str(_get_item_price(item)) + " kb?",
 					"buy_to_slot",
 					{"slot_index": drop_slot_index, "item": item}
 				)
 			else:
 				show_confirmation(
-					"Replace weapon with " + item.name + " for " + str(item.price) + " kb?",
+					"Replace weapon with " + item.name + " for " + str(_get_item_price(item)) + " kb?",
 					"buy_to_slot",
 					{"slot_index": drop_slot_index, "item": item}
 				)
@@ -593,8 +626,9 @@ func _on_confirmation_canceled():
 
 
 func buy_item_to_slot(slot_index: int, item: ItemData):
-	if _current_money >= item.price:
-		_current_money -= item.price
+	var buy_price = _get_item_price(item)
+	if _current_money >= buy_price:
+		_current_money -= buy_price
 		equipped_weapons[slot_index] = item
 		weapon_upgrades[slot_index] = _init_weapon_upgrade_data()
 		update_slot_display(slot_index)
@@ -631,7 +665,7 @@ func move_weapon_between_slots(from_slot: int, to_slot: int):
 
 
 func calculate_sell_price(weapon_data: ItemData) -> int:
-	var base_price = weapon_data.price
+	var base_price = _scale_price(weapon_data.price)
 	var upgrade_value = 0
 
 	# Find which slot this weapon is in
@@ -648,10 +682,10 @@ func calculate_sell_price(weapon_data: ItemData) -> int:
 		var damage_cost = 0
 
 		for level in range(1, upgrades[KEY_FIRE_RATE_LEVEL] + 1):
-			fire_rate_cost += weapon_data.upgrade_cost_base * level
+			fire_rate_cost += _scale_price(weapon_data.upgrade_cost_base * level)
 
 		for level in range(1, upgrades[KEY_DAMAGE_LEVEL] + 1):
-			damage_cost += weapon_data.upgrade_cost_base * level
+			damage_cost += _scale_price(weapon_data.upgrade_cost_base * level)
 
 		upgrade_value = (fire_rate_cost + damage_cost) * SELL_PRICE_MULTIPLIER
 
@@ -678,7 +712,7 @@ func update_slot_display(slot_index: int):
 func _calculate_upgrade_cost(slot_index: int, upgrade_type: String) -> int:
 	var weapon = equipped_weapons[slot_index] as ItemDataWeapon
 	var current_level = _get_weapon_upgrade_level(slot_index, upgrade_type)
-	return weapon.upgrade_cost_base * (current_level + 1)
+	return _scale_price(weapon.upgrade_cost_base * (current_level + 1))
 
 
 func _can_upgrade_weapon(slot_index: int, upgrade_type: String) -> bool:
@@ -755,13 +789,13 @@ func update_core_display():
 		var core_item_data = _get_core_item(tk)
 		if core_item_data:
 			var display_name = core_item_data.name if core_item_data.name != "" else str(tk).replace("CoreType.", "").capitalize()
-			item_node.set_data(tk, display_name, _is_core_stackable(tk), _get_core_upgrade_level(tk), core_upgrades[tk][KEY_MAX_LEVEL], core_item_data.price, core_item_data.description, core_item_data.sprite, core_item_data)
+			item_node.set_data(tk, display_name, _is_core_stackable(tk), _get_core_upgrade_level(tk), core_upgrades[tk][KEY_MAX_LEVEL], _scale_price(core_item_data.price), core_item_data.description, core_item_data.sprite, core_item_data)
 
 
 
 func _get_core_upgrade_cost(type_key: ItemDataCore.CoreType) -> int:
 	var core_item = _get_core_item(type_key)
-	return core_item.price if core_item else 0
+	return _scale_price(core_item.price) if core_item else 0
 func _sync_core_max_levels_from_items():
 	for core_item in core_items:
 		var tk = core_item.core_type
@@ -780,7 +814,7 @@ func _populate_core_items_ui():
 		container.add_child(item_node)
 		var tk = core_item.core_type
 		var display_name = core_item.name if core_item.name != "" else str(tk).replace("CoreType.", "").capitalize()
-		item_node.set_data(tk, display_name, core_item.is_stackable, core_upgrades[tk][KEY_LEVEL], core_upgrades[tk][KEY_MAX_LEVEL], core_item.price, core_item.description, core_item.sprite, core_item)
+		item_node.set_data(tk, display_name, core_item.is_stackable, core_upgrades[tk][KEY_LEVEL], core_upgrades[tk][KEY_MAX_LEVEL], _scale_price(core_item.price), core_item.description, core_item.sprite, core_item)
 		item_node.upgrade_requested.connect(_on_dynamic_core_upgrade_pressed)
 		item_node.label_clicked.connect(_on_core_item_label_clicked)
 
@@ -813,7 +847,7 @@ func _update_slots_indicator_for_item(item: ItemData, from_inventory: bool):
 		var compatible = slot.can_accept_weapon(weapon)
 		var enough = true
 		if from_inventory:
-			enough = _current_money >= weapon.price
+			enough = _current_money >= _get_item_price(weapon)
 		slot.set_indicator_by_flags(compatible, enough)
 
 
