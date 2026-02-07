@@ -12,7 +12,6 @@ fire_relative_direction = Array[int]([8])
 bullet_sprite = ExtResource("1_q1ixe")
 fire_point = Vector2(-50, 0)
 base_damage = 4
-base_fire_rate = 1.0
 name = "Pinwheel Cannon"
 sprite = ExtResource("4_hy8jv")
 price = 35

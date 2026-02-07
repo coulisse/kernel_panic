@@ -46,7 +46,7 @@ func get_fire_angles(direction_enum_array: Array, base_angle: float) -> Array:
 @export var friction = 4.0
 @export var base_turn_speed = 0.05
 @export var bounce_cofficent = 0.6
-@export var bounce_force = 70
+@export var bounce_force = 300
 @export var drift_factor: float = 0.08
 @export var min_speed: float = 50.0 # Velocità minima sempre attiva
 
@@ -275,9 +275,14 @@ func _physics_process(delta):
 
 	if get_slide_collision_count() > 0:
 		var collision = get_last_slide_collision()
+		var collider = collision.get_collider()
 		velocity = velocity.bounce(collision.get_normal()) * bounce_cofficent
 		velocity += collision.get_normal() * bounce_force
 		current_speed = velocity.length()
+		if collider and collider.is_in_group("walls"):
+			var border_damage = ProjectSettings.get_setting("custom/general/border_damage", 5)
+			if border_damage > 0:
+				take_damage(border_damage, false)
 		if get_parent().has_method("apply_elastic_impact"):
 			get_parent().apply_elastic_impact(collision.get_position(), velocity.length())
 
@@ -347,11 +352,27 @@ func _sync_ui():
 		get_parent().update_ui(health, shield, total_data_money)
 
 
-func take_damage(amount):
+func take_damage(amount, apply_knockback: bool = true):
 	if not can_be_hit:
 		return
 	time_since_last_hit = 0.0
 	can_be_hit = false
+
+	if apply_knockback:
+		# Applica rimbalzo dal nemico più vicino
+		var enemies_in_world = get_tree().get_nodes_in_group("enemies")
+		var closest_enemy = null
+		var min_distance = INF
+		for enemy in enemies_in_world:
+			if is_instance_valid(enemy):
+				var distance = global_position.distance_to(enemy.global_position)
+				if distance < min_distance:
+					min_distance = distance
+					closest_enemy = enemy
+		
+		if closest_enemy:
+			var knockback_direction = (global_position - closest_enemy.global_position).normalized()
+			velocity = knockback_direction * bounce_force
 
 	var flash_color = Color(10, 10, 10, 1)
 	modulate = flash_color
