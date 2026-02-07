@@ -39,6 +39,10 @@ func generate_levels_from_settings():
 	var initial_enemyes_number = ProjectSettings.get_setting(
 		"custom/general/initial_enemies_number"
 	)
+	var random_min = ProjectSettings.get_setting("custom/general/enemy_count_random_min", 0.75)
+	var random_max = ProjectSettings.get_setting("custom/general/enemy_count_random_max", 1.25)
+	var random_low = min(random_min, random_max)
+	var random_high = max(random_min, random_max)
 	for i in range(max_levels):
 		var ld = LevelData.new()
 		ld.level_name = "Level " + str(i + 1)
@@ -49,7 +53,7 @@ func generate_levels_from_settings():
 			# Progressione teorica lineare: initial + (i * initial)
 			var theoretical_enemy_count = initial_enemyes_number + (i * initial_enemyes_number)
 			# Randomizzazione tra 75% e 100% del numero teorico
-			var randomization = randf_range(0.75, 1.25)
+			var randomization = randf_range(random_low, random_high)
 			ld.enemy_count = int(theoretical_enemy_count * randomization)
 		ld.noise_scale = 550.0 - (i * 40.0)
 		ld.noise_threshold = 0.1 + (i * 0.01)

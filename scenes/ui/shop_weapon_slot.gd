@@ -55,54 +55,9 @@ func set_weapon(weapon: ItemDataWeapon):
 
 
 func _get_rotation_for_weapon_and_mount(weapon: ItemDataWeapon, mount: ItemDataWeapon.Mount) -> float:
-	if not weapon or weapon.fire_relative_direction.is_empty():
-		return _get_base_rotation_for_mount(mount)
-	
-	var primary_direction = weapon.fire_relative_direction[0]  # Assume first direction is primary
-	
-	# Special cases
-	match mount:
-		ItemDataWeapon.Mount.RIGHT:
-			if primary_direction == ItemDataWeapon.Direction.LEFT:
-				return 0.0
-			elif primary_direction == ItemDataWeapon.Direction.RIGHT:
-				return 180.0
-		ItemDataWeapon.Mount.LEFT:
-			if primary_direction == ItemDataWeapon.Direction.LEFT:
-				return 0.0
-	
-	# If primary direction matches the mount, no rotation
-	if _direction_matches_mount(primary_direction, mount):
-		return 0.0
-	
-	# Otherwise, use base rotation
-	return _get_base_rotation_for_mount(mount)
-
-
-func _direction_matches_mount(direction: ItemDataWeapon.Direction, mount: ItemDataWeapon.Mount) -> bool:
-	match mount:
-		ItemDataWeapon.Mount.FRONT:
-			return direction == ItemDataWeapon.Direction.FRONT
-		ItemDataWeapon.Mount.RIGHT:
-			return direction == ItemDataWeapon.Direction.RIGHT
-		ItemDataWeapon.Mount.REAR:
-			return direction == ItemDataWeapon.Direction.REAR
-		ItemDataWeapon.Mount.LEFT:
-			return direction == ItemDataWeapon.Direction.LEFT
-	return false
-
-
-func _get_base_rotation_for_mount(mount: ItemDataWeapon.Mount) -> float:
-	match mount:
-		ItemDataWeapon.Mount.FRONT:
-			return 0.0
-		ItemDataWeapon.Mount.RIGHT:
-			return 90.0
-		ItemDataWeapon.Mount.REAR:
-			return 180.0
-		ItemDataWeapon.Mount.LEFT:
-			return 270.0
-	return 0.0
+	if not weapon:
+		return ItemDataWeapon.mount_to_degrees(mount)
+	return weapon.get_rotation_degrees_for_mount(mount)
 
 
 func clear_weapon():

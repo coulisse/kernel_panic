@@ -482,10 +482,9 @@ func _create_weapon_sprite(weapon_resource, mount: Node2D) -> Sprite2D:
 	sprite.centered = true
 	sprite.z_index = 1
 	
-	# The weapon sprite assets are authored facing "up" (-Y).
-	# To align the sprite 'front' with the mount direction use mount.angle + PI/2
-	var mount_angle = mount.position.angle()
-	sprite.rotation = mount_angle + PI/2
+	# Calculate rotation based on mount position and weapon's sprite_direction
+	var mount_point = _position_to_mount(mount.position)
+	sprite.rotation = weapon_resource.get_rotation_for_mount(mount_point)
 	
 	# Scale weapon sprite relative to ship so it doesn't appear huge
 	if sprite.texture:
@@ -504,6 +503,20 @@ func _create_weapon_sprite(weapon_resource, mount: Node2D) -> Sprite2D:
 			sprite.scale = Vector2.ONE * 0.25
 	
 	return sprite
+
+
+func _position_to_mount(pos: Vector2) -> ItemDataWeapon.Mount:
+	"""Converte la posizione di un mount point in un Mount enum."""
+	var angle = pos.angle() + PI/2  # Normalizza con 0 = su (FRONT)
+	angle = wrapf(angle, 0, TAU)
+	if angle < PI/4 or angle >= 7*PI/4:
+		return ItemDataWeapon.Mount.FRONT
+	elif angle < 3*PI/4:
+		return ItemDataWeapon.Mount.RIGHT
+	elif angle < 5*PI/4:
+		return ItemDataWeapon.Mount.REAR
+	else:
+		return ItemDataWeapon.Mount.LEFT
 
 
 func _extract_weapon_resource(weapon_data: Dictionary):

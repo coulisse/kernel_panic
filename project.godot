@@ -32,10 +32,10 @@ Log="*res://scripts/log.gd"
 
 [custom]
 
-debug/test_arena=true
+debug/test_arena=false
 general/map_size=3000
-general/initial_enemies_number=3
-general/max_levels=7
+general/initial_enemies_number=4
+general/max_levels=20
 color_scheme/neon_colors=PackedColorArray(1, 0, 0, 1, 1, 0.6, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0.4, 1, 1, 1, 0, 1, 1)
 color_scheme/dark_bg_colors=PackedColorArray(0.05, 0, 0.15, 1, 0.15, 0.03, 0.1, 1, 0.05, 0.1, 0.08, 1, 0.08, 0.12, 0.15, 1, 0.1, 0.05, 0.15, 1, 0.15, 0.08, 0.05, 1)
 color_scheme/primary_multiplier_min=1.5
@@ -50,7 +50,7 @@ color_scheme/outline_brightness_min=0.8
 color_scheme/outline_brightness_max=1.0
 color_scheme/square_color=Color(0.04, 0.04, 0.15, 1)
 color_scheme/square_outline_color=Color(1, 1, 1, 1)
-color_scheme/square_interior_alpha=0.4
+color_scheme/square_interior_alpha=0.3
 color_scheme/hex_diamonds_interior_alpha=0.25
 color_scheme/hex_diamonds_outline_alpha=0.9
 color_scheme/neon_brightness_min=0.7
@@ -60,11 +60,13 @@ color_scheme/accent_brightness_max=1.0
 color_scheme/accent_multiplier_min=0.9
 color_scheme/accent_multiplier_max=1.0
 camera/clamp_at_map_borders=false
-debug/force_world_mode="SQUARE"
+debug/force_world_mode=""
 debug/invincible=false
 debug/enemy_freezed=false
 debug/show_debug_path=false
-debug/shop_on_main_menu=true
+debug/shop_on_main_menu=false
+general/enemy_count_random_min=0.25
+general/enemy_count_random_max=0.5
 
 [debug]
 
