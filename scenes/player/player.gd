@@ -377,6 +377,14 @@ func take_damage(amount, apply_knockback: bool = true):
 			var knockback_direction = (global_position - closest_enemy.global_position).normalized()
 			velocity = knockback_direction * bounce_force
 
+	# Arcade-style white flash - usa nodo predefinito
+	var white_flash = get_node("WhiteFlash")
+	white_flash.visible = true
+	white_flash.modulate = Color.WHITE
+	var tween = create_tween()
+	tween.tween_property(white_flash, "modulate", Color.TRANSPARENT, 0.3)
+	tween.tween_callback(func(): white_flash.visible = false)
+
 	if shield > 0:
 		var damage_to_shield = min(shield, amount)
 		shield -= damage_to_shield
@@ -511,7 +519,7 @@ func _create_weapon_sprite(weapon_resource, mount: Node2D) -> Sprite2D:
 		var weapon_size = sprite.texture.get_size()
 		var ship_size = Vector2(64, 64)
 		var ship_scale = Vector2.ONE
-		if ship_sprite and ship_sprite.texture:
+		if ship_sprite.texture:
 			ship_size = ship_sprite.texture.get_size()
 			ship_scale = ship_sprite.scale
 		# avoid division by zero

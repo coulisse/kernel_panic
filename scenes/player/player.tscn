@@ -1,10 +1,14 @@
-[gd_scene load_steps=9 format=3 uid="uid://fmubl8i62o0v"]
+[gd_scene load_steps=11 format=3 uid="uid://fmubl8i62o0v"]
 
 [ext_resource type="Script" uid="uid://b5qi82je0jrug" path="res://scenes/player/player.gd" id="1_dovo2"]
 [ext_resource type="Texture2D" uid="uid://bpnhqj5a5o0ky" path="res://assets/sprites/player.png" id="2_lvxji"]
 [ext_resource type="AudioStream" uid="uid://bdg5spcmv1tjw" path="res://assets/sound/HIT_METAL_WRENCH_HEAVIEST_02.wav" id="3_gmlin"]
 [ext_resource type="Shader" uid="uid://dnjnr5gdliphb" path="res://shaders/player_on_minimap.gdshader" id="4_lvxji"]
-[ext_resource type="AudioStream" uid="uid://bnmu72ue88hju" path="res://assets/sound/2_Coins.ogg" id="5_p47bc"]
+[ext_resource type="Shader" uid="uid://dbjnev4toost7" path="res://shaders/white_flash.gdshader" id="5_lvxji"]
+[ext_resource type="AudioStream" uid="uid://bnmu72ue88hju" path="res://assets/sound/2_Coins.ogg" id="6_p47bc"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_whitef"]
+shader = ExtResource("5_lvxji")
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_lvxji"]
 radius = 18.027758
@@ -15,7 +19,7 @@ shader = ExtResource("4_lvxji")
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_p47bc"]
 random_pitch = 1.2
 streams_count = 1
-stream_0/stream = ExtResource("5_p47bc")
+stream_0/stream = ExtResource("6_p47bc")
 
 [node name="Player" type="CharacterBody2D"]
 rotation = -1.5707964
@@ -28,6 +32,14 @@ visibility_layer = 3
 position_smoothing_enabled = true
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+rotation = 1.5707964
+scale = Vector2(0.06, 0.06)
+texture = ExtResource("2_lvxji")
+
+[node name="WhiteFlash" type="Sprite2D" parent="."]
+visible = false
+z_index = 10
+material = SubResource("ShaderMaterial_whitef")
 rotation = 1.5707964
 scale = Vector2(0.06, 0.06)
 texture = ExtResource("2_lvxji")
