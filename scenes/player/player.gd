@@ -71,7 +71,12 @@ var fallback_bullet_scene = preload("res://scenes/fallback_bullet/fallback_bulle
 var joystick: Control
 var touch_index: int = -1
 
-var trail_particles: CPUParticles2D
+var trail_particles: GPUParticles2D
+var _trail_process_material: ParticleProcessMaterial
+var _trail_scale_factor: float = 0.0
+var _trail_scale_speed: float = 1.333333
+var _trail_scale_min_base: float = 0.2
+var _trail_scale_max_base: float = 0.6
 var shield = max_shield
 var health = max_health
 var current_speed = 0.0
@@ -260,6 +265,13 @@ func _physics_process(delta):
 	# Se spingiamo il joystick in avanti (rispetto alla direzione attuale) o premiamo UP
 	var is_accelerating = Input.is_action_pressed("ui_up") or (joy_vec.length() > 0.3)
 	var is_braking = Input.is_action_pressed("ui_down")
+	# Rampa la dimensione della scia per evitare un salto immediato
+	var trail_target = 1.0 if is_accelerating else 0.0
+	_trail_scale_factor = move_toward(_trail_scale_factor, trail_target, _trail_scale_speed * delta)
+	if _trail_process_material:
+		var scale_factor = lerp(0.4, 1.0, _trail_scale_factor)
+		_trail_process_material.scale_min = _trail_scale_min_base * scale_factor
+		_trail_process_material.scale_max = _trail_scale_max_base * scale_factor
 
 	if is_accelerating:
 		current_speed += acceleration
@@ -347,61 +359,77 @@ func _process(delta):
 
 
 func setup_trail():
-	trail_particles = CPUParticles2D.new()
+	trail_particles = GPUParticles2D.new()
 	add_child(trail_particles)
 
+	# --- TEXTURE PLASMA: Gradiente radiale per smoothness ---
 	var trail_texture = GradientTexture2D.new()
 	trail_texture.fill = GradientTexture2D.FILL_RADIAL
-	trail_texture.fill_from = Vector2(0.5, 0.5)
+	trail_texture.fill_from = Vector2(0.5, 0.5)  # Centro
+	trail_texture.fill_to = Vector2(0.0, 0.5)    # Verso bordi
 	var g = Gradient.new()
-	g.set_color(0, Color.WHITE)
-	g.set_color(1, Color(1, 1, 1, 0))
+	# Centro intenso azzurro-elettrico
+	g.set_color(0, Color(0.6, 0.85, 1.0, 0.9))
+	# Bordi sfumati azzurri
+	g.set_color(1, Color(0.1, 0.4, 0.8, 0.0))
 	trail_texture.gradient = g
-	trail_texture.width = 24   # Più larga
-	trail_texture.height = 12  # Leggermente più bassa
+	trail_texture.width = 64    # Risoluzione più moderata
+	trail_texture.height = 64   # Quadrata
 
 	trail_particles.texture = trail_texture
 
 	# --- POSIZIONAMENTO ---
-	trail_particles.position = Vector2(-30, 0)
+	trail_particles.position = Vector2(-40, 0)
 
-	# --- CONFIGURAZIONE LOGICA (EFFETTO JET) ---
-	trail_particles.local_coords = false # Fondamentale: le particelle restano nel mondo
-	trail_particles.gravity = Vector2.ZERO
+	# --- MATERIAL GPU PER PRESTAZIONI OTTIMALI ---
+	var process_material = ParticleProcessMaterial.new()
+	_trail_process_material = process_material
+	
+	# Direzione e spread (GPU style) - valori ridotti per scia contenuta
+	process_material.direction = Vector3(-1, 0, 0)
+	process_material.initial_velocity_min = 80.0   # Velocità ridotte
+	process_material.initial_velocity_max = 150.0  # Per scia più corta
+	process_material.angular_velocity_min = 0.0
+	process_material.angular_velocity_max = 0.0
+	process_material.spread = 4.0  # Spread ridotto per effetto più concentrato
+	
+	# Gravity e damping
+	process_material.gravity = Vector3.ZERO
+	process_material.damping_min = 20.0
+	process_material.damping_max = 40.0
+	
+	# Scale animation per effetto plasma (più spessa ma controllata)
+	process_material.scale_min = _trail_scale_min_base   # Base più visibile
+	process_material.scale_max = _trail_scale_max_base   # Spessore percepibile
+	var scale_curve = CurveTexture.new()
+	var curve = Curve.new()
+	curve.add_point(Vector2(0, 0.9))    # Inizio più pieno
+	curve.add_point(Vector2(0.35, 1.2)) # Espansione plasma
+	curve.add_point(Vector2(1, 0.5))    # Coda più corposa
+	scale_curve.curve = curve
+	process_material.scale_curve = scale_curve
+	
+	# Colore plasma GPU ottimizzato (più intenso)
+	var color_grad = Gradient.new()
+	color_grad.set_color(0, Color(0.95, 0.98, 1.0, 0.9))
+	color_grad.add_point(0.35, Color(0.35, 0.75, 1.0, 0.75))
+	color_grad.set_color(1, Color(0.1, 0.35, 0.9, 0.0))
+	var color_ramp = GradientTexture1D.new()
+	color_ramp.gradient = color_grad
+	process_material.color_ramp = color_ramp
 
-	# Direzione e cono di emissione
-	trail_particles.direction = Vector2(-1, 0) # Spara all'indietro
-	trail_particles.spread = 10.0              # Getto stretto, non a ventaglio
-
-	# Velocità di espulsione
-	trail_particles.initial_velocity_min = 100.0 
-	trail_particles.initial_velocity_max = 200.0
-
-	# Attrito: fa sì che la scia "curvi" seguendo la traiettoria
-	trail_particles.damping_min = 50.0
-	trail_particles.damping_max = 80.0
-
-	# --- INTENSITÀ E COLORE ---
-	trail_particles.amount = 80       # Aumentate per un flusso più continuo
-	trail_particles.lifetime = 0.5    # Leggermente più lunghe per vedere la curva
-	trail_particles.preprocess = 0.1  # Evita il "salto" all'attivazione
-
-	trail_particles.scale_amount_min = 0.2
-	trail_particles.scale_amount_max = 1.2
-
-	# Curva di scalata: le particelle si rimpiccioliscono col tempo
-	var scale_curve = Curve.new()
-	scale_curve.add_point(Vector2(0, 0.3))
-	scale_curve.add_point(Vector2(1, 1.5))
-	trail_particles.scale_amount_curve = scale_curve
-
-	# --- INTENSITÀ E COLORE (MODIFICATI PER BIANCO-AZZURRO) ---
-	var grad = Gradient.new()
-	# Colore iniziale: Bianco purissimo con leggera punta di azzurro (molto luminoso)
-	grad.set_color(0, Color(0.8, 0.9, 1.0, 0.4)) 
-	# Colore finale: Azzurro ciano che sfuma nel trasparente
-	grad.set_color(1, Color(0.2, 0.5, 1.0, 0.0)) 
-	trail_particles.color_ramp = grad
+	trail_particles.process_material = process_material
+	
+	# --- CONFIGURAZIONE GPU PARTICLES ---
+	trail_particles.amount = 70       # Un po' più densa per effetto plasma
+	trail_particles.lifetime = 0.245  # Accorciata del 30%
+	trail_particles.preprocess = 0.05
+	trail_particles.local_coords = false
+	
+	# Blend mode additivo per effetto luminoso plasma
+	var canvas_material = CanvasItemMaterial.new()
+	canvas_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	trail_particles.material = canvas_material
 
 	trail_particles.emitting = false
 

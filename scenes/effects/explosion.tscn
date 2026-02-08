@@ -719,5 +719,5 @@ speed_scale = 15.0
 stream = SubResource("AudioStreamRandomizer_454x2")
 volume_db = 21.858
 autoplay = true
-max_polyphony = 3
+max_polyphony = 2
 bus = &"SFX"

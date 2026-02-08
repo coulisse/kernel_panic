@@ -70,21 +70,19 @@
 
 
 
-Licenza icone:
-
-
 Icons from https://game-icons.net license https://creativecommons.org/licenses/by/3.0/
 by Delapouite, https://delapouite.com
 
 
 
+Esplosioni: 
+https://niiiemand.itch.io/niiiemands-explosion-sfx
 
-
-Esplosioni: https://theartbros.itch.io/70-video-game-effects
-
+Audio effetti: 
+https://theartbros.itch.io/70-video-game-effects
 
 Musica:
 https://davidkbd.itch.io/interstellar-edm-metal-music-pack
 
 
-Joystick: https://hannemann.itch.io/virtual-joystick-pack-free
+Mibile Joystick graphics: https://hannemann.itch.io/virtual-joystick-pack-free
