@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bjt48re1vgdxk"
+path="res://.godot/imported/30 Retro Space Level Up.mp3-672c8592852a9d34ec8f41d659e45103.mp3str"
+
+[deps]
+
+source_file="res://assets/sound/30 Retro Space Level Up.mp3"
+dest_files=["res://.godot/imported/30 Retro Space Level Up.mp3-672c8592852a9d34ec8f41d659e45103.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

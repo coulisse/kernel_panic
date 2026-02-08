@@ -1,8 +1,11 @@
-[gd_scene load_steps=99 format=3 uid="uid://c1y5l6eemfwji"]
+[gd_scene load_steps=103 format=3 uid="uid://c1y5l6eemfwji"]
 
 [ext_resource type="Texture2D" uid="uid://baqa541k2736g" path="res://assets/sprites/70_Effects/explosion30 (2).png" id="1_yqd0p"]
 [ext_resource type="Texture2D" uid="uid://c5asdasilo0qd" path="res://assets/sprites/70_Effects/explosion25.png" id="2_fqp2o"]
 [ext_resource type="Texture2D" uid="uid://7dqy6x5y5a4l" path="res://assets/sprites/70_Effects/explosion102.png" id="3_3eccc"]
+[ext_resource type="AudioStream" uid="uid://dufu0fuwivop0" path="res://assets/sound/14 Retro Explosion #1.mp3" id="4_o30ls"]
+[ext_resource type="AudioStream" uid="uid://0t10plhie8bm" path="res://assets/sound/15 Retro Explosion #2.mp3" id="5_4wi4f"]
+[ext_resource type="AudioStream" uid="uid://byxkwa8jp8yb8" path="res://assets/sound/16 Retro Explosion #3.mp3" id="6_vpu0t"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_u0v3h"]
 atlas = ExtResource("1_yqd0p")
@@ -685,8 +688,18 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_454x2"]
+streams_count = 3
+stream_0/stream = ExtResource("4_o30ls")
+stream_1/stream = ExtResource("5_4wi4f")
+stream_2/stream = ExtResource("6_vpu0t")
+
 [node name="explosion" type="AnimatedSprite2D"]
 sprite_frames = SubResource("SpriteFrames_sn14w")
-animation = &"explosio30"
-frame_progress = 0.6393917
+animation = &"exposion57"
 speed_scale = 15.0
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+stream = SubResource("AudioStreamRandomizer_454x2")
+autoplay = true
+bus = &"SFX"

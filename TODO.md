@@ -17,7 +17,8 @@
 ## 🟡 PRIORITÀ MEDIA (Feature)
 - [X] Aggiungere contatore nemici a schermo (UI)
 - [X] gestire sprites non generati proceduralmente
-- [ ] migliorare UI pulsanti negozio +fire rate +damate
+- [ ] generare gli sfondi proceduralmente?
+- [ ] aggiungere suono di esplosione dei nemici (collegarlo alla scena explosion e in modo random)
 - [ ] aggiungere power up, bonus ecc...
 - [ ] passare da un livello ad un altro generando una progressione di:
 	- complessità di livelli
@@ -52,20 +53,19 @@
 - [ ] splash screen iniziale con titolo (anche sulla videata di start)
 - [ ] evitare la croce centrale nella creazione della scena
 - [ ] effetto shake se il player è  coplito da un colpo che infligge danno N, dove N è definito in custom/general/shake_hit_level
-- [ ] esplosioni
+- [X] esplosioni
 - [ ] audio su fine livello
 - [ ] audio su vittoria
 - [ ] audio su game over
 - [ ] introdurre boss ogni 10 livelli (con scheramata a sé stante)
 - [ ] Implementare un sistema di punteggio
-- [ ] aumentare sensazione di pericolo quando s è colpiti
+- [X] aumentare sensazione di pericolo quando s è colpiti
 - [ ] introdurre portali che si aprono quando si arriva ad una percentuale tra il 65% e 85% dei nemici distrutti
-- [ ] generare gli sfondi proceduralmente?
 - [ ] anziché un bordo con le stelle, fare qualcosa che ricordi l'informatica
 - [ ] aggiungere il suono sul click dei vari tasti (es  monete nel negozio)
 - [ ] togliere eccessivi controlli di sicurezza su oggetti presenti all'interno dei tscn
 - [ ] unificare load_available_items di shop.gd con load_music_dynamically in audio_manager.gd  --> dovrebbero finire in una utility
-
+- [ ] migliorare UI pulsanti negozio +fire rate +damage
 
 
 

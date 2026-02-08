@@ -7,6 +7,13 @@ extends CharacterBody2D
 @export var damage_amount = 40.0
 @export var data_reward = 1
 
+# Screen shake parameters for high-resistance enemies
+@export var shake_resistance_override: float = -1.0
+@export var shake_resistance_threshold: float = 10.0
+@export var shake_chance: float = 0.25
+@export var shake_strength: float = 4.0
+@export var shake_duration: float = 0.14
+
 # --- SISTEMA DI SPARO ---
 @export var bullet_type: BulletType = BulletType.NONE
 @export var fire_rate: float = 1.0
@@ -36,11 +43,13 @@ var acceleration_power = 1200.0
 var drag = 600.0
 var dodge_direction = Vector2.ZERO  # Direzione di schivata quando bloccato
 var dodge_timer = 0.0  # Durata della schivata
+var _max_health: float = 1.0
 
 
 func _ready():
 	if health == null:
 		health = 1
+	_max_health = float(health)
 	add_to_group("enemies")
 	collision_layer = 1
 	collision_mask = 1
@@ -219,6 +228,12 @@ func take_damage(amount: float = 1.0):
 	if health == null:
 		health = 1
 	health -= amount
+	# Screen shake only for very resistant enemies, and only sometimes
+	var resistance = shake_resistance_override if shake_resistance_override >= 0.0 else _max_health
+	if resistance >= shake_resistance_threshold and randf() <= shake_chance:
+		var player = get_tree().get_first_node_in_group("player")
+		if player and player.has_method("apply_screen_shake"):
+			player.apply_screen_shake(shake_strength, shake_duration)
 	if health <= 0:
 		die()
 

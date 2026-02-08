@@ -6,6 +6,10 @@ extends CanvasLayer
 @onready var enemies_label = $VBoxContainer/EnemyCountLabel
 @onready var data_number = $Control/VBoxContainer/DataNumber
 
+@export var core_red_shake_strength: float = 18.0
+@export var core_red_shake_duration: float = 0.38
+var _core_red_active: bool = false
+
 
 func update_health(hp_value: float):
 	if health_bar:
@@ -14,8 +18,14 @@ func update_health(hp_value: float):
 		# Logica Colore: Rossa sotto il 35%, Bianca sopra
 		if hp_value < 35:
 			health_bar.modulate = Color(1, 0.2, 0.2, 1.0)  # Rosso Allarme
+			if not _core_red_active:
+				_core_red_active = true
+				var player = get_tree().get_first_node_in_group("player")
+				if player and player.has_method("apply_screen_shake"):
+					player.apply_screen_shake(core_red_shake_strength, core_red_shake_duration)
 		else:
 			health_bar.modulate = Color(1, 1, 1, 0.7)  # Bianco Neutro Soft
+			_core_red_active = false
 
 
 func update_shield(shd_value: float):

@@ -91,6 +91,18 @@ var total_data_money: int = 0
 @onready var shoot_sound_rear = $ShootSoundRear
 @onready var shoot_sound_left = $ShootSoundLeft
 @onready var ship_sprite = $Sprite2D
+@onready var camera_2d = $Camera2D
+
+# Screen shake tuning
+@export var heavy_hit_fraction: float = 0.1
+@export var heavy_hit_min_health_loss: float = 5.0
+@export var heavy_hit_shake_strength: float = 9.0
+@export var heavy_hit_shake_duration: float = 0.22
+
+var _shake_time: float = 0.0
+var _shake_duration: float = 0.0
+var _shake_strength: float = 0.0
+var _shake_base_offset: Vector2 = Vector2.ZERO
 
 var _shoot_sounds: Array[AudioStreamPlayer2D] = []
 
@@ -114,6 +126,9 @@ func _ready():
 	add_to_group("player")
 	setup_trail()
 	joystick = get_tree().get_first_node_in_group("joystick_group")
+	if camera_2d:
+		_shake_base_offset = camera_2d.offset
+	set_process(true)
 	
 	# Cache mounts
 	_mounts = [mount_front, mount_right, mount_rear, mount_left]
@@ -290,6 +305,23 @@ func _physics_process(delta):
 			get_parent().apply_elastic_impact(collision.get_position(), velocity.length())
 
 
+func _process(delta):
+	# Camera shake update
+	if not camera_2d:
+		return
+	if _shake_time > 0.0:
+		_shake_time -= delta
+		var t = clamp(_shake_time / _shake_duration, 0.0, 1.0)
+		var strength = _shake_strength * t
+		camera_2d.offset = _shake_base_offset + Vector2(
+			randf_range(-1.0, 1.0),
+			randf_range(-1.0, 1.0)
+		) * strength
+	else:
+		if camera_2d.offset != _shake_base_offset:
+			camera_2d.offset = _shake_base_offset
+
+
 func setup_trail():
 	trail_particles = CPUParticles2D.new()
 	add_child(trail_particles)
@@ -360,6 +392,7 @@ func take_damage(amount, apply_knockback: bool = true):
 		return
 	time_since_last_hit = 0.0
 	can_be_hit = false
+	var health_before = health
 
 	if apply_knockback:
 		# Applica rimbalzo dal nemico più vicino
@@ -393,6 +426,10 @@ func take_damage(amount, apply_knockback: bool = true):
 	if amount > 0:
 		if not ProjectSettings.get_setting("custom/debug/invincible"):
 			health -= amount
+		var health_loss = max(0.0, health_before - health)
+		var heavy_threshold = max(max_health * heavy_hit_fraction, heavy_hit_min_health_loss)
+		if health_loss >= heavy_threshold:
+			apply_screen_shake(heavy_hit_shake_strength, heavy_hit_shake_duration)
 
 	_sync_ui()
 
@@ -401,6 +438,14 @@ func take_damage(amount, apply_knockback: bool = true):
 	else:
 		await get_tree().create_timer(0.2).timeout
 		can_be_hit = true
+
+
+func apply_screen_shake(strength: float, duration: float) -> void:
+	if not camera_2d:
+		return
+	_shake_strength = max(_shake_strength, strength)
+	_shake_duration = max(_shake_duration, duration)
+	_shake_time = _shake_duration
 
 
 func restore_shield():

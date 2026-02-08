@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dq3ocwkqw45xp"
+path="res://.godot/imported/21 Retro Enemy Dying #3.mp3-76f5737cf0772832b108fb9c7343b346.mp3str"
+
+[deps]
+
+source_file="res://assets/sound/21 Retro Enemy Dying #3.mp3"
+dest_files=["res://.godot/imported/21 Retro Enemy Dying #3.mp3-76f5737cf0772832b108fb9c7343b346.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

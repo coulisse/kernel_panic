@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dm5qivei6nqk1"
+path="res://.godot/imported/06 Retro Lazer #6.mp3-118c8477fc8499ea5891f3ac034a3c48.mp3str"
+
+[deps]
+
+source_file="res://assets/sound/06 Retro Lazer #6.mp3"
+dest_files=["res://.godot/imported/06 Retro Lazer #6.mp3-118c8477fc8499ea5891f3ac034a3c48.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
