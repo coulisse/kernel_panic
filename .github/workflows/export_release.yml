@@ -17,7 +17,8 @@ jobs:
       ITCH_GAME: kernel-panic
       ITCH_CHANNEL_WINDOWS: windows
       ITCH_CHANNEL_LINUX: linux
-      ITCH_CHANNEL_WEB: web
+      ITCH_CHANNEL_WEB: html
+      BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,25 +56,26 @@ jobs:
           echo "Windows:" && ls -la export/windows
           echo "Web:" && ls -la export/web
 
+      - name: Set release version
+        run: |
+          echo "RELEASE_VERSION=build-${GITHUB_SHA::7}" >> $GITHUB_ENV
+
       - name: Zip exports
         run: |
-          (cd export/linux && zip -r "$GITHUB_WORKSPACE/kernel_panic_linux.zip" .)
-          (cd export/windows && zip -r "$GITHUB_WORKSPACE/kernel_panic_windows.zip" .)
-          (cd export/web && zip -r "$GITHUB_WORKSPACE/kernel_panic_web.zip" .)
+          (cd export/linux && zip -r "$GITHUB_WORKSPACE/kernel_panic_linux_${BUILD_NUMBER}.zip" .)
+          (cd export/windows && zip -r "$GITHUB_WORKSPACE/kernel_panic_windows_${BUILD_NUMBER}.zip" .)
+          (cd export/web && zip -r "$GITHUB_WORKSPACE/kernel_panic_web_${BUILD_NUMBER}.zip" .)
 
       - name: Verify zip artifacts
-        run: ls -la kernel_panic_*.zip
-
-      - name: Set release version
-        run: echo "RELEASE_VERSION=build-${GITHUB_SHA::7}" >> $GITHUB_ENV
+        run: ls -la kernel_panic_*_${BUILD_NUMBER}.zip
 
       - name: Upload to itch.io
         env:
           BUTLER_API_KEY: ${{ secrets.ITCH_BUTLER_API_KEY }}
         run: |
-          butler push --userversion "$RELEASE_VERSION" kernel_panic_windows.zip ${{ env.ITCH_USER }}/${{ env.ITCH_GAME }}:${{ env.ITCH_CHANNEL_WINDOWS }}
-          butler push --userversion "$RELEASE_VERSION" kernel_panic_linux.zip ${{ env.ITCH_USER }}/${{ env.ITCH_GAME }}:${{ env.ITCH_CHANNEL_LINUX }}
-          butler push --userversion "$RELEASE_VERSION" kernel_panic_web.zip ${{ env.ITCH_USER }}/${{ env.ITCH_GAME }}:${{ env.ITCH_CHANNEL_WEB }}
+          butler push --userversion "$RELEASE_VERSION" kernel_panic_windows_${BUILD_NUMBER}.zip ${{ env.ITCH_USER }}/${{ env.ITCH_GAME }}:${{ env.ITCH_CHANNEL_WINDOWS }}
+          butler push --userversion "$RELEASE_VERSION" kernel_panic_linux_${BUILD_NUMBER}.zip ${{ env.ITCH_USER }}/${{ env.ITCH_GAME }}:${{ env.ITCH_CHANNEL_LINUX }}
+          butler push --userversion "$RELEASE_VERSION" kernel_panic_web_${BUILD_NUMBER}.zip ${{ env.ITCH_USER }}/${{ env.ITCH_GAME }}:${{ env.ITCH_CHANNEL_WEB }}
 
       - name: Create GitHub Release
         id: release
@@ -82,6 +84,6 @@ jobs:
           tag_name: ${{ env.RELEASE_VERSION }}
           name: ${{ env.RELEASE_VERSION }}
           files: |
-            kernel_panic_windows.zip
-            kernel_panic_linux.zip
-            kernel_panic_web.zip
+            kernel_panic_windows_${{ env.BUILD_NUMBER }}.zip
+            kernel_panic_linux_${{ env.BUILD_NUMBER }}.zip
+            kernel_panic_web_${{ env.BUILD_NUMBER }}.zip
