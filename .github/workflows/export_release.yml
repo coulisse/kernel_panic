@@ -3,7 +3,7 @@ name: Export and Release
 on:
   push:
     branches:
-      - master
+      - main
 
 jobs:
   export-release:
