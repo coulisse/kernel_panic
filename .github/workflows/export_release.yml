@@ -32,7 +32,7 @@ jobs:
           mkdir -p export/linux export/windows export/web
 
       - name: Import assets
-        run: godot --headless --import --path .
+        run: godot --headless --editor --quit --path .
 
       - name: Export Linux
         run: godot --headless --path . --export-release "Linux" export/linux/kernel_panic.x86_64
@@ -53,11 +53,9 @@ jobs:
         run: echo "RELEASE_VERSION=build-${GITHUB_SHA::7}" >> $GITHUB_ENV
 
       - name: Install Butler
-        run: |
-          curl -L https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default -o butler.zip
-          unzip -q butler.zip -d butler
-          chmod +x butler/butler
-          echo "${PWD}/butler" >> $GITHUB_PATH
+        uses: itchio/butler-action@v1
+        with:
+          api-key: ${{ secrets.ITCH_BUTLER_API_KEY }}
 
       - name: Upload to itch.io
         env:
