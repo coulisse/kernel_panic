@@ -1,0 +1,76 @@
+name: Export and Release
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  export-release:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.5.1
+      ITCH_USER: coulisse
+      ITCH_GAME: kernel-panic
+      ITCH_CHANNEL_WINDOWS: windows
+      ITCH_CHANNEL_LINUX: linux
+      ITCH_CHANNEL_WEB: web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: true
+
+      - name: Prepare export folders
+        run: |
+          rm -rf export
+          mkdir -p export/linux export/windows export/web
+
+      - name: Export Linux
+        run: godot --headless --export-release "Linux" export/linux/kernel_panic.x86_64
+
+      - name: Export Windows
+        run: godot --headless --export-release "Windows Desktop" export/windows/kernel_panic.exe
+
+      - name: Export Web
+        run: godot --headless --export-release "Web" export/web/index.html
+
+      - name: Zip exports
+        run: |
+          (cd export/linux && zip -r ../../kernel_panic_linux.zip .)
+          (cd export/windows && zip -r ../../kernel_panic_windows.zip .)
+          (cd export/web && zip -r ../../kernel_panic_web.zip .)
+
+      - name: Set release version
+        run: echo "RELEASE_VERSION=build-${GITHUB_SHA::7}" >> $GITHUB_ENV
+
+      - name: Install Butler
+        run: |
+          curl -L https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default -o butler.zip
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+          echo "${PWD}/butler" >> $GITHUB_PATH
+
+      - name: Upload to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.ITCH_BUTLER_API_KEY }}
+        run: |
+          butler push --userversion "$RELEASE_VERSION" kernel_panic_windows.zip ${{ env.ITCH_USER }}/${{ env.ITCH_GAME }}:${{ env.ITCH_CHANNEL_WINDOWS }}
+          butler push --userversion "$RELEASE_VERSION" kernel_panic_linux.zip ${{ env.ITCH_USER }}/${{ env.ITCH_GAME }}:${{ env.ITCH_CHANNEL_LINUX }}
+          butler push --userversion "$RELEASE_VERSION" kernel_panic_web.zip ${{ env.ITCH_USER }}/${{ env.ITCH_GAME }}:${{ env.ITCH_CHANNEL_WEB }}
+
+      - name: Create GitHub Release
+        id: release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_VERSION }}
+          name: ${{ env.RELEASE_VERSION }}
+          files: |
+            kernel_panic_windows.zip
+            kernel_panic_linux.zip
+            kernel_panic_web.zip

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="kernel_panic"
-config/version="0.2"
+config/version="0.3"
 config/tags=PackedStringArray("2d", "shmup", "shotemup", "topdownshooter")
 run/main_scene="uid://cl6mtq7fmq73m"
 config/features=PackedStringArray("4.5", "GL Compatibility")
