@@ -5,6 +5,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+
 jobs:
   export-release:
     runs-on: ubuntu-latest
@@ -46,11 +49,20 @@ jobs:
       - name: Export Web
         run: godot --headless --path . --export-release "Web" export/web/index.html
 
+      - name: Verify export outputs
+        run: |
+          echo "Linux:" && ls -la export/linux
+          echo "Windows:" && ls -la export/windows
+          echo "Web:" && ls -la export/web
+
       - name: Zip exports
         run: |
-          (cd export/linux && zip -r ../../kernel_panic_linux.zip .)
-          (cd export/windows && zip -r ../../kernel_panic_windows.zip .)
-          (cd export/web && zip -r ../../kernel_panic_web.zip .)
+          (cd export/linux && zip -r "$GITHUB_WORKSPACE/kernel_panic_linux.zip" .)
+          (cd export/windows && zip -r "$GITHUB_WORKSPACE/kernel_panic_windows.zip" .)
+          (cd export/web && zip -r "$GITHUB_WORKSPACE/kernel_panic_web.zip" .)
+
+      - name: Verify zip artifacts
+        run: ls -la kernel_panic_*.zip
 
       - name: Set release version
         run: echo "RELEASE_VERSION=build-${GITHUB_SHA::7}" >> $GITHUB_ENV
