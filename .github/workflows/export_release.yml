@@ -31,14 +31,17 @@ jobs:
           rm -rf export
           mkdir -p export/linux export/windows export/web
 
+      - name: Import assets
+        run: godot --headless --import --path .
+
       - name: Export Linux
-        run: godot --headless --export-release "Linux" export/linux/kernel_panic.x86_64
+        run: godot --headless --path . --export-release "Linux" export/linux/kernel_panic.x86_64
 
       - name: Export Windows
-        run: godot --headless --export-release "Windows Desktop" export/windows/kernel_panic.exe
+        run: godot --headless --path . --export-release "Windows Desktop" export/windows/kernel_panic.exe
 
       - name: Export Web
-        run: godot --headless --export-release "Web" export/web/index.html
+        run: godot --headless --path . --export-release "Web" export/web/index.html
 
       - name: Zip exports
         run: |

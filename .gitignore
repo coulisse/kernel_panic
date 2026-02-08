@@ -10,7 +10,6 @@
 # File di configurazione locale dell'editor (opzionale, ma consigliato)
 # Impedisce di sovrascrivere le impostazioni personali dell'editor tra diversi PC
 .import/
-export_presets.cfg
 
 # Esportazioni (se crei una cartella 'build' o 'export')
 build/
