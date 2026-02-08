@@ -99,10 +99,19 @@ var total_data_money: int = 0
 @export var heavy_hit_shake_strength: float = 9.0
 @export var heavy_hit_shake_duration: float = 0.22
 
+# Invulnerability tuning
+@export var hit_invulnerable_time: float = 0.3
+@export var level_start_invulnerable_time: float = 2.0
+
 var _shake_time: float = 0.0
 var _shake_duration: float = 0.0
 var _shake_strength: float = 0.0
 var _shake_base_offset: Vector2 = Vector2.ZERO
+var _invuln_token: int = 0
+var _flash_time: float = 0.0
+var _flash_step: float = 0.08
+var _flash_elapsed: float = 0.0
+var _flash_visible: bool = false
 
 var _shoot_sounds: Array[AudioStreamPlayer2D] = []
 
@@ -309,6 +318,21 @@ func _process(delta):
 	# Camera shake update
 	if not camera_2d:
 		return
+	# White flash blinking
+	if _flash_time > 0.0:
+		_flash_time -= delta
+		_flash_elapsed += delta
+		if _flash_elapsed >= _flash_step:
+			_flash_elapsed = 0.0
+			_flash_visible = not _flash_visible
+			var white_flash = get_node("WhiteFlash")
+			white_flash.visible = _flash_visible
+			white_flash.modulate = Color.WHITE if _flash_visible else Color.TRANSPARENT
+		if _flash_time <= 0.0:
+			var white_flash_end = get_node("WhiteFlash")
+			white_flash_end.visible = false
+			white_flash_end.modulate = Color.TRANSPARENT
+			_flash_visible = false
 	if _shake_time > 0.0:
 		_shake_time -= delta
 		var t = clamp(_shake_time / _shake_duration, 0.0, 1.0)
@@ -411,12 +435,7 @@ func take_damage(amount, apply_knockback: bool = true):
 			velocity = knockback_direction * bounce_force
 
 	# Arcade-style white flash - usa nodo predefinito
-	var white_flash = get_node("WhiteFlash")
-	white_flash.visible = true
-	white_flash.modulate = Color.WHITE
-	var tween = create_tween()
-	tween.tween_property(white_flash, "modulate", Color.TRANSPARENT, 0.3)
-	tween.tween_callback(func(): white_flash.visible = false)
+	_play_white_flash(hit_invulnerable_time)
 
 	if shield > 0:
 		var damage_to_shield = min(shield, amount)
@@ -436,8 +455,7 @@ func take_damage(amount, apply_knockback: bool = true):
 	if health <= 0:
 		die()
 	else:
-		await get_tree().create_timer(0.2).timeout
-		can_be_hit = true
+		await _start_invulnerability(hit_invulnerable_time, false)
 
 
 func apply_screen_shake(strength: float, duration: float) -> void:
@@ -446,6 +464,31 @@ func apply_screen_shake(strength: float, duration: float) -> void:
 	_shake_strength = max(_shake_strength, strength)
 	_shake_duration = max(_shake_duration, duration)
 	_shake_time = _shake_duration
+
+
+func start_level_invulnerability() -> void:
+	await _start_invulnerability(level_start_invulnerable_time, true)
+
+
+func _start_invulnerability(duration: float, flash: bool) -> void:
+	_invuln_token += 1
+	var token = _invuln_token
+	can_be_hit = false
+	if flash:
+		_play_white_flash(duration)
+	if duration > 0.0:
+		await get_tree().create_timer(duration).timeout
+	if token == _invuln_token:
+		can_be_hit = true
+
+
+func _play_white_flash(duration: float) -> void:
+	var white_flash = get_node("WhiteFlash")
+	white_flash.visible = true
+	white_flash.modulate = Color.WHITE
+	_flash_time = max(0.1, duration)
+	_flash_elapsed = 0.0
+	_flash_visible = true
 
 
 func restore_shield():

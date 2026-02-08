@@ -72,14 +72,21 @@ func load_level(index: int) -> bool:
 
 	active_level = levels[index]
 
+	if current_level_index > 0:
+		Log.debug("opening shop...")
+		if open_shop_callback:
+			await open_shop_callback.call()			
+
 	# Delega al parent per fare il setup del livello
 	if load_level_callback:
 		await load_level_callback.call(active_level, index)
 
-	if current_level_index > 0:
-		Log.debug("opening shop...")
-		if open_shop_callback:
-			await open_shop_callback.call()		
+	# Start-of-level invulnerability + white flash
+	var player = get_tree_callback.call().get_first_node_in_group("player")
+	if player and player.has_method("start_level_invulnerability"):
+		player.start_level_invulnerability()
+
+
 
 	is_transitioning_to_next_level = false
 
