@@ -19,6 +19,7 @@ jobs:
       ITCH_CHANNEL_LINUX: linux
       ITCH_CHANNEL_WEB: html
       BUILD_NUMBER: ${{ github.run_number }}
+      RELEASE_VERSION: build-${{ github.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -56,9 +57,6 @@ jobs:
           echo "Windows:" && ls -la export/windows
           echo "Web:" && ls -la export/web
 
-      - name: Set release version
-        run: |
-          echo "RELEASE_VERSION=build-${GITHUB_SHA::7}" >> $GITHUB_ENV
 
       - name: Zip exports
         run: |
