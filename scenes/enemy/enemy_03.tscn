@@ -16,8 +16,7 @@ animations = [{
 
 [node name="Enemy_03" instance=ExtResource("1_a0wuo")]
 speed = 900.0
-detectionRange = 700.0
-health = 2
+health = 16
 damage_amount = 30.0
 data_reward = 5
 bullet_type = 3
