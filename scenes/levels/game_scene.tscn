@@ -1,18 +1,20 @@
-[gd_scene load_steps=22 format=3 uid="uid://c2lpvsbi0hyvp"]
+[gd_scene load_steps=24 format=3 uid="uid://c2lpvsbi0hyvp"]
 
 [ext_resource type="Shader" uid="uid://cydhdcwh114e6" path="res://shaders/elastic_world.gdshader" id="1_dsjjn"]
+[ext_resource type="Script" uid="uid://c8j4r70pv2hnk" path="res://scenes/levels/code_background.gd" id="2_codebg"]
 [ext_resource type="Script" uid="uid://dwbvhtkg2d4um" path="res://scenes/levels/game_scene.gd" id="2_euv8e"]
 [ext_resource type="Texture2D" uid="uid://byei5art12144" path="res://assets/sprites/stars.png" id="3_5fmco"]
 [ext_resource type="Shader" uid="uid://b2uhafc3dqssp" path="res://shaders/glow.gdshader" id="3_euv8e"]
 [ext_resource type="Texture2D" uid="uid://dif8xw3mra312" path="res://assets/sprites/Green_Nebula_06-1024x1024.png" id="4_43jhk"]
 [ext_resource type="FontFile" uid="uid://crr2vhvyvcxr2" path="res://assets/fonts/Orbitron-Medium.ttf" id="5_4t5r3"]
+[ext_resource type="FontFile" uid="uid://q3ht8qw5nk22" path="res://assets/fonts/RobotoMono-Medium.ttf" id="6_codefont"]
 [ext_resource type="AudioStream" uid="uid://cvo5qc300nckn" path="res://assets/music/glitch.ogg" id="6_yk7ho"]
 [ext_resource type="Script" uid="uid://bov758sma22fd" path="res://scenes/levels/pause_manager.gd" id="7_kg0xf"]
 [ext_resource type="Script" uid="uid://cd4ami466avom" path="res://scenes/levels/debug_canvas.gd" id="8_vr0dr"]
 [ext_resource type="Shader" uid="uid://bsbblmgmq2ghn" path="res://shaders/game_over.gdshader" id="9_65pr2"]
 [ext_resource type="PackedScene" uid="uid://chdjp7g1bfv0n" path="res://scenes/ui/joystick.tscn" id="10_r5ukb"]
-[ext_resource type="Texture2D" uid="uid://o3kpbbmgjr78" path="res://assets/sprites/knob.png" id="11_6x6cd"]
 [ext_resource type="Shader" uid="uid://dnnh1at5vmr1w" path="res://shaders/cga_palette1.gdshader" id="12_euv8e"]
+[ext_resource type="Texture2D" uid="uid://b1iijlm7gnkme" path="res://assets/sprites/LargeHandleFilledGrey.png" id="15_4t5r3"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_5p25d"]
 shader = ExtResource("1_dsjjn")
@@ -75,6 +77,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Parallax2D" type="Parallax2D" parent="."]
+visible = false
 visibility_layer = 2
 z_index = -100
 scroll_scale = Vector2(0.1, 0.1)
@@ -98,6 +101,31 @@ repeat_times = 3
 [node name="Sprite2D" type="Sprite2D" parent="Parallax2D2"]
 texture = ExtResource("4_43jhk")
 centered = false
+
+[node name="CodeBackground" type="CanvasLayer" parent="."]
+layer = -1
+script = ExtResource("2_codebg")
+
+[node name="CodeBG" type="ColorRect" parent="CodeBackground"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="CodeText" type="RichTextLabel" parent="CodeBackground/CodeBG"]
+modulate = Color(0.3, 1, 0.5, 0.2)
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_fonts/normal_font = ExtResource("6_codefont")
+theme_override_font_sizes/normal_font_size = 14
+autowrap_mode = 0
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 layer = 100
@@ -274,7 +302,7 @@ grow_vertical = 0
 [node name="Fire" type="TouchScreenButton" parent="MobileControls/Control"]
 modulate = Color(1, 1, 1, 0.5058824)
 position = Vector2(-182.00003, -189)
-scale = Vector2(0.4, 0.4)
-texture_normal = ExtResource("11_6x6cd")
+scale = Vector2(0.7, 0.7)
+texture_normal = ExtResource("15_4t5r3")
 shape = SubResource("CircleShape2D_bxket")
 action = "ui_fire"

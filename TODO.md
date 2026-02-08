@@ -85,3 +85,6 @@ Esplosioni: https://theartbros.itch.io/70-video-game-effects
 
 Musica:
 https://davidkbd.itch.io/interstellar-edm-metal-music-pack
+
+
+Joystick: https://hannemann.itch.io/virtual-joystick-pack-free

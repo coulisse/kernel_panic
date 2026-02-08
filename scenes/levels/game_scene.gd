@@ -27,8 +27,8 @@ var _shop_is_open: bool = false
 @onready var touch_controls = $MobileControls
 @onready var nav_region = $NavigationRegion2D
 
-
 func _ready():
+	randomize()
 	# DisplayServer.is_touchscreen_available() restituisce true se l'emulazione è attiva
 	if OS.get_name() == "Android" or DisplayServer.is_touchscreen_available():
 		map_size = ProjectSettings.get_setting("custom/general/map_size") * 0.7
@@ -53,6 +53,7 @@ func _ready():
 func apply_elastic_impact(impact_pos: Vector2, impact_force: float):
 	if managers["shader"]:
 		managers["shader"].apply_elastic_impact(impact_pos, impact_force)
+
 
 
 func _load_level_impl(p_level: LevelData, index: int):

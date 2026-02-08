@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://o3kpbbmgjr78"
-path="res://.godot/imported/knob.png-0b16f029ee7961f8d6aa0433598ce4e8.ctex"
+uid="uid://b1iijlm7gnkme"
+path="res://.godot/imported/LargeHandleFilledGrey.png-45e30b6542d32a2369b60df4345b41b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/knob.png"
-dest_files=["res://.godot/imported/knob.png-0b16f029ee7961f8d6aa0433598ce4e8.ctex"]
+source_file="res://assets/sprites/LargeHandleFilledGrey.png"
+dest_files=["res://.godot/imported/LargeHandleFilledGrey.png-45e30b6542d32a2369b60df4345b41b6.ctex"]
 
 [params]
 
