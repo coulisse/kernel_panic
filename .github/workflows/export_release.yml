@@ -53,9 +53,11 @@ jobs:
         run: echo "RELEASE_VERSION=build-${GITHUB_SHA::7}" >> $GITHUB_ENV
 
       - name: Install Butler
-        uses: itchio/butler-action@v1
-        with:
-          api-key: ${{ secrets.ITCH_BUTLER_API_KEY }}
+        run: |
+          curl -L https://github.com/itchio/butler/releases/download/latest/butler-linux-amd64.zip -o butler.zip
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+          echo "${PWD}/butler" >> $GITHUB_PATH
 
       - name: Upload to itch.io
         env:
