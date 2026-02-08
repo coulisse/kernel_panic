@@ -28,9 +28,9 @@ jobs:
 
       - name: Install Butler
         run: |
-          BUTLER_URL=$(curl -s https://api.github.com/repos/itchio/butler/releases/latest | \
-            python -c "import sys, json; data=json.load(sys.stdin); print([a['browser_download_url'] for a in data['assets'] if a['name']=='butler-linux-amd64.zip'][0])")
+          BUTLER_URL="https://github.com/itchio/butler/releases/latest/download/butler-linux-amd64.zip"
           curl -L "$BUTLER_URL" -o butler.zip
+          unzip -tq butler.zip
           unzip -q butler.zip -d butler
           chmod +x butler/butler
           echo "${PWD}/butler" >> $GITHUB_PATH
