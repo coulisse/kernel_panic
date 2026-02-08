@@ -26,15 +26,33 @@ jobs:
           use-dotnet: false
           include-templates: true
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.22.x'
-
       - name: Install Butler
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          go install github.com/itchio/butler@latest
-          echo "$HOME/go/bin" >> $GITHUB_PATH
+          BUTLER_URL=$(curl -s -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/itchio/butler/releases/latest | \
+            python - <<'PY'
+import json,sys
+data=json.load(sys.stdin)
+assets=data.get("assets", [])
+url=""
+for a in assets:
+    if a.get("name") == "butler-linux-amd64.zip":
+        url=a.get("browser_download_url", "")
+        break
+print(url)
+PY
+          )
+          if [ -z "$BUTLER_URL" ]; then
+            echo "Butler asset not found in GitHub release." >&2
+            exit 1
+          fi
+          curl -L "$BUTLER_URL" -o butler.zip
+          unzip -tq butler.zip
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+          echo "${PWD}/butler" >> $GITHUB_PATH
 
       - name: Prepare export folders
         run: |
