@@ -26,14 +26,15 @@ jobs:
           use-dotnet: false
           include-templates: true
 
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
+
       - name: Install Butler
         run: |
-          BUTLER_URL="https://github.com/itchio/butler/releases/latest/download/butler-linux-amd64.zip"
-          curl -L "$BUTLER_URL" -o butler.zip
-          unzip -tq butler.zip
-          unzip -q butler.zip -d butler
-          chmod +x butler/butler
-          echo "${PWD}/butler" >> $GITHUB_PATH
+          go install github.com/itchio/butler@latest
+          echo "$HOME/go/bin" >> $GITHUB_PATH
 
       - name: Prepare export folders
         run: |
