@@ -1,40 +1,30 @@
-[gd_resource type="Theme" load_steps=7 format=3 uid="uid://bxltl42px6gps"]
+[gd_resource type="Theme" load_steps=3 format=3 uid="uid://bxltl42px6gps"]
 
 [ext_resource type="FontFile" uid="uid://crr2vhvyvcxr2" path="res://assets/fonts/Orbitron-Medium.ttf" id="2_xk7ex"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xk7ex"]
-bg_color = Color(0.04303915, 0.043039158, 0.043039113, 1)
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yvar4"]
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_25gst"]
-bg_color = Color(0.32172796, 0.32172796, 0.32172787, 1)
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kle4j"]
-bg_color = Color(0.1148968, 0.11489681, 0.1148968, 1)
-border_color = Color(0.446777, 0.4467771, 0.44677675, 1)
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rby2h"]
-bg_color = Color(0, 0, 0, 0.6)
-border_color = Color(0.23921569, 0.23921569, 0.23921569, 1)
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_detail = 5
+content_margin_left = 80.0
+content_margin_top = 30.0
+content_margin_right = 50.0
+content_margin_bottom = 30.0
+bg_color = Color(0.09411765, 0.19215687, 0.3647059, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_blend = true
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [resource]
 default_font = ExtResource("2_xk7ex")
+AcceptDialog/styles/panel = SubResource("StyleBoxFlat_kle4j")
 Button/colors/font_color = Color(0.875, 0.875, 0.875, 1)
 Button/colors/font_disabled_color = Color(0.2195015, 0.21950078, 0.21950099, 0.5019608)
-Button/colors/font_focus_color = Color(0.95, 0.95, 0.95, 1)
-Button/colors/font_hover_color = Color(0.95, 0.95, 0.95, 1)
+Button/colors/font_focus_color = Color(0.36415192, 0.70767325, 0.71177673, 1)
+Button/colors/font_hover_color = Color(0.7647059, 0.9490196, 0.9490196, 1)
 Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 Button/colors/font_outline_color = Color(0, 0, 0, 1)
 Button/colors/font_pressed_color = Color(1, 1, 1, 1)
@@ -49,11 +39,9 @@ Button/constants/h_separation = 4
 Button/constants/icon_max_width = 0
 Button/constants/outline_size = 0
 Button/font_sizes/font_size = 23
-Button/styles/disabled = SubResource("StyleBoxFlat_xk7ex")
-Button/styles/focus = SubResource("StyleBoxFlat_yvar4")
-Button/styles/hover = SubResource("StyleBoxFlat_25gst")
-Button/styles/normal = SubResource("StyleBoxFlat_kle4j")
-Button/styles/pressed = SubResource("StyleBoxFlat_rby2h")
+Button/styles/disabled = null
+Button/styles/focus = null
+Button/styles/hover = null
 MarginContainer/constants/margin_bottom = 50
 MarginContainer/constants/margin_left = 100
 MarginContainer/constants/margin_right = 100

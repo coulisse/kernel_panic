@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://c2ojdgxvh8lry"]
+[gd_scene load_steps=12 format=3 uid="uid://c2ojdgxvh8lry"]
 
 [ext_resource type="Script" uid="uid://docnpcs776rgu" path="res://scenes/ui/shop.gd" id="1_shop"]
 [ext_resource type="Texture2D" uid="uid://bpnhqj5a5o0ky" path="res://assets/sprites/player.png" id="2_player"]
@@ -6,6 +6,8 @@
 [ext_resource type="Shader" uid="uid://drdjpyc448kxm" path="res://shaders/player_shine_shop.gdshader" id="4_shine_shop"]
 [ext_resource type="PackedScene" uid="uid://dwt5aarbtiv22" path="res://scenes/ui/shop_weapon_slot.tscn" id="5_shop_weapon_slot"]
 [ext_resource type="Theme" uid="uid://bxltl42px6gps" path="res://scenes/ui/main_theme.tres" id="7_mk32u"]
+
+[sub_resource type="Theme" id="Theme_atewb"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.12, 0.12, 0.18, 0.92)
@@ -44,7 +46,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = SubResource("Theme_atewb")
 script = ExtResource("1_shop")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0.07058824, 1)
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 1
