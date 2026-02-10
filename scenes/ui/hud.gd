@@ -5,6 +5,7 @@ extends CanvasLayer
 @onready var level_number = $VBoxContainer/LevelNumber
 @onready var enemies_label = $VBoxContainer/EnemyCountLabel
 @onready var data_number = $Control/VBoxContainer/DataNumber
+@onready var gate_timer_label = $Control/GateTimerLabel
 
 @export var core_red_shake_strength: float = 18.0
 @export var core_red_shake_duration: float = 0.38
@@ -49,3 +50,14 @@ func update_level_number(number: int):
 
 func update_data_money(number: int):
 	data_number.text = "%010d" % number + " [ kb ]"
+
+
+func update_gate_timer(time_left: float, is_visible: bool) -> void:
+	if not gate_timer_label:
+		return
+	if is_visible:
+		gate_timer_label.visible = true
+		gate_timer_label.text = "GATE %0.1f" % max(0.0, time_left)
+	else:
+		gate_timer_label.visible = false
+		gate_timer_label.text = ""

@@ -48,6 +48,22 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="GateTimerLabel" type="Label" parent="Control"]
+layout_mode = 0
+anchors_preset = 2
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -80.0
+offset_top = 10.0
+offset_right = 80.0
+offset_bottom = 40.0
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.9, 0.6, 0.9)
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
 [node name="LivesContainer" type="HBoxContainer" parent="Control"]
 layout_mode = 0
 offset_left = 303.0

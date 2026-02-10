@@ -70,6 +70,7 @@ general/enemy_count_random_max=0.5
 general/border_damage=8
 general/enemy_health_growth=0.12
 general/weapon_price_growth=0.12
+gate/gate_timeout_seconds=30.0
 
 [debug]
 

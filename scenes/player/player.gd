@@ -97,6 +97,7 @@ var total_data_money: int = 0
 @onready var shoot_sound_left = $ShootSoundLeft
 @onready var ship_sprite = $Sprite2D
 @onready var camera_2d = $Camera2D
+@onready var collision_sound = $Collision
 
 # Screen shake tuning
 @export var heavy_hit_fraction: float = 0.1
@@ -117,6 +118,7 @@ var _flash_time: float = 0.0
 var _flash_step: float = 0.08
 var _flash_elapsed: float = 0.0
 var _flash_visible: bool = false
+var _collision_sfx_cooldown: float = 0.0
 
 var _shoot_sounds: Array[AudioStreamPlayer2D] = []
 
@@ -237,6 +239,8 @@ func _physics_process(delta):
 	for i in range(_time_since_last_shot.size()):
 		_time_since_last_shot[i] += delta
 	time_since_last_hit += delta
+	if _collision_sfx_cooldown > 0.0:
+		_collision_sfx_cooldown = max(0.0, _collision_sfx_cooldown - delta)
 
 	# Rigenerazione scudo
 	if time_since_last_hit >= shield_regen_delay and shield < max_shield:
@@ -315,6 +319,9 @@ func _physics_process(delta):
 	if get_slide_collision_count() > 0:
 		var collision = get_last_slide_collision()
 		var collider = collision.get_collider()
+		if collision_sound and _collision_sfx_cooldown <= 0.0:
+			collision_sound.play()
+			_collision_sfx_cooldown = 0.15
 		velocity = velocity.bounce(collision.get_normal()) * bounce_cofficent
 		velocity += collision.get_normal() * bounce_force
 		current_speed = velocity.length()

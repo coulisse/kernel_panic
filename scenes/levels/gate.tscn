@@ -1,0 +1,34 @@
+[gd_scene load_steps=7 format=3 uid="uid://cgawjc2hh2ibk"]
+
+[ext_resource type="Script" uid="uid://b4bjnw2anlilw" path="res://scenes/levels/gate.gd" id="1_xf2l6"]
+[ext_resource type="Shader" uid="uid://f75wbtr5ynlx" path="res://shaders/gate.gdshader" id="2_rfnou"]
+[ext_resource type="Texture2D" uid="uid://dvkx8khb8ur6v" path="res://assets/sprites/gate.png" id="3_lvfov"]
+[ext_resource type="AudioStream" uid="uid://bvo7h8r1sbtw2" path="res://assets/sound/09 Retro Space Alarm #1.mp3" id="4_0edwn"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0rktf"]
+shader = ExtResource("2_rfnou")
+shader_parameter/speed = 2.0
+shader_parameter/flame_height = 3.0
+shader_parameter/flame_freq = 8.0
+shader_parameter/flame_color = Color(0.2, 0.6, 1, 1)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_xrb18"]
+radius = 50.0
+
+[node name="Gate" type="Area2D"]
+collision_layer = 2
+script = ExtResource("1_xf2l6")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_0rktf")
+texture = ExtResource("3_lvfov")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+visible = false
+shape = SubResource("CircleShape2D_xrb18")
+
+[node name="GateAudio" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_0edwn")
+max_distance = 3300.0
+attenuation = 2.0
+bus = &"SFX"

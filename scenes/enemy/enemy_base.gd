@@ -277,3 +277,13 @@ func spawn_data_reward():
 			data_item.value = data_reward  #assegna il valore del premio in moneta dati
 		#get_tree().current_scene.call_deferred(data_item)
 		get_tree().current_scene.add_child.call_deferred(data_item)
+
+
+# ============ GATE SYSTEM - ENRAGE ============
+
+func apply_enrage(speed_mult: float, damage_mult: float, range_mult: float) -> void:
+	"""Applica buff di enrage ai nemici quando il gate timeout scade."""
+	speed *= speed_mult
+	damage_amount *= damage_mult
+	detection_range *= range_mult
+	Log.debug("Enemy enraged: speed=%.1fx, damage=%.1fx, range=%.1fx" % [speed_mult, damage_mult, range_mult])

@@ -84,6 +84,9 @@ https://niiiemand.itch.io/niiiemands-explosion-sfx
 Audio effetti: 
 https://theartbros.itch.io/70-video-game-effects
 
+Collisioni audio:
+https://epesami.itch.io/collision-audio-pack
+
 Musica:
 https://davidkbd.itch.io/interstellar-edm-metal-music-pack
 

@@ -91,3 +91,8 @@ func update_level_number(level: int):
 func update_enemies_number(count: int):
 	if hud_node:
 		hud_node.update_enemies_number(count)
+
+
+func update_gate_timer(time_left: float, is_visible: bool) -> void:
+	if hud_node:
+		hud_node.update_gate_timer(time_left, is_visible)

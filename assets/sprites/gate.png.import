@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://but8q2llcp42o"
-path="res://.godot/imported/LargeHandleFilledGrey.png-1f7793cb4d08944743fb0774708a1d8c.ctex"
+uid="uid://dvkx8khb8ur6v"
+path="res://.godot/imported/gate.png-a0d7fdee8dad2cf4c92779dc2ab32fef.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://LargeHandleFilledGrey.png"
-dest_files=["res://.godot/imported/LargeHandleFilledGrey.png-1f7793cb4d08944743fb0774708a1d8c.ctex"]
+source_file="res://assets/sprites/gate.png"
+dest_files=["res://.godot/imported/gate.png-a0d7fdee8dad2cf4c92779dc2ab32fef.ctex"]
 
 [params]
 

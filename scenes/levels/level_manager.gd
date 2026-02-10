@@ -5,6 +5,7 @@ var current_level_index: int = 0
 var active_level: LevelData
 var is_game_over: bool = false
 var is_transitioning_to_next_level: bool = false
+var skip_shop_once: bool = false
 
 # Callbacks per decoupling
 var open_shop_callback: Callable
@@ -73,9 +74,12 @@ func load_level(index: int) -> bool:
 	active_level = levels[index]
 
 	if current_level_index > 0:
-		Log.debug("opening shop...")
-		if open_shop_callback:
-			await open_shop_callback.call()			
+		if skip_shop_once:
+			skip_shop_once = false
+		else:
+			Log.debug("opening shop...")
+			if open_shop_callback:
+				await open_shop_callback.call()			
 
 	# Delega al parent per fare il setup del livello
 	if load_level_callback:

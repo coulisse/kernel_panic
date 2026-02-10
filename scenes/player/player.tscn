@@ -17,7 +17,8 @@ radius = 18.027758
 shader = ExtResource("4_lvxji")
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_p47bc"]
-random_pitch = 1.2
+random_pitch = 1.71
+random_volume_offset_db = 3.39
 streams_count = 1
 stream_0/stream = ExtResource("6_p47bc")
 
@@ -92,6 +93,11 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="CollectSound" type="AudioStreamPlayer2D" parent="."]
+stream = SubResource("AudioStreamRandomizer_p47bc")
+volume_db = 17.534
+bus = &"SFX"
+
+[node name="Collision" type="AudioStreamPlayer2D" parent="."]
 stream = SubResource("AudioStreamRandomizer_p47bc")
 volume_db = 17.534
 bus = &"SFX"

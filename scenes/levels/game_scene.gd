@@ -24,6 +24,13 @@ var _shop_scene: PackedScene
 var _shop_instance: Control = null
 var _shop_is_open: bool = false
 
+# Gate
+var _gate_scene: PackedScene = preload("res://scenes/levels/gate.tscn")
+var _gate_instance: Area2D = null
+var _enemy_spawn_count: int = 0
+var _enemy_kill_count: int = 0
+var _gate_exit_to_next_level: bool = false  # Flag per caricare il livello dopo il gate
+
 @onready var touch_controls = $MobileControls
 @onready var nav_region = $NavigationRegion2D
 
@@ -156,6 +163,10 @@ func spawn_game_elements():
 
 	managers["ui"].update_enemies_number(spawned)
 
+	# Track enemy count for gate activation
+	_enemy_spawn_count = spawned
+	_enemy_kill_count = 0
+
 	# Copy debug paths for drawing
 	debug_paths = managers["enemy"].debug_paths.duplicate()
 
@@ -169,6 +180,10 @@ func spawn_game_elements():
 		)
 	)
 	Log.debug("Spawn completed successfully, world ready for play")
+	
+	# Spawn the gate (hidden initially)
+	_spawn_gate()
+	
 	queue_redraw()
 	return true
 
@@ -257,7 +272,9 @@ func find_safe_spawn(must_be_reachable: bool = false) -> Vector2:
 
 
 func enemy_died():
+	_enemy_kill_count += 1
 	await managers["level"].on_enemy_died()
+	_check_gate_activation()
 
 
 func _on_enemy_spawned(_enemy: Node):
@@ -312,6 +329,13 @@ func _physics_process(_delta):
 func init_world(p_level: LevelData, is_retry: bool = false):
 	# Nascondi il mondo, lascia visibile la loading
 	visible = false
+	# Reset gate state at level start
+	if _gate_instance and is_instance_valid(_gate_instance):
+		_gate_instance.queue_free()
+	_gate_instance = null
+	_gate_exit_to_next_level = false
+	if managers.has("ui"):
+		managers["ui"].update_gate_timer(0.0, false)
 	if managers.has("ui"):
 		if managers["ui"].hud_node:
 			managers["ui"].hud_node.visible = false
@@ -486,6 +510,82 @@ func vec2(x: float, y: float) -> Vector2:
 	return Vector2(x, y)
 
 
+# ============ GATE SYSTEM ============
+
+func _spawn_gate() -> void:
+	"""Spawna il gate in una posizione sicura (hidden)."""
+	if not _gate_scene:
+		Log.warn("Gate scene not loaded")
+		return
+	
+	_gate_instance = _gate_scene.instantiate() as Area2D
+	if not _gate_instance:
+		Log.warn("Failed to instantiate gate")
+		return
+	
+	# Setup gate
+	_gate_instance.setup(self, p_node)
+	_gate_instance.gate_entered.connect(_on_gate_entered)
+	_gate_instance.gate_timeout.connect(_on_gate_timeout)
+	_gate_instance.gate_timer_updated.connect(_on_gate_timer_updated)
+	_gate_instance.gate_hidden.connect(_on_gate_hidden)
+	
+	# Find safe spawn position for gate
+	var gate_pos = find_safe_spawn(true)  # Raggiungibile dal player
+	
+	# Add to scene
+	add_child(_gate_instance)
+	_gate_instance.deactivate()  # Hidden per default
+	Log.debug("Gate spawned at %s (hidden)" % gate_pos)
+
+
+func _check_gate_activation() -> void:
+	"""Controlla se il gate deve essere attivato in base alla % di nemici uccisi."""
+	if not _gate_instance or _gate_instance.is_active:
+		return
+	
+	if _enemy_spawn_count == 0:
+		return
+	
+	var kill_percentage = float(_enemy_kill_count) / float(_enemy_spawn_count) * 100.0
+	var min_threshold = ProjectSettings.get_setting("custom/gate/unlock_enemy_kill_percentage_min")
+	if min_threshold == null:
+		min_threshold = 65
+	
+	var max_threshold = ProjectSettings.get_setting("custom/gate/unlock_enemy_kill_percentage_max")
+	if max_threshold == null:
+		max_threshold = 80
+	
+	# Attiva il gate quando la percentuale rientra nella soglia
+	if kill_percentage >= min_threshold and kill_percentage <= max_threshold:
+		var gate_pos = find_safe_spawn(true)
+		_gate_instance.activate(gate_pos)
+		Log.debug("Gate activated at %.1f%% enemy kill rate" % kill_percentage)
+
+
+func _on_gate_entered() -> void:
+	"""Callback quando il player entra nel gate."""
+	Log.info("Player entered gate! Opening shop and proceeding to next level...")
+	_gate_exit_to_next_level = true
+	open_shop()  # Apri il negozio + carica il livello dopo
+
+
+func _on_gate_timeout() -> void:
+	"""Callback quando il timeout del gate scade."""
+	Log.warn("Gate timeout! Enemies enraged!")
+	_on_gate_hidden()
+
+
+func _on_gate_timer_updated(time_left: float) -> void:
+	if managers.has("ui"):
+		managers["ui"].update_gate_timer(time_left, true)
+
+
+func _on_gate_hidden() -> void:
+	if managers.has("ui"):
+		managers["ui"].update_gate_timer(0.0, false)
+
+
 
 func open_shop() -> void:
 	if _shop_is_open:
@@ -511,6 +611,14 @@ func open_shop() -> void:
 	_update_player_behaviour()
 
 	get_tree().paused = false
+	
+	# Se il player è entrato via gate, carica il livello successivo
+	if _gate_exit_to_next_level:
+		_gate_exit_to_next_level = false
+		var next_level_index = managers["level"].current_level_index + 1
+		Log.info("Loading next level: %d" % next_level_index)
+		managers["level"].skip_shop_once = true
+		await managers["level"].load_level(next_level_index)
 
 func _update_player_behaviour():
 
