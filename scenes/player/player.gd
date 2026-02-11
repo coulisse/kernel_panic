@@ -109,6 +109,10 @@ var total_data_money: int = 0
 @export var hit_invulnerable_time: float = 0.3
 @export var level_start_invulnerable_time: float = 2.0
 
+# Gate absorb tuning
+@export var gate_absorb_duration: float = 0.6
+@export var gate_absorb_scale: float = 0.05
+
 var _shake_time: float = 0.0
 var _shake_duration: float = 0.0
 var _shake_strength: float = 0.0
@@ -119,6 +123,8 @@ var _flash_step: float = 0.08
 var _flash_elapsed: float = 0.0
 var _flash_visible: bool = false
 var _collision_sfx_cooldown: float = 0.0
+var _is_gate_absorbing: bool = false
+var _gate_absorb_tween: Tween
 
 var _shoot_sounds: Array[AudioStreamPlayer2D] = []
 
@@ -363,6 +369,31 @@ func _process(delta):
 	else:
 		if camera_2d.offset != _shake_base_offset:
 			camera_2d.offset = _shake_base_offset
+
+
+func play_gate_absorb(gate_position: Vector2, duration: float = -1.0) -> void:
+	if _is_gate_absorbing:
+		return
+	_is_gate_absorbing = true
+	var use_duration = duration if duration > 0.0 else gate_absorb_duration
+	can_be_hit = false
+	velocity = Vector2.ZERO
+	current_speed = 0.0
+	if trail_particles:
+		trail_particles.emitting = false
+	set_physics_process(false)
+	if _gate_absorb_tween and _gate_absorb_tween.is_running():
+		_gate_absorb_tween.kill()
+	var target_scale = scale * gate_absorb_scale
+	var target_modulate = modulate
+	target_modulate.a = 0.0
+	_gate_absorb_tween = create_tween()
+	_gate_absorb_tween.set_parallel(true)
+	_gate_absorb_tween.tween_property(self, "global_position", gate_position, use_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_gate_absorb_tween.tween_property(self, "scale", target_scale, use_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_gate_absorb_tween.tween_property(self, "modulate", target_modulate, use_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	await _gate_absorb_tween.finished
+	visible = false
 
 
 func setup_trail():

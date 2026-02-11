@@ -13,7 +13,7 @@
 - [X] aggiungere la proprietà sound nell'arma
 - [ ] definire tutte le armi e proiettili (per questi ultimi definire una bullet_scene, perché altrimenti usa la fallback_bullet scene)
 - [ ] getire meglio il passaggio tra un livello e l'altro
-- [ ] aggiungere un portale quando si arriva al 75% dei nemici distrutti. Se non lo si raggiunge entro un determinato tempo (timer e beep, o audio alarm) allora i nemici rimanenti raddoppiano velocità e damage  di collisione e proiettili e anche range per individuare il player
+- [X] aggiungere un portale quando si arriva al 75% dei nemici distrutti. Se non lo si raggiunge entro un determinato tempo (timer e beep, o audio alarm) allora i nemici rimanenti raddoppiano velocità e damage  di collisione e proiettili e anche range per individuare il player
 
 ## 🟡 PRIORITÀ MEDIA (Feature)
 - [X] Aggiungere contatore nemici a schermo (UI)
@@ -40,7 +40,9 @@
 - [X] i nemici sparano tutti assieme. Devono essere random
 - [X] il return su settings da menu principale, non torna al menu principale
 - [X] il player può girare solo se c'è un minimo di velocità
-
+- [ ] aggiungere credits sulla pagina iniziale
+- [ ] dare bonus quando si entra nel gate
+- [ ] torrette che sparano ?
 
 ## 🟢 PRIORITÀ BASSA (Polishing)
 - [X] variare musica di sottofondo
@@ -69,6 +71,10 @@
 - [ ] aggiornare readme
 - [ ] completare tutte le properties di godot
 - [ ] descrizione e tema su itch.io
+- [ ] eliminare tutti i files non utiliizzati
+- [ ] refactor codice duplicato
+- [ ] mettere commenti in inglese
+- [ ] rivedere READMME.MD
 
 
 

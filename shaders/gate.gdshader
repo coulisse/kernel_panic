@@ -1,65 +1,59 @@
 shader_type canvas_item;
 
-uniform float speed : hint_range(0.1, 10.0) = 2.0;
-uniform float flame_height : hint_range(0.0, 20.0) = 6.0;
-uniform float flame_freq : hint_range(1.0, 20.0) = 10.0;
-uniform vec4 flame_color : source_color = vec4(0.2, 0.6, 1.0, 1.0);
+// Velocità aumentata per uno shmup
+uniform float speed : hint_range(0.0, 5.0) = 1.5;
+uniform float swirl_strength : hint_range(0.0, 20.0) = 8.0;
+uniform vec3 color_inner : source_color = vec3(0.5, 0.2, 1.0); // Viola interdimensionale
+uniform vec3 color_outer : source_color = vec3(0.1, 0.0, 0.2);
+uniform vec3 color_edge : source_color = vec3(0.0, 0.8, 1.0);  // Bagliore esterno azzurro
+uniform float pulse_speed : hint_range(0.0, 10.0) = 3.0;
 
-// Noise 2D (continua, nessuno scalino)
 float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-}
-
-float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-
-    float a = hash(i);
-    float b = hash(i + vec2(1.0, 0.0));
-    float c = hash(i + vec2(0.0, 1.0));
-    float d = hash(i + vec2(1.0, 1.0));
-
-    vec2 u = f * f * (3.0 - 2.0 * f);
-
-    return mix(a, b, u.x) +
-           (c - a) * u.y * (1.0 - u.x) +
-           (d - b) * u.x * u.y;
+    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
 void fragment() {
-    vec4 tex = texture(TEXTURE, UV);
-    float mask = tex.r;
+    float time = TIME * speed;
 
-    vec4 out_col = vec4(0.0);
+    // Centra le coordinate UV
+    vec2 uv = (UV - 0.5) * 2.0;
 
-    if (mask > 0.01) {
+    // Pulsazione del raggio
+    float pulse = 0.9 + 0.1 * sin(TIME * pulse_speed);
+    uv /= pulse;
 
-        // Coordinate centrate
-        vec2 centered = UV - vec2(0.5);
-        float r = length(centered);
+    float r = length(uv);
+    float angle = atan(uv.y, uv.x);
 
-        // Angolo continuo tramite sin/cos
-        float angle = atan(centered.y, centered.x);
-        vec2 angle_uv = vec2(cos(angle), sin(angle));
+    // Rumore per i bordi frastagliati
+    float n = hash(vec2(angle * 5.0, time * 0.1));
 
-        // Rumore animato senza discontinuità
-        float t = TIME * speed;
-        float flame = noise(angle_uv * flame_freq + vec2(t, 0.0));
+    // Effetto vortice (swirl) accelerato
+    float swirl = angle + (r * swirl_strength) - time;
 
-        // Normale radiale
-        vec2 normal = normalize(centered);
+    // Onde concentriche che collassano verso il centro
+    float waves = sin(r * 10.0 - time * 2.0);
+    float spiral = sin(swirl * 4.0);
 
-        // Offset verso l’esterno
-        float pixel = max(TEXTURE_PIXEL_SIZE.x, TEXTURE_PIXEL_SIZE.y);
-        vec2 offset = normal * flame * flame_height * pixel;
+    // Combinazione di intensità
+    float intensity = smoothstep(1.0, 0.2, r) * (0.6 + 0.4 * spiral);
+    intensity *= (0.8 + 0.2 * waves);
 
-        // Ricampionamento
-        vec4 col = texture(TEXTURE, UV + offset);
+    // Maschera del portale con bordi irregolari
+    float border_noise = n * 0.1;
+    float mask = smoothstep(1.0, 0.8 - border_noise, r);
 
-        // Colore finale
-        out_col.rgb = flame_color.rgb * (0.5 + flame * 1.5);
-        out_col.a = col.a;
-    }
+    // Composizione colore
+    vec3 col = mix(color_outer, color_inner, intensity);
 
-    COLOR = out_col;
+    // Aggiunta di un nucleo bianco/luminoso al centro
+    float core = smoothstep(0.25, 0.0, r);
+    col = mix(col, vec3(1.0), core);
+
+    // Bagliore sui bordi (Edge Glow)
+    float edge = smoothstep(0.7, 1.0, r) * mask;
+    col += color_edge * edge * 1.5;
+
+    // Alpha finale
+    COLOR = vec4(col, mask);
 }

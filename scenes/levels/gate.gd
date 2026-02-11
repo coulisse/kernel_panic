@@ -1,6 +1,6 @@
 extends Area2D
 
-signal gate_entered  # Emesso quando il player entra nel gate
+signal gate_entered(gate_position: Vector2)  # Emesso quando il player entra nel gate
 signal gate_timeout  # Emesso quando il timeout scade e i nemici si buffano
 signal gate_activated  # Emesso quando il gate diventa visibile
 signal gate_hidden  # Emesso quando il gate è nascosto
@@ -14,17 +14,19 @@ var timeout_duration: float = 0.0
 
 @onready var sprite = $Sprite2D
 @onready var collision_shape = $CollisionShape2D
-@onready var gate_audio = $GateAudio
+@onready var gate_audio_opened = $GateAudioOpened
+@onready var gate_audio_closed = $GateAudioClosed
+@onready var gate_audio_success = $GateAudioSuccess
 
 
 func _ready():
 	body_entered.connect(_on_body_entered)
 	hide()
 	is_active = false
-	if gate_audio:
-		if gate_audio.stream and "loop" in gate_audio.stream:
-			gate_audio.stream.loop = true
-		gate_audio.stop()
+	if gate_audio_opened:
+		if gate_audio_opened.stream and "loop" in gate_audio_opened.stream:
+			gate_audio_opened.stream.loop = true
+		gate_audio_opened.stop()
 
 
 func setup(p_game_scene: Node2D, p_player: CharacterBody2D) -> void:
@@ -46,8 +48,8 @@ func activate(spawn_position: Vector2) -> void:
 	countdown_timer = timeout_duration
 	global_position = spawn_position
 	show()
-	if gate_audio and gate_audio.stream:
-		gate_audio.play()
+	if gate_audio_opened and gate_audio_opened.stream:
+		gate_audio_opened.play()
 	gate_activated.emit()
 	Log.debug("Gate activated at %s with %d seconds timeout" % [spawn_position, timeout_duration])
 
@@ -59,8 +61,12 @@ func deactivate() -> void:
 	
 	is_active = false
 	countdown_timer = 0.0
-	if gate_audio:
-		gate_audio.stop()
+	if gate_audio_opened:
+		gate_audio_opened.stop()
+		
+	if gate_audio_closed:
+		gate_audio_closed.play()
+
 	hide()
 	gate_hidden.emit()
 
@@ -81,15 +87,18 @@ func _on_body_entered(body: Node) -> void:
 	"""Rileva quando il player entra nel gate."""
 	if body == player or body.is_in_group("player"):
 		if is_active:
-			gate_entered.emit()
+			gate_entered.emit(global_position)
+			if gate_audio_success:
+				gate_audio_success.play()	
 			deactivate()
 			Log.debug("Player entered gate!")
 
 
 func _on_timeout() -> void:
 	"""Timeout scaduto: applica buff ai nemici."""
-	if gate_audio:
-		gate_audio.stop()
+	if gate_audio_opened:
+		gate_audio_opened.stop()
+		
 	
 	var speed_mult = ProjectSettings.get_setting("custom/gate/enemy_speed_multiplier")
 	if speed_mult == null:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3 uid="uid://c2lpvsbi0hyvp"]
+[gd_scene load_steps=25 format=3 uid="uid://c2lpvsbi0hyvp"]
 
 [ext_resource type="Shader" uid="uid://cydhdcwh114e6" path="res://shaders/elastic_world.gdshader" id="1_dsjjn"]
 [ext_resource type="Script" uid="uid://c8j4r70pv2hnk" path="res://scenes/levels/code_background.gd" id="2_codebg"]
@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://chdjp7g1bfv0n" path="res://scenes/ui/joystick.tscn" id="10_r5ukb"]
 [ext_resource type="Shader" uid="uid://dnnh1at5vmr1w" path="res://shaders/cga_palette1.gdshader" id="12_euv8e"]
 [ext_resource type="Texture2D" uid="uid://b1iijlm7gnkme" path="res://assets/sprites/LargeHandleFilledGrey.png" id="15_4t5r3"]
+[ext_resource type="AudioStream" uid="uid://bafxrof6s1422" path="res://assets/sound/Good Job 1.wav" id="16_yk7ho"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_5p25d"]
 shader = ExtResource("1_dsjjn")
@@ -162,6 +163,13 @@ volume_db = 13.492
 max_distance = 4096.0
 attenuation = 1e-05
 bus = &"Music"
+
+[node name="AudioStreamNextLevel" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("16_yk7ho")
+volume_db = 11.492
+max_distance = 4096.0
+attenuation = 1e-05
+bus = &"SFX"
 
 [node name="PauseManager" type="Node" parent="."]
 script = ExtResource("7_kg0xf")

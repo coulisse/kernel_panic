@@ -14,6 +14,7 @@ var update_enemies_ui_callback: Callable
 var get_game_over_overlay_callback: Callable
 var get_you_win_overlay_callback: Callable
 var get_tree_callback: Callable
+var play_next_level_callback: Callable
 
 func set_open_shop_callback(callback: Callable):
 	open_shop_callback = callback
@@ -32,6 +33,9 @@ func set_get_you_win_overlay_callback(callback: Callable):
 
 func set_get_tree_callback(callback: Callable):
 	get_tree_callback = callback
+
+func set_play_next_level_callback(callback: Callable):
+	play_next_level_callback = callback
 
 
 func generate_levels_from_settings():
@@ -106,6 +110,9 @@ func on_enemy_died():
 		update_enemies_ui_callback.call(enemies_number)
 
 	if enemies_number == 0 and not is_transitioning_to_next_level:
+		# Trigger next-level audio via callback (keeps LevelManager decoupled from scene nodes)
+		if play_next_level_callback:
+			play_next_level_callback.call()
 		is_transitioning_to_next_level = true
 		# Aspetta 3 secondi prima di procedere
 		await get_tree_callback.call().create_timer(3.0).timeout

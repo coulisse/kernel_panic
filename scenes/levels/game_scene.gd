@@ -53,6 +53,10 @@ func _ready():
 	managers = bootstrapper.initialize(self, map_size)
 	_shop_scene = bootstrapper.shop_scene
 
+	# Register callback so LevelManager can request the next-level sound without direct node refs
+	if managers.has("level"):
+		managers["level"].set_play_next_level_callback(Callable(self, "_play_next_level_sound"))
+
 	managers["level"].generate_levels_from_settings()
 	await managers["level"].load_level(0)
 
@@ -121,6 +125,7 @@ func spawn_game_elements():
 		p_node.set_physics_process(true)
 		# Se avevi effetti di trasparenza o colori, resettali
 		p_node.modulate = Color.WHITE
+		p_node.scale = Vector2.ONE
 
 	p_node.global_position = p_pos
 	# 3. GESTIONE UI (L'HUD DEVE ESISTERE)
@@ -550,7 +555,7 @@ func _check_gate_activation() -> void:
 	var kill_percentage = float(_enemy_kill_count) / float(_enemy_spawn_count) * 100.0
 	var min_threshold = ProjectSettings.get_setting("custom/gate/unlock_enemy_kill_percentage_min")
 	if min_threshold == null:
-		min_threshold = 65
+		min_threshold = 70
 	
 	var max_threshold = ProjectSettings.get_setting("custom/gate/unlock_enemy_kill_percentage_max")
 	if max_threshold == null:
@@ -563,11 +568,25 @@ func _check_gate_activation() -> void:
 		Log.debug("Gate activated at %.1f%% enemy kill rate" % kill_percentage)
 
 
-func _on_gate_entered() -> void:
+func _on_gate_entered(gate_position: Vector2) -> void:
 	"""Callback quando il player entra nel gate."""
 	Log.info("Player entered gate! Opening shop and proceeding to next level...")
+	if p_node and p_node.has_method("play_gate_absorb"):
+		await p_node.play_gate_absorb(gate_position)
 	_gate_exit_to_next_level = true
 	open_shop()  # Apri il negozio + carica il livello dopo
+
+
+func _play_next_level_sound() -> void:
+	# Play the AudioStreamPlayer named 'AudioStreamNextLevel' if present, else fallback to managers["audio"]
+	await get_tree().create_timer(1.0).timeout
+	var s = get_node("AudioStreamNextLevel") as AudioStreamPlayer2D
+	if s and s.stream:
+		s.play()
+		return
+	# Fallback to audio manager
+	if managers.has("audio") and managers["audio"].has_method("play_one_shot"):
+		managers["audio"].play_one_shot("next_level")
 
 
 func _on_gate_timeout() -> void:
