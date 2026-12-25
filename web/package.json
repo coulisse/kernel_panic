@@ -1,0 +1,60 @@
+{
+  "name": "kernel-panic",
+  "productName": "Kernel Panic",
+  "version": "1.0.0",
+  "description": "A fast-paced neon space shooter set inside a dying motherboard",
+  "author": "coulisse",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e",
+    "desktop": "npm run build && electron .",
+    "icon": "node scripts/make-icon.js",
+    "package:linux": "npm run build && npm run icon && electron-builder --linux",
+    "package:windows": "npm run build && npm run icon && electron-builder --win"
+  },
+  "build": {
+    "appId": "io.github.coulisse.kernelpanic",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/main.js",
+      "package.json"
+    ],
+    "publish": null,
+    "linux": {
+      "target": "AppImage",
+      "category": "Game",
+      "icon": "electron/icon.png"
+    },
+    "win": {
+      "target": "zip",
+      "signAndEditExecutable": false
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+release/
+electron/icon.png
+test-results/
+playwright-report/
+*.old
+*.OLD
+*.sv
