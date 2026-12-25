@@ -1,0 +1,50 @@
+name: Publish web port to itch.io
+
+on:
+  push:
+    tags:
+      - 'web-v*'
+
+permissions:
+  contents: read
+
+concurrency: itch
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      ITCH_PAGE: coulisse/kernel-panic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Match tag and version
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          test "$GITHUB_REF_NAME" = "web-v$VERSION"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - name: Package
+        run: npm run icon && npx electron-builder --linux --win
+      - name: Start the Linux package
+        run: |
+          timeout 90 xvfb-run -a "./release/Kernel Panic-$VERSION.AppImage" \
+            --appimage-extract-and-run --no-sandbox --smoke-test | grep 'smoke test passed'
+      - uses: jdno/setup-butler@v1
+      - name: Publish
+        env:
+          BUTLER_API_KEY: ${{ secrets.ITCH_BUTLER_API_KEY }}
+        run: |
+          butler push --userversion "$VERSION" dist "$ITCH_PAGE:html"
+          butler push --userversion "$VERSION" "release/Kernel Panic-$VERSION.AppImage" "$ITCH_PAGE:linux"
+          butler push --userversion "$VERSION" "release/Kernel Panic-$VERSION-win.zip" "$ITCH_PAGE:windows"
+          butler status "$ITCH_PAGE"

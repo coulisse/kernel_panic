@@ -13,8 +13,8 @@
 ## Web and Desktop Port
 
 A rewrite in TypeScript and Canvas 2D lives in [`web/`](web/README.md). It runs in desktop and mobile
-browsers and is packaged for Linux and Windows. The Godot project below is unchanged and is still
-the version published from `main`.
+browsers and is packaged for Linux and Windows. This is the version published on
+itch.io. The Godot project below is unchanged; its export workflow now runs only by hand.
 
 ---
 

@@ -1,9 +1,8 @@
 name: Export and Release
 
+# Manual only: itch.io now carries the web port (see web-release.yml), and this would replace it.
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 permissions:
   contents: write

@@ -23,7 +23,7 @@ On distributions that restrict user namespaces (Ubuntu 24.04 and later) Electron
 from `node_modules`; use `npm run desktop -- --no-sandbox`. To check a package without playing it:
 
 ```bash
-xvfb-run -a "./release/Kernel Panic-1.0.0.AppImage" --appimage-extract-and-run --smoke-test
+xvfb-run -a "./release/Kernel Panic-1.1.0.AppImage" --appimage-extract-and-run --smoke-test
 ```
 
 The full map check builds and validates 1,000 maps of each kind (about three minutes):
@@ -31,6 +31,17 @@ The full map check builds and validates 1,000 maps of each kind (about three min
 ```bash
 WORLD_SEEDS=1000 npx vitest run tests/world-bulk.test.ts --disable-console-intercept
 ```
+
+## Release
+
+Set the version in `package.json` and `CHANGELOG.md`, commit, then push a matching tag:
+
+```bash
+git tag web-v1.1.0 && git push origin web-v1.1.0
+```
+
+`.github/workflows/web-release.yml` repeats every check, starts the Linux package and then publishes
+to the `html`, `linux` and `windows` channels of itch.io.
 
 ## Play
 
