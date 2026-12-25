@@ -1,4 +1,4 @@
-pre# Kernel Panic
+# Kernel Panic
 
 **Kernel Panic** is a fast-paced arcade action game developed in **Godot Engine** featuring procedurally generated worlds, dynamic enemy spawning, and responsive player mechanics. The game is open-source and designed for PC platforms.
 
@@ -7,6 +7,14 @@ pre# Kernel Panic
 ## Project Status
 
 🚧 **Work in Progress** – Core systems implemented, ongoing content and polish
+
+---
+
+## Web and Desktop Port
+
+A rewrite in TypeScript and Canvas 2D lives in [`web/`](web/README.md). It runs in desktop and mobile
+browsers and is packaged for Linux and Windows. The Godot project below is unchanged and is still
+the version published from `main`.
 
 ---
 
