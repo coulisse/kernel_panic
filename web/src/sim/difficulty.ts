@@ -25,7 +25,7 @@ export function levelRules(level: number): LevelRules {
   const t = clamp((level - 1) / (MAX_LEVEL - 1), 0, 1);
   return {
     level,
-    budget: Math.round(20 + 5.5 * (level - 1)),
+    budget: Math.round(28 + 6.5 * (level - 1)),
     wave: 6 + level * 0.9,
     waveGap: lerp(9, 6, t),
     maxAlive: Math.round(lerp(12, 28, t)),
