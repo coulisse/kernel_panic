@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Security
+
+- Patched versions of `tar`, `minimatch` and `semver`, used only by the packaging tools, are forced
+  through `overrides` until electron-builder adopts them.
+
 ### Removed
 
 - The original Godot project. This version is now the official one; the last Godot build stays
