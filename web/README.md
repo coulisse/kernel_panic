@@ -41,7 +41,7 @@ git tag web-v1.1.0 && git push origin web-v1.1.0
 ```
 
 `.github/workflows/web-release.yml` repeats every check, starts the Linux package and then publishes
-to the `html`, `linux` and `windows` channels of itch.io.
+to the `html`, `linux` and `windows` channels of itch.io and as a GitHub release.
 
 ## Play
 

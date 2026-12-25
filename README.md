@@ -28,7 +28,7 @@ npm run dev
 | `web/`                               | The game, its tests and the desktop wrapper          |
 | `assets/music/`, `assets/sound/`     | Original audio, read by the build and never modified |
 | `.github/workflows/web.yml`          | Checks on every change                               |
-| `.github/workflows/web-release.yml`  | Publishes to itch.io from `web-v*` tags              |
+| `.github/workflows/web-release.yml`  | Publishes to itch.io and GitHub from `web-v*` tags   |
 | [`web/CHANGELOG.md`](web/CHANGELOG.md) | Changes by version                                 |
 | [`CREDITS.md`](CREDITS.md)           | Audio credits                                        |
 
