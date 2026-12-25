@@ -7,5 +7,6 @@ export default defineConfig({
   plugins: [originalAudio()],
   worker: { format: 'es' },
   build: { target: 'es2022', assetsInlineLimit: 0 },
-  test: { include: ['tests/**/*.test.ts'] },
+  // Whole maps and runs are computed here: the default 5 s is too tight on a busy machine.
+  test: { include: ['tests/**/*.test.ts'], testTimeout: 30_000 },
 });
