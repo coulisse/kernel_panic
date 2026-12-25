@@ -1,5 +1,4 @@
 import { clamp, lerp, TAU } from '../core/math';
-import { Rng } from '../core/rng';
 import { laserLength } from '../sim/enemies';
 import type { Enemy } from '../sim/entities';
 import { ENEMIES, INCOMING_TIME, LASER_TIME, LASER_WIDTH } from '../sim/entities';
@@ -7,12 +6,16 @@ import type { GameEvent } from '../sim/events';
 import type { Game } from '../sim/game';
 import { GATE_RADIUS } from '../sim/game';
 import type { World } from '../sim/world/types';
-import { Board, radarImage } from './board';
+import { drawBackdrop, makeMotes } from './backdrop';
 import { Effects } from './fx';
-import type { Palette } from './palette';
-import { alpha, EMBER, GATE, HOT, INK, LOOT, PALETTES, SHIP } from './palette';
+import { gateDef, traceGate } from './gates';
+import type { Look } from './look';
+import { alpha, EMBER, GATE, HOT, INK, LOOT, SHIP } from './palette';
 import { pixelText, textWidth } from './pixels';
 import { Sprites, stamp } from './sprites';
+import type { Theme } from './themes';
+import { THEMES } from './themes';
+import { radarImage, Walls } from './walls';
 
 /** The view shows about this many square units on every screen, so no device sees further. */
 const VIEW_AREA = 1180 * 680;
@@ -41,11 +44,12 @@ export class Renderer {
   quality = 0;
   private readonly ctx: CanvasRenderingContext2D;
   private readonly sprites = new Sprites();
-  private readonly rain: { x: number; y: number; z: number; bits: string }[] = [];
+  private readonly motes = makeMotes();
   private world: World | null = null;
-  private board: Board | null = null;
+  private walls: Walls | null = null;
   private radar: HTMLCanvasElement | null = null;
-  private palette: Palette = PALETTES.curves;
+  private theme: Theme = THEMES.motherboard;
+  private gateKind: Look['gate'] = 'AND';
   private banner: Banner | null = null;
   private camX = 0;
   private camY = 0;
@@ -56,11 +60,6 @@ export class Renderer {
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
-    const rng = new Rng(0xb175);
-    for (let i = 0; i < 46; i++) {
-      const bits = Array.from({ length: rng.int(4, 9) }, () => rng.pick(['0', '1'])).join('');
-      this.rain.push({ x: rng.next(), y: rng.next(), z: rng.range(0.25, 0.6), bits });
-    }
     this.resize();
   }
 
@@ -73,18 +72,19 @@ export class Renderer {
     this.scale = Math.sqrt((w * h) / VIEW_AREA);
   }
 
-  setWorld(world: World): void {
+  setWorld(world: World, look: Look): void {
     this.world = world;
-    this.board = new Board(world);
-    this.palette = this.board.palette;
-    this.radar = radarImage(world);
+    this.theme = THEMES[look.theme];
+    this.gateKind = look.gate;
+    this.walls = new Walls(world, this.theme);
+    this.radar = radarImage(world, this.palette);
     this.fx.clear();
     this.camX = world.spawn.x;
     this.camY = world.spawn.y;
   }
 
-  get worldName(): string {
-    return this.palette.name;
+  private get palette() {
+    return this.theme.palette;
   }
 
   announce(text: string, sub: string, color = INK, span = 1.8): void {
@@ -94,9 +94,9 @@ export class Renderer {
   handle(event: GameEvent): void {
     this.fx.handle(event);
     if (event.type === 'level-start') {
-      this.announce(`LEVEL ${event.level}`, this.worldName, this.palette.edge, 2.2);
+      this.announce(`LEVEL ${event.level}`, this.palette.name, this.palette.edge, 2.2);
     } else if (event.type === 'gate-open') {
-      this.announce('GATE OPEN', 'LEAVE NOW OR STAY FOR MORE', GATE);
+      this.announce(`${this.gateKind} GATE OPEN`, 'LEAVE NOW OR STAY FOR MORE', GATE);
     } else if (event.type === 'bonus') {
       this.announce(`BONUS X${event.bonus.toFixed(2)}`, 'THE WAVES GROW TOO', LOOT, 1.2);
     } else if (event.type === 'enrage') {
@@ -140,9 +140,9 @@ export class Renderer {
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.drawVoid(view, w, h);
-    if (this.world && this.board) {
+    if (this.world && this.walls) {
       ctx.setTransform(s, 0, 0, s, w / 2 - camX * s, h / 2 - camY * s);
-      this.board.draw(ctx, view, s);
+      this.walls.draw(ctx, view, s);
       if (game.world) this.drawGate(game);
       this.drawIncoming(game);
       this.drawPickups(game, mix);
@@ -181,27 +181,21 @@ export class Renderer {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = palette.dots;
-    for (const r of this.rain) {
-      const px = 2.2 * r.z * s;
-      const spanY = h + 200 * s;
-      const x = mod(r.x * w - view.x * r.z * s, w);
-      const y = mod(r.y * spanY - view.y * r.z * s + this.time * 60 * r.z * s, spanY) - 200 * s;
-      for (let i = 0; i < r.bits.length; i++) pixelText(ctx, r.bits[i]!, x, y + i * px * 9, px);
-    }
-
-    const gap = 64;
-    const dot = Math.max(1.5, 2.6 * s);
-    const x0 = Math.floor(view.x / gap) * gap;
-    const y0 = Math.floor(view.y / gap) * gap;
-    ctx.beginPath();
-    for (let y = (y0 - view.y) * s; y < h; y += gap * s) {
-      for (let x = (x0 - view.x) * s; x < w; x += gap * s) ctx.rect(x, y, dot, dot);
-    }
-    ctx.fill();
+    const world = this.world?.spec.size ?? 0;
+    drawBackdrop(this.theme.backdrop, {
+      ctx,
+      view,
+      w,
+      h,
+      scale: s,
+      time: this.time,
+      color: palette.dots,
+      centre: world / 2,
+      motes: this.motes,
+    });
   }
 
-  /** The exit is an AND gate: visible from the start, lit only when the condition is met. */
+  /** The exit is a logic gate: visible from the start, its output turns on when it opens. */
   private drawGate(game: Game): void {
     const { ctx } = this;
     const world = this.world!;
@@ -244,21 +238,21 @@ export class Renderer {
       ctx.arc(0, 0, GATE_RADIUS + 9, -Math.PI / 2, -Math.PI / 2 + TAU * game.director.charge);
       ctx.stroke();
     }
-    ctx.beginPath();
-    ctx.moveTo(-15, -16);
-    ctx.lineTo(0, -16);
-    ctx.arc(0, 0, 16, -Math.PI / 2, Math.PI / 2);
-    ctx.lineTo(-15, 16);
-    ctx.closePath();
-    ctx.moveTo(-28, -8);
-    ctx.lineTo(-15, -8);
-    ctx.moveTo(-28, 8);
-    ctx.lineTo(-15, 8);
-    ctx.moveTo(16, 0);
-    ctx.lineTo(29, 0);
+    const def = gateDef(this.gateKind);
+    traceGate(ctx, this.gateKind);
+    ctx.fillStyle = this.palette.void[1];
+    ctx.fill();
     ctx.strokeStyle = open ? '#ffffff' : color;
     ctx.lineWidth = 3;
     ctx.stroke();
+    // The pins carry signals that really give this output for this kind of gate.
+    const inputs = open ? def.on : def.off;
+    const pin = (px: number, py: number, live: boolean): void => {
+      ctx.fillStyle = live ? GATE : this.palette.trace;
+      ctx.fillRect(px - 4, py - 4, 8, 8);
+    };
+    inputs.forEach((live, i) => pin(-31, inputs.length === 1 ? 0 : i * 16 - 8, live));
+    pin(33, 0, open);
     ctx.restore();
   }
 

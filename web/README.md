@@ -71,10 +71,13 @@ Where to change things:
 
 - **Balance**: `src/sim/difficulty.ts` (curve), `src/sim/entities.ts` (enemies), `src/sim/stats.ts` (ship)
 - **Shop offers**: `OFFERS` in `src/sim/shop.ts`
-- **New map kind**: `WORLD_KINDS` in `types.ts`, a shape in `shapes.ts`, a palette in `palette.ts`
+- **New map kind**: `WORLD_KINDS` in `types.ts`, a shape in `shapes.ts`
+- **New theme**: `THEMES` in `src/render/themes.ts` (palette, wall pattern, edge), a background in
+  `backdrop.ts`. Themes and map kinds combine freely
+- **New gate**: `src/render/gates.ts`
 - **New enemy**: `ENEMIES` in `entities.ts`, behaviour in `enemies.ts`, outline in `sprites.ts`
 
-Colour has a meaning: red and orange hurt, cyan is the player, yellow is loot, lime is the exit. Map
+Colour has a meaning: red and orange hurt, cyan is the player, yellow is loot, lime is the exit. Theme
 palettes stay cool so that threats are always readable.
 
 ## Audio

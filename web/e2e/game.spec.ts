@@ -149,3 +149,22 @@ test('two thumbs fly and fire at the same time', async ({ page, isMobile }, info
   // Only a shot in the last instants leaves the gun reloading.
   expect(state.reload).toBeGreaterThan(-0.05);
 });
+
+test('draws every theme, each different from the others', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'same drawing code on every screen');
+  await start(page);
+  const pictures = await page.evaluate(async () => {
+    const { renderer, game } = window.__kp;
+    const seen: string[] = [];
+    for (let level = 1; level <= 8; level++) {
+      renderer.setWorld(game.world!, window.__kp.look(level));
+      await new Promise((done) => setTimeout(done, 120));
+      const small = document.createElement('canvas');
+      small.width = small.height = 8;
+      small.getContext('2d')!.drawImage(renderer.canvas, 0, 0, 8, 8);
+      seen.push(small.toDataURL());
+    }
+    return seen;
+  });
+  expect(new Set(pictures).size).toBe(8);
+});

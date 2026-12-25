@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- Eight visual themes, independent of the map shape: motherboard, source code, hard disk, deep
+  network, fragmented heap, silicon crystal, coolant loop and corrupted sector.
+- Seven exit gates: AND, OR, NOT, NAND, NOR, XOR and XNOR, with input signals that match their logic.
+
 ### Changed
 
 - Gentler difficulty curve: smaller first waves, weaker and slower early enemies, one new enemy kind

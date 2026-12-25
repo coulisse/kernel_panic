@@ -2,6 +2,8 @@ import { GameAudio } from './audio/audio';
 import { FixedStep } from './core/loop';
 import { parseSeed } from './core/rng';
 import { Controls } from './input/controls';
+import type { Look } from './render/look';
+import { levelLook } from './render/look';
 import { Renderer } from './render/renderer';
 import { Game, IDLE } from './sim/game';
 import { MAX_LEVEL } from './sim/difficulty';
@@ -77,6 +79,10 @@ export class App {
     requestAnimationFrame((t) => this.frame(t));
   }
 
+  look(level: number): Look {
+    return levelLook(this.game.seed, level);
+  }
+
   private newSeed(text: string): number {
     return text.trim() ? parseSeed(text) : crypto.getRandomValues(new Uint32Array(1))[0]!;
   }
@@ -96,7 +102,8 @@ export class App {
     this.audio.playMenu();
     const { game } = this;
     void this.worlds.get(game.worldSpec()).then((world) => {
-      if (this.ui.screen === 'title' && this.game === game) this.renderer.setWorld(world);
+      if (this.ui.screen === 'title' && this.game === game)
+        this.renderer.setWorld(world, this.look(game.level));
     });
   }
 
@@ -117,7 +124,7 @@ export class App {
     const world = await this.worlds.get(game.worldSpec());
     this.loading = false;
     if (this.game !== game || game.phase !== 'waiting') return;
-    this.renderer.setWorld(world);
+    this.renderer.setWorld(world, this.look(game.level));
     game.enter(world);
     this.dispatch();
     this.audio.playLevel(game.level);

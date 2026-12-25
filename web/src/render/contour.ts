@@ -1,6 +1,13 @@
 import type { Field } from '../sim/world/types';
 import type { Ctx } from './pixels';
 
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 /** Node range of the field covering a rectangle, with a margin of one cell. */
 function range(f: Field, from: number, to: number): [number, number] {
   return [
@@ -13,13 +20,7 @@ function range(f: Field, from: number, to: number): [number, number] {
  * Marching squares over the collision field. `fill` traces the area below `iso` as cell polygons,
  * otherwise only the outline is traced. The caller fills or strokes the resulting path.
  */
-export function traceField(
-  ctx: Ctx,
-  f: Field,
-  iso: number,
-  box: { x: number; y: number; w: number; h: number },
-  fill: boolean,
-): void {
+export function traceField(ctx: Ctx, f: Field, iso: number, box: Box, fill: boolean): void {
   const [x0, x1] = range(f, box.x, box.x + box.w);
   const [y0, y1] = range(f, box.y, box.y + box.h);
   const c = f.cell;
