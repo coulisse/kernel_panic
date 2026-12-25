@@ -16,6 +16,8 @@ export interface LevelRules {
   maxAlive: number;
   enemyHealth: number;
   enemyDamage: number;
+  /** Multiplies movement and attack rate. */
+  enemySpeed: number;
   bulletSpeed: number;
   eliteChance: number;
 }
@@ -25,14 +27,16 @@ export function levelRules(level: number): LevelRules {
   const t = clamp((level - 1) / (MAX_LEVEL - 1), 0, 1);
   return {
     level,
-    budget: Math.round(28 + 6.5 * (level - 1)),
-    wave: 6 + level * 0.9,
-    waveGap: lerp(9, 6, t),
-    maxAlive: Math.round(lerp(12, 28, t)),
-    enemyHealth: 1 + 0.09 * (level - 1),
-    enemyDamage: 1 + 0.035 * (level - 1),
-    bulletSpeed: lerp(1, 1.4, t),
-    eliteChance: level < 3 ? 0 : lerp(0.05, 0.22, t),
+    // The quadratic part keeps the first levels short and saves the big jumps for the end.
+    budget: Math.round(16 + 3.2 * (level - 1) + 0.16 * (level - 1) ** 2),
+    wave: 3.5 + level * 0.7,
+    waveGap: lerp(11, 6.5, t),
+    maxAlive: Math.round(lerp(6, 24, t)),
+    enemyHealth: 1 + 0.06 * (level - 1),
+    enemyDamage: lerp(0.55, 1.45, t),
+    enemySpeed: lerp(0.8, 1.1, t),
+    bulletSpeed: lerp(0.8, 1.3, t),
+    eliteChance: level < 6 ? 0 : lerp(0, 0.2, t),
   };
 }
 

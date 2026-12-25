@@ -263,7 +263,7 @@ export function offerDef(id: string): OfferDef {
 }
 
 export const priceAt = (cost: number, level: number): number =>
-  Math.round(cost * (1 + 0.22 * (level - 1)));
+  Math.round(cost * (0.5 + 0.21 * (level - 1)));
 
 export const rerollPrice = (level: number, rerolls: number): number =>
   priceAt(6, level) * (rerolls + 1);

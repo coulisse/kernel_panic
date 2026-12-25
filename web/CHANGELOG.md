@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Gentler difficulty curve: smaller first waves, weaker and slower early enemies, one new enemy kind
+  at a time, elites from level 6, more hull restored between levels and cheaper early shops.
+
 ## 1.0.0
 
 First version of the TypeScript port.

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { DT } from '../src/core/loop';
 import { Rng } from '../src/core/rng';
-import { MAX_LEVEL } from '../src/sim/difficulty';
+import { levelRules, MAX_LEVEL } from '../src/sim/difficulty';
 import { ENEMIES, SHIP_RADIUS } from '../src/sim/entities';
 import type { GameEvent } from '../src/sim/events';
 import type { Input } from '../src/sim/game';
@@ -137,6 +137,35 @@ describe('combat', () => {
       for (const e of game.enemies) {
         if (e.kind === 'turret') continue;
         expect(sampleField(game.world!, e.x, e.y), e.kind).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe('difficulty', () => {
+  it('starts with drones only and never adds two new enemies at once', () => {
+    const debuts = Object.values(ENEMIES)
+      .filter((e) => e.weight > 0)
+      .map((e) => e.from)
+      .sort((a, b) => a - b);
+    expect(debuts[0]).toBe(1);
+    expect(new Set(debuts).size).toBe(debuts.length);
+  });
+
+  it('lets a player who never dodges get through the first levels', () => {
+    for (const seed of [101, 202, 303, 404]) {
+      const { log } = playRun(seed, { maxLevel: 4 });
+      expect(log, `seed ${seed}`).toHaveLength(4);
+    }
+  });
+
+  it('grows without jumps', () => {
+    for (let level = 2; level <= MAX_LEVEL; level++) {
+      const a = levelRules(level - 1);
+      const b = levelRules(level);
+      for (const key of ['budget', 'wave', 'enemyHealth', 'enemyDamage', 'enemySpeed'] as const) {
+        expect(b[key], key).toBeGreaterThan(a[key]);
+        expect(b[key] / a[key], key).toBeLessThan(1.25);
       }
     }
   });

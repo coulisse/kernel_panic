@@ -45,7 +45,7 @@ const HIT_IMMUNITY = 0.55;
 const START_IMMUNITY = 2;
 const WALL_DAMAGE = 8;
 /** Hull restored by every jump. */
-const JUMP_REPAIR = 12;
+const JUMP_REPAIR = 20;
 export const GATE_RADIUS = 46;
 
 /**

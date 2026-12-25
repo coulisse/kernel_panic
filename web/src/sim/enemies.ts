@@ -16,7 +16,7 @@ const LASER_DAMAGE = 30;
 
 export function updateEnemy(game: Game, e: Enemy, world: World): void {
   const def = ENEMIES[e.kind];
-  const haste = (e.elite ? 1.2 : 1) * (game.director.enraged ? 1.35 : 1);
+  const haste = game.rules.enemySpeed * (e.elite ? 1.2 : 1) * (game.director.enraged ? 1.35 : 1);
   e.px = e.x;
   e.py = e.y;
   e.hitAge += DT;
