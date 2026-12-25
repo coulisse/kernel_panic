@@ -30,7 +30,7 @@
     },
     "files": [
       "dist/**",
-      "electron/main.js",
+      "electron/*.js",
       "package.json"
     ],
     "publish": null,
