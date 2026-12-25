@@ -1,4 +1,4 @@
-# Godot 4+ specific ignores
+# Leftovers of the old Godot project
 .godot/
 /android/
 

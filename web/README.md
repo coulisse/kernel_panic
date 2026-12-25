@@ -1,6 +1,6 @@
-# Kernel Panic: web and desktop port
+# Kernel Panic: web and desktop game
 
-A rewrite of the Godot game in strict TypeScript and Canvas 2D, with no runtime dependencies.
+The game, in strict TypeScript and Canvas 2D, with no runtime dependencies.
 One build runs in desktop browsers, mobile browsers and inside Electron (Linux, Windows).
 
 ## Run and check
@@ -95,4 +95,4 @@ palettes stay cool so that threats are always readable.
 
 Music and voices are the files in `../assets`, never copied into this folder nor modified: the build
 plugin serves them, and `audio.sha256` lets a test detect any change. Browsers without OGG support
-play the three MP3 tracks. Credits are in `../TODO.md`.
+play the three MP3 tracks. Credits are in `../CREDITS.md`.

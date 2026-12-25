@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Removed
+
+- The original Godot project. This version is now the official one; the last Godot build stays
+  available at the tag `build-e88f15d35ea54974ef6190297222f4baf04f3d3c`.
+
 ## 1.1.0
 
 ### Added

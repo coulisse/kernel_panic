@@ -1,9 +1,0 @@
-[gd_scene load_steps=3 format=3 uid="uid://14ui0ksv4n1d"]
-
-[ext_resource type="PackedScene" uid="uid://bqd8cutbxckw2" path="res://scenes/bullets/enemy_bullet_base.tscn" id="1_4mang"]
-[ext_resource type="Texture2D" uid="uid://bdpag2b63enqo" path="res://assets/sprites/02.png" id="2_l8ttn"]
-
-[node name="EnemyBulletFast" instance=ExtResource("1_4mang")]
-
-[node name="Sprite2D" parent="." index="0"]
-texture = ExtResource("2_l8ttn")
